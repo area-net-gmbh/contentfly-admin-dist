@@ -9,6 +9,7 @@ use Areanet\ContentflyAdmin\Auth\PermissionView;
 use Areanet\ContentflyAdmin\Controller\FileController;
 use Areanet\ContentflyAdmin\Page\PagePermission;
 use Areanet\ContentflyAdmin\Page\PageRegistry;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * The admin's main menu, built from the schema.
@@ -54,6 +55,14 @@ use Areanet\ContentflyAdmin\Page\PageRegistry;
  * other place that must agree about them. Repeating the two strings here is how a menu and a
  * controller start disagreeing about which entity the file manager covers.
  *
+ * WHICH ENTRY IS THE CURRENT ONE IS DECIDED HERE TOO, as of story 016-002 — and for the same
+ * reason the URL mapping is. Comparing an address with the one being requested is a rule about
+ * addresses: it has to know that an entity's form view belongs to its list entry, that a page's
+ * own sub-paths still count as that page, and how an entity name becomes a URL segment. A
+ * template deciding that would be a second opinion about the shape of these URLs, and the
+ * `_navigation.html.twig` comment says why the first one is already here. The template renders
+ * the flag and nothing else.
+ *
  * A TREE ENTITY IS LINKED TO THE TREE, NOT TO THE LIST, as of story 004-001 (ADR 0025). The
  * entry of an entity whose `settings.type` is `tree` points at `/<prefix>/tree/<Entity>`; the
  * list stays reachable and the tree page links to it, so filter, full-text search and bulk
@@ -95,16 +104,20 @@ final class MenuBuilder
 
     private PageRegistry $pages;
 
+    private RequestStack $requests;
+
     public function __construct(
         AdminManager $manager,
         PermissionView $permissions,
         EntityView $entityView,
-        PageRegistry $pages
+        PageRegistry $pages,
+        RequestStack $requests
     ) {
         $this->manager     = $manager;
         $this->permissions = $permissions;
         $this->entityView  = $entityView;
         $this->pages       = $pages;
+        $this->requests    = $requests;
     }
 
     /**
@@ -128,7 +141,7 @@ final class MenuBuilder
      * `menu` is empty, and that is the right answer for an editor who may read nothing. A
      * structure of two keys would always be non-empty and would hand that editor an empty bar.
      *
-     * @return list<array{entity: string|null, label: string, url: string, groupHeading: string|null}>
+     * @return list<array{entity: string|null, label: string, url: string, groupHeading: string|null, active: bool}>
      */
     public function build(): array
     {
@@ -195,7 +208,82 @@ final class MenuBuilder
             );
         }
 
-        return array_merge($items, $this->pageItems());
+        $items = array_merge($items, $this->pageItems());
+
+        /*
+         * `active` WIRD IN EINEM DURCHGANG GESETZT, nicht an den drei Stellen, die Eintraege
+         * bauen. Die Regel liegt damit genau einmal im File — und ein vierter Eintragstyp
+         * bekommt sie, ohne dass jemand daran denken muss.
+         */
+        $path    = $this->currentPath();
+        $segment = $this->currentEntitySegment($path);
+
+        foreach ($items as $index => $item) {
+            $items[$index]['active'] = $this->isCurrent($item, $path, $segment);
+        }
+
+        return $items;
+    }
+
+    /**
+     * The path of the request being answered, or an empty string where there is none.
+     *
+     * THE REQUEST COMES FROM `request_stack` AND NOT FROM `$app['request']`, which is the way
+     * the core prescribes: the Pimple service freezes on first access and stays null once the
+     * kernel has cleared the request. Outside a request — a console run, an installation —
+     * there is no current request at all, and an empty path marks no entry, which is the right
+     * answer rather than an error.
+     */
+    private function currentPath(): string
+    {
+        return $this->requests->getCurrentRequest()?->getPathInfo() ?? '';
+    }
+
+    /**
+     * The entity URL segment the current path addresses, or `null` where it addresses none.
+     *
+     * THIS IS WHAT MAKES A FORM VIEW LIGHT UP ITS LIST ENTRY. `<prefix>/form/Harness-Feldtyp/7`
+     * does not start with `<prefix>/list/Harness-Feldtyp`, so a plain prefix comparison would
+     * leave the editor without a current entry on exactly the page where they are working.
+     * Taking the segment instead covers all three entity areas (ADR 0012, ADR 0025) with one
+     * rule.
+     */
+    private function currentEntitySegment(string $path): ?string
+    {
+        $prefix = preg_quote($this->manager->getPrefix(), '#');
+
+        if (preg_match('#^'.$prefix.'/(?:list|tree|form)/([^/]+)#', $path, $matches) !== 1) {
+            return null;
+        }
+
+        return $matches[1];
+    }
+
+    /**
+     * Whether one menu entry is the one being looked at.
+     *
+     * THE ADDRESS DECIDES, NOT THE ENTITY ALONE. A project page has no entity (`null`) and the
+     * file manager's entry points at `<prefix>/files/` rather than at a list, so the address
+     * comparison is the part that covers every entry type. Sub-paths count: `<prefix>/files/`
+     * with a folder in the query, a page's own second level — the entry stays the current one.
+     *
+     * THE TRAILING SLASH IS TRIMMED ON BOTH SIDES before comparing. The file entry and every
+     * project page carry it (a mount's own route answers at `<route>/`), a list entry does not,
+     * and an entry that lights up only for one of the two spellings is the bug this avoids.
+     *
+     * @param array{entity: string|null, label: string, url: string, groupHeading: string|null} $item
+     */
+    private function isCurrent(array $item, string $path, ?string $segment): bool
+    {
+        $base = rtrim($item['url'], '/');
+
+        if ($base !== '' && ($path === $base || str_starts_with($path, $base.'/'))) {
+            return true;
+        }
+
+        return $item['entity'] !== null
+            && $segment !== null
+            && $segment === self::entityToUrl($item['entity']);
     }
 
     /**

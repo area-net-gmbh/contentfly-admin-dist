@@ -25,6 +25,20 @@
     THE HEADING IS A `<li>` AND NOT A NESTED `<ul>`, because a nested list would make every
     grouped entry one level deeper for a screen reader while the group is a caption, not a
     sub-menu. It is marked `role="presentation"` so it is not announced as a navigable item.
+
+    IT IS A SIDEBAR SINCE STORY 016-002, not a bar above the content, and `layout.html.twig`
+    puts it in the `.admin-shell` grid. The markup grew exactly one thing for it: a
+    `.admin-nav__footer` that keeps „Abmelden" at the bottom edge of the screen instead of at
+    the end of the page.
+
+    `item.active` IS THE BUILDER'S ANSWER, not a comparison made here. Which address is the
+    current one is a rule about addresses — an entity's form view belongs to its list entry,
+    a page's sub-paths still count as that page — and that rule lives next to the one that
+    builds those addresses, for the reason stated above about the URL mapping.
+
+    THE CURRENT ENTRY IS MARKED THREE WAYS AND ONLY ONE OF THEM IS COLOUR: the class carries
+    the underline and the firmer weight, `aria-current="page"` says the same thing to a screen
+    reader.
 #}
 <nav class="admin-nav" aria-label="Hauptmenü">
     <ul class="admin-nav__list">
@@ -32,9 +46,11 @@
 {% if item.groupHeading %}
         <li class="admin-nav__group" role="presentation">{{ item.groupHeading }}</li>
 {% endif %}
-        <li class="admin-nav__item"><a class="admin-nav__link" href="{{ item.url }}">{{ item.label }}</a></li>
+        <li class="admin-nav__item"><a class="admin-nav__link{% if item.active %} admin-nav__link--active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
 {% endfor %}
     </ul>
 
-    <a class="admin-nav__logout" href="{{ logoutUrl }}">Abmelden</a>
+    <div class="admin-nav__footer">
+        <a class="admin-nav__logout" href="{{ logoutUrl }}">Abmelden</a>
+    </div>
 </nav>

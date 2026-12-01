@@ -318,12 +318,18 @@ final class AdminManager
              * (`registerPages()`): it had to be filled before the routes were mounted. Reading
              * it here therefore costs nothing either — the list exists, the menu only asks for
              * it when it is built.
+             *
+             * `request_stack` IS THE CORE'S OWN SERVICE and the way it prescribes to reach the
+             * current request (story 016-002: the menu marks the entry being looked at). The
+             * stack is a container, not the request — handing it over reads nothing and works
+             * in a console run too, where it simply holds none.
              */
             return new MenuBuilder(
                 $app[self::CONTAINER_KEY],
                 $app[PermissionView::CONTAINER_KEY],
                 $app[EntityView::CONTAINER_KEY],
-                $app[PageRegistry::CONTAINER_KEY]
+                $app[PageRegistry::CONTAINER_KEY],
+                $app['request_stack']
             );
         };
 

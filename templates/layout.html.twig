@@ -70,11 +70,27 @@
 {% block head %}{% endblock %}
 </head>
 <body{% block bodyAttributes %}{% endblock %}>
+{#
+    THE SHELL IS THE GRID THAT CARRIES THE SIDEBAR (016-002-0001): the navigation in the left
+    track, message and work surface in the right one.
+
+    IT IS CONDITIONAL, AND THAT IS THE POINT OF THE TWO LINES BELOW. The sign-in mask passes no
+    `menu`, and a grid whose first track is 15.5 rem of nothing would push the mask off centre.
+    So the brackets appear exactly where the navigation does — the mask keeps a bare `<body>`,
+    and no view has to opt out of a shell it never asked for.
+
+    IT CANNOT BE WRITTEN AS TWO BRANCHES around `{% block content %}`: Twig allows one
+    definition of a block per template, so a duplicated branch would not compile. The opening
+    and closing tags are emitted on their own instead.
+#}
+{% set hasNav = menu|default([]) is not empty %}
+{% if hasNav %}<div class="admin-shell">{% endif %}
 {% block nav %}
-{% if menu|default([]) is not empty %}
+{% if hasNav %}
 {% include '_navigation.html.twig' with {menu: menu, logoutUrl: logoutUrl} only %}
 {% endif %}
 {% endblock %}
+{% if hasNav %}<div class="admin-shell__column">{% endif %}
 {#
     THE ONE PLACE A MESSAGE CAN ARRIVE WITHOUT A NAVIGATION (007-001-0003).
 
@@ -89,5 +105,6 @@
 #}
 <div id="admin-notice" aria-live="polite"></div>
 {% block content %}{% endblock %}
+{% if hasNav %}</div></div>{% endif %}
 </body>
 </html>

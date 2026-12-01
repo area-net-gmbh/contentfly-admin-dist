@@ -57,7 +57,16 @@
     :root {
         /* --- Die zehn Namen aus v1.0.0. Sie bleiben und behalten ihre Bedeutung. --- */
         --admin-text: #1A171B;
-        --admin-background: #ffffff;
+        /*
+         * DER SEITENHINTERGRUND IST DIE GRAUE ARBEITSFLAECHE (016-002-0001), gegen die sich
+         * die dunkle Seitenleiste absetzt. Bedienelemente und Overlays nehmen deshalb
+         * `--admin-surface` und nicht diesen Wert — ein Eingabefeld ist eine Flaeche auf der
+         * Arbeitsflaeche, nicht die Arbeitsflaeche selbst.
+         *
+         * DIE EIGENEN WEISSEN FLAECHEN VON LISTE UND FORMULAR BAUT 016-003. Bis dahin liegen
+         * beide direkt auf dem Grau; das ist der abgestimmte Zwischenstand und kein Versehen.
+         */
+        --admin-background: #F5F3F1;
         --admin-accent: #E1001A;
         --admin-accent-contrast: #ffffff;
         --admin-rule: #E4E0DC;
@@ -93,15 +102,6 @@
 
         /* --- Flaechen. Neu in 016-001-0002. --- */
 
-        /*
-         * `--admin-background` IST HEUTE NOCH WEISS, und das ist Absicht. Im abgestimmten
-         * Entwurf ist der Seitenhintergrund die graue Arbeitsflaeche `#F5F3F1`, auf der der
-         * Inhalt als weisse Flaeche liegt. Diese Flaechen baut erst 016-002 (Geruest) —
-         * wuerde der Hintergrund schon jetzt grau, laegen Listen und Formulare ohne eigene
-         * Flaeche direkt darauf, und die Oberflaeche saehe unfertig aus statt besser.
-         * Die Bedeutung des Namens bleibt dabei unveraendert: der Seitenhintergrund.
-         * Der Wert wechselt in 016-002-0001 auf `#F5F3F1`.
-         */
         --admin-surface: #ffffff;
         --admin-surface-sunken: #FAF8F7;
         --admin-text-soft: #4A4648;
@@ -185,7 +185,6 @@
 @layer base {
     body {
         margin: 0;
-        padding: var(--admin-space-6);
         background: var(--admin-background);
         color: var(--admin-text);
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -212,70 +211,270 @@
     }
 }
 
+@layer layout {
+    /*
+     * DAS GERUEST (016-002-0001): Seitenleiste links, rechts die Spalte mit Meldung und
+     * Arbeitsflaeche. Als Grid und nicht als Float oder absolute Position, damit die Leiste
+     * ihre Spur bekommt, ohne aus dem Fluss zu fallen.
+     *
+     * DIE KLAMMER IST BEDINGT. `layout.html.twig` setzt sie nur dort, wo ein Menue uebergeben
+     * wird — die Anmeldemaske bekaeme sonst ein Raster mit einer leeren ersten Spur.
+     *
+     * `body` TRAEGT SEIT HIER KEINE POLSTERUNG MEHR. Eine bildschirmhohe Leiste, die an der
+     * linken Fensterkante klebt, ist mit 2 rem Polsterung am `body` nicht zu haben. Den
+     * Abstand, den die Polsterung dem Inhalt gab, traegt jetzt `.admin__main`; die
+     * Anmeldemaske bringt ihren eigenen mit.
+     */
+    .admin-shell {
+        display: grid;
+        grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
+        min-height: 100vh;
+    }
+
+    /*
+     * `minmax(0, 1fr)` UND NICHT `1fr`: ein `1fr`-Track hat `min-width: auto` und laesst sich
+     * von seinem Inhalt aufdruecken. Der Nullwert als Minimum ist das, was `overflow-x` an
+     * einem Kind ueberhaupt wirksam macht — dieselbe Ueberlegung wie `min-width: 0` hier.
+     */
+    .admin-shell__column {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    /* Die Arbeitsflaeche. Jede Ansicht des Pakets rendert ihren Inhalt hierin. */
+    .admin__main {
+        padding: var(--admin-space-5) var(--admin-space-6) var(--admin-space-7);
+        min-width: 0;
+    }
+
+    /*
+     * EINE EIGENE PROJEKTSEITE HAT KEINE `.admin__main` — und bekommt den Rahmen trotzdem.
+     * `docs/extending.md` beschreibt die eigene Seite als `{% block content %}` ohne Wrapper,
+     * und genau so steht sie im Harness. Solange `body` die Polsterung trug, fiel das nicht
+     * auf; ohne sie klebte der Inhalt einer Projektseite an Leiste und Fensterkante.
+     *
+     * DIE BEDINGUNG TRIFFT GENAU DIESEN FALL: polstert eine `.admin__main` die Spalte schon
+     * aus, polstert die Spalte nicht noch einmal. Deshalb `:has()` und nicht eine Polsterung
+     * an der Spalte selbst — die Kopfleiste aus 016-002-0002 sitzt randlos in dieser Spalte
+     * und wuerde von einer Polsterung dort eingerueckt.
+     *
+     * EIN BROWSER OHNE `:has()` laesst die Projektseite ohne Rahmen stehen. Das ist der
+     * Zustand von vorher, nicht ein neuer Fehler — und jede Ansicht des Pakets ist davon
+     * ohnehin nicht betroffen.
+     */
+    .admin-shell__column:not(:has(> .admin__main)) {
+        padding: var(--admin-space-5) var(--admin-space-6) var(--admin-space-7);
+    }
+
+    /*
+     * AUF SCHMALEN GERAETEN FAELLT DIE SPUR DER LEISTE WEG. Ausgeblendet wird die Leiste
+     * selbst in `components` und nicht hier: sie bekommt ihr `display: flex` dort, und
+     * `components` liegt in der Schichtordnung HINTER `layout` — eine Regel hier verloere
+     * dagegen, egal wie eng ihre Media Query ist. Das Aufklappen baut 016-002-0004.
+     */
+    @media (max-width: 60rem) {
+        .admin-shell {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .admin__main,
+        .admin-shell__column:not(:has(> .admin__main)) {
+            padding: var(--admin-space-4);
+        }
+    }
+}
+
 @layer components {
 
     /*
-     * The main menu (002-002-0002).
+     * DIE SEITENLEISTE (016-002-0001, vorher die waagerechte Leiste aus 002-002-0002).
      *
-     * Scoped to `.admin-nav*` for the same reason the mask is scoped to `.login*`: the views of
-     * epic 002 are still to come, and a rule on a bare `nav` or `a` would reach into all of them.
-     * The entity links lead nowhere until story 002-003 mounts the list route.
+     * Weiterhin auf `.admin-nav*` begrenzt, aus demselben Grund wie die Maske auf `.login*`:
+     * eine Regel auf nacktes `nav` oder `a` reichte in jede Ansicht des Pakets hinein.
+     *
+     * DIE LEISTE IST SO HOCH WIE DER BILDSCHIRM, NICHT WIE DIE SEITE. Als blosse Rasterzelle
+     * wuchs sie auf die volle Seitenhoehe mit, und bei einem langen Formular stand „Abmelden"
+     * damit zweitausend Pixel weiter unten — erreichbar nur durch Scrollen, und wer nicht
+     * scrollt, haelt es fuer nicht vorhanden. Drei Zeilen tragen das, und jede ist noetig:
+     *
+     *   `align-self: start`  Eine Rasterzelle wird auf die Hoehe ihrer Spur gedehnt, und ein
+     *                        gedehntes Element hat nichts, woran `position: sticky` kleben
+     *                        koennte.
+     *   `height: 100dvh`     Nach `100vh`, weil `100vh` auf mobilen Browsern die Hoehe OHNE
+     *                        eingeklappte Adressleiste meint. Browser ohne `dvh` nehmen die
+     *                        Zeile darueber.
+     *   `min-height: 0`      An der Eintragsliste weiter unten — ein Flex-Element nimmt als
+     *                        Mindesthoehe seinen Inhalt und waechst ueber den Container
+     *                        hinaus, statt zu scrollen.
      */
-
     .admin-nav {
-        margin: var(--admin-space-6);
-        padding: var(--admin-space-4);
-        border-bottom: 1px solid var(--admin-rule);
-    }
-
-    .admin-nav__list {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        height: 100dvh;
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--admin-space-1) var(--admin-space-5);
-        margin: var(--admin-space-3);
+        flex-direction: column;
+        padding: var(--admin-space-4) 0;
+        background: var(--admin-sidebar-background);
+        color: var(--admin-sidebar-text);
+        overflow: hidden;
     }
 
-    /* The proof page's `li` rule drew a rule under every item; a menu does not want one. */
+    /*
+     * GESCROLLT WIRD DIE LISTE, NICHT DIE LEISTE. Der Fuss mit „Abmelden" bleibt stehen; bei
+     * vielen Entitaeten wandert nur die Mitte.
+     */
+    .admin-nav__list {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0 var(--admin-space-2);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    /* Die `li`-Regel der Basisschicht zieht unter jeden Eintrag eine Linie; ein Menue will keine. */
     .admin-nav__item {
         padding: 0;
         border-bottom: 0;
     }
 
     /*
-     * The caption of a group of project pages (stage 3a). It is a label, not a link: dimmed and
-     * smaller, so the eye reads it as the heading of what follows rather than as another entry.
-     * `margin-left` is what separates one group from the entries before it on a flex row that
-     * wraps, since a vertical gap would be lost whenever the menu fits on one line.
+     * DIE BESCHRIFTUNG EINER GRUPPE (Stufe 3a). Sie ist eine Beschriftung, kein Link — und
+     * bleibt ein `<li role="presentation">`, damit ein Screenreader sie nicht als
+     * navigierbaren Eintrag ansagt.
+     *
+     * GEMISCHTSCHREIBUNG, KEINE GESPERRTEN VERSALIEN. Der Rang der Zeile kommt aus Farbe und
+     * Groesse; `text-transform: uppercase` mit `letter-spacing` war die eine Stelle, an der
+     * die Leiste aussah wie jede Vorlage.
+     *
+     * 24 PIXEL UEBER, 8 DARUNTER: die Ueberschrift steht naeher an ihren eigenen Eintraegen
+     * als an der Gruppe darueber, sonst liest sie sich als Fuss der vorigen Gruppe.
      */
     .admin-nav__group {
-        padding: 0;
+        margin: 0;
+        padding: var(--admin-space-5) var(--admin-space-3) var(--admin-space-2);
         border-bottom: 0;
-        margin: var(--admin-space-2);
-        color: var(--admin-muted);
+        color: var(--admin-sidebar-muted);
         font-size: var(--admin-size-sm);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        font-weight: var(--admin-weight-medium);
     }
 
-    .admin-nav__link,
-    .admin-nav__logout {
-        color: var(--admin-accent);
+    .admin-nav__list > .admin-nav__group:first-child {
+        padding-top: var(--admin-space-2);
+    }
+
+    /*
+     * NICHTS AN EINEM EINTRAG VERAENDERT SEINE GROESSE. Weder beim Ueberfahren noch im
+     * aktiven Zustand kommt ein Rahmen dazu, der die Zeile um einen Pixel wachsen liesse und
+     * die ganze Leiste darunter mitnaehme.
+     */
+    .admin-nav__link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-3);
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-radius: var(--admin-radius-sm);
+        color: var(--admin-sidebar-text);
         text-decoration: none;
     }
 
-    .admin-nav__link:hover,
-    .admin-nav__logout:hover {
-        text-decoration: underline;
+    /*
+     * DIE UNTERSTREICHUNG DES GEWAEHLTEN EINTRAGS IST EIN PSEUDO-ELEMENT, kein
+     * `border-bottom`. Ein Rahmen zaehlte zur Hoehe der Zeile; dieser Strich liegt darueber
+     * und kostet keinen Platz. Er ist immer da, nur auf `scaleX(0)` zusammengezogen, und
+     * waechst aus der linken Kante heraus — `transform` ist die einzige Eigenschaft, die
+     * sich ohne neues Layout bewegen laesst.
+     */
+    .admin-nav__link::after {
+        content: "";
+        position: absolute;
+        left: var(--admin-space-3);
+        right: var(--admin-space-3);
+        bottom: 3px;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--admin-accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
     }
 
-    .admin-nav__link:focus-visible,
-    .admin-nav__logout:focus-visible {
-        outline: 2px solid var(--admin-accent);
-        outline-offset: 2px;
+    @media (prefers-reduced-motion: reduce) {
+        .admin-nav__link::after {
+            transition-duration: 0.01ms;
+        }
+    }
+
+    .admin-nav__link:hover {
+        background: var(--admin-sidebar-active-background);
+    }
+
+    /*
+     * DER GEWAEHLTE EINTRAG IST NICHT NUR FARBIG. Die Unterstreichung und die festere Schrift
+     * tragen die Aussage mit, damit sie auch ohne Farbunterscheidung ankommt — dazu sagt
+     * `aria-current="page"` im Template dasselbe fuer einen Screenreader.
+     */
+    .admin-nav__link--active {
+        background: var(--admin-sidebar-active-background);
+        color: var(--admin-sidebar-active-text);
+        font-weight: var(--admin-weight-medium);
+    }
+
+    .admin-nav__link--active::after {
+        transform: scaleX(1);
+    }
+
+    /* Steht immer am unteren Rand des Bildschirms, nie am Ende der Seite. */
+    .admin-nav__footer {
+        flex: none;
+        margin: var(--admin-space-2) var(--admin-space-4) 0;
+        padding-top: var(--admin-space-4);
+        border-top: 1px solid var(--admin-sidebar-rule);
     }
 
     .admin-nav__logout {
-        font-size: var(--admin-size-base);
+        display: block;
+        color: var(--admin-sidebar-muted);
+        font-size: var(--admin-size-sm);
+        text-decoration: none;
+    }
+
+    .admin-nav__logout:hover {
+        color: var(--admin-sidebar-active-text);
+    }
+
+    /*
+     * DER FOKUSRAHMEN AUF DER DUNKLEN FLAECHE IST HELL. Das Markenrot als Fokusring saesse
+     * auf der fast schwarzen Leiste fast unsichtbar; dafuer gibt es die eigene Rolle
+     * `--admin-focus-inverse`.
+     */
+    .admin-nav__link:focus-visible,
+    .admin-nav__logout:focus-visible {
+        outline: 2px solid var(--admin-focus-inverse);
+        outline-offset: 2px;
+    }
+
+    /*
+     * AUF SCHMALEN GERAETEN IST DIE LEISTE EINGEKLAPPT. Diese Regel muss in `components`
+     * stehen und nicht in `layout`, obwohl sie nach Layout klingt: `.admin-nav` bekommt sein
+     * `display: flex` hier, und `components` liegt in der Schichtordnung hinter `layout` —
+     * eine Regel dort verloere dagegen, egal wie eng ihre Media Query ist und egal wo im File
+     * sie steht. Das Aufklappen baut 016-002-0004.
+     */
+    @media (max-width: 60rem) {
+        .admin-nav {
+            display: none;
+        }
+
+        /* Mit der Arbeitsflaeche auf eine Linie — die faellt hier auf `--admin-space-4`. */
+        .admin-notice {
+            margin-left: var(--admin-space-4);
+            margin-right: var(--admin-space-4);
+        }
     }
 
     /*
@@ -290,8 +489,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        /* `body` already carries 2rem of padding, so a bare 100vh would overflow by exactly that. */
-        min-height: calc(100vh - 4rem);
+        /*
+         * DIE POLSTERUNG GEHOERT SEIT 016-002-0001 HIERHER. Vorher trug `body` sie und die
+         * Mindesthoehe zog sie mit `calc(100vh - 4rem)` wieder ab; mit `box-sizing: border-box`
+         * braucht es den Abzug nicht mehr. Die Maske ist die eine Ansicht ohne Geruest.
+         */
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: var(--admin-space-6);
     }
 
     .login {
@@ -529,7 +734,7 @@
         border-radius: var(--admin-radius-sm);
         font: inherit;
         color: inherit;
-        background: var(--admin-background);
+        background: var(--admin-surface);
     }
 
     .admin-form__control:focus-visible {
@@ -780,7 +985,7 @@
         border-radius: var(--admin-radius-sm);
         font: inherit;
         color: inherit;
-        background: var(--admin-background);
+        background: var(--admin-surface);
         cursor: pointer;
     }
 
@@ -798,7 +1003,7 @@
         padding: var(--admin-space-2) var(--admin-space-3);
         border: 1px solid var(--admin-rule);
         border-radius: var(--admin-radius-sm);
-        background: var(--admin-background);
+        background: var(--admin-surface);
         overflow-y: auto;
     }
 
@@ -954,7 +1159,7 @@
         border-radius: var(--admin-radius-sm);
         font: inherit;
         color: inherit;
-        background: var(--admin-background);
+        background: var(--admin-surface);
         cursor: pointer;
     }
 
@@ -994,7 +1199,7 @@
         font: inherit;
         line-height: 1;
         color: inherit;
-        background: var(--admin-background);
+        background: var(--admin-surface);
         cursor: pointer;
     }
 
@@ -1023,7 +1228,7 @@
         font: inherit;
         line-height: var(--admin-leading-tight);
         color: var(--admin-muted);
-        background: var(--admin-background);
+        background: var(--admin-surface);
         cursor: grab;
     }
 
@@ -1043,7 +1248,7 @@
         border-radius: var(--admin-radius-sm);
         padding: var(--admin-space-4);
         color: var(--admin-text);
-        background: var(--admin-background);
+        background: var(--admin-surface);
     }
 
     .admin-picker__head {
@@ -1064,7 +1269,7 @@
         border-radius: var(--admin-radius-sm);
         font: inherit;
         color: inherit;
-        background: var(--admin-background);
+        background: var(--admin-surface);
         cursor: pointer;
     }
 
@@ -1120,7 +1325,7 @@
         font: inherit;
         text-align: center;
         color: inherit;
-        background: var(--admin-background);
+        background: var(--admin-surface);
         cursor: pointer;
     }
 
