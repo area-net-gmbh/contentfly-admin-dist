@@ -43,7 +43,8 @@
     NO ADDRESS IS WRITTEN HERE. The prefix belongs to the project and the asset version to the
     package; `AdminManager::assetUrl()` and `getPrefix()` are the only places that know how the
     two become one.
-#}<!doctype html>
+#}
+{% set hasNav = menu|default([]) is not empty %}<!doctype html>
 <html lang="de">
 <head>
     <meta charset="utf-8">
@@ -60,7 +61,16 @@
 {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
     {{ importmap|raw }}
+{#
+    DER SEITENLEISTEN-CONTROLLER WIRD HIER DAZUGELEGT UND NICHT IN JEDER ANSICHT (016-002-0004).
+    Er gehoert zur Leiste, und die Leiste gehoert dieser Datei — acht Render-Kontexte, die alle
+    denselben Eintrag mitschleppen muessten, waeren acht Stellen, an denen er fehlen kann.
+    Die Anmeldemaske uebergibt kein `menu` und laedt damit weiterhin gar kein Stimulus.
+#}
 {% set pageControllers = controllers|default({}) %}
+{% if hasNav %}
+{% set pageControllers = pageControllers|merge({'admin-sidebar': 'admin/sidebar'}) %}
+{% endif %}
     <script type="module">
         import '@hotwired/turbo';
 {% if pageControllers is not empty %}
@@ -92,8 +102,7 @@
     definition of a block per template, so a duplicated branch would not compile. The opening
     and closing tags are emitted on their own instead.
 #}
-{% set hasNav = menu|default([]) is not empty %}
-{% if hasNav %}<div class="admin-shell">{% endif %}
+{% if hasNav %}<div class="admin-shell" data-controller="admin-sidebar" data-sidebar="closed">{% endif %}
 {% block nav %}
 {% if hasNav %}
 {% include '_navigation.html.twig' with {menu: menu, logoutUrl: logoutUrl, homeUrl: homeUrl, brand: brand, title: title} only %}
@@ -118,6 +127,21 @@
     stattdessen `aria-current="page"`.
 #}
 <header class="admin-topbar">
+{#
+    DIE SCHALTFLAECHE ERSCHEINT NUR, WO DIE LEISTE VERSCHWINDET — das entscheidet die Media
+    Query in `admin.css`, nicht dieses Template. `aria-controls` nennt die Leiste, `aria-expanded`
+    haelt der Controller nach; ein Textzeichen statt eines Icons, weil das Paket bewusst keinen
+    Icon-Satz ausliefert.
+
+    DIE BESCHRIFTUNG IST „Menü" UND NICHT „Menü öffnen". Den Zustand traegt `aria-expanded`, und
+    eine Beschriftung, die „oeffnen" sagt, waehrend daneben „erweitert" angesagt wird,
+    widerspricht ihm genau dann, wenn es darauf ankommt.
+#}
+    <button class="admin-topbar__menu" type="button"
+            data-admin-sidebar-target="toggle"
+            data-action="click->admin-sidebar#toggle"
+            aria-controls="admin-hauptmenue" aria-expanded="false"
+            aria-label="Menü">☰</button>
 {% if breadcrumb|default([]) is not empty %}
     <nav class="admin-breadcrumb" aria-label="Pfad">
         <a href="{{ homeUrl }}">Übersicht</a>

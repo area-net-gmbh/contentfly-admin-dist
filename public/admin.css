@@ -183,6 +183,13 @@
          * neu, wie jeden anderen Token.
          */
         --admin-brand-logo-max-height: 2.5rem;
+        /*
+         * DIE EINE EBENE, DIE DAS PAKET BRAUCHT (016-002-0004). Die aufgeklappte Leiste legt
+         * sich auf schmalen Geraeten ueber die Arbeitsflaeche; das Auswahl-Overlay der
+         * Bildfelder braucht keinen Wert, weil es ein natives `<dialog>` ist und damit in der
+         * Top Layer liegt.
+         */
+        --admin-layer-drawer: 30;
         --admin-field-max: 38rem;
         --admin-sidebar-width: 15.5rem;
         --admin-topbar-height: 3.5rem;
@@ -532,6 +539,32 @@
             display: none;
         }
 
+        /*
+         * AUFGEKLAPPT LEGT SICH DIE LEISTE DARUEBER, statt sich in den Fluss zu schieben. Im
+         * Fluss sass sie ueber der Kopfleiste und schob genau die Schaltflaeche nach unten, mit
+         * der man sie wieder zumacht — auf einem Telefon aus dem Bild heraus.
+         *
+         * DAS IST KEIN DIALOG und muss keiner sein: kein Backdrop, keine Scroll-Sperre, kein
+         * handgeschriebener Fokus-Trap, den ADR 0023 ausdruecklich vermeidet. Nur eine Ebene und
+         * ein Schatten als Kante. Der Fokus wandert beim Oeffnen hinein und beim Schliessen
+         * zurueck; das macht der Controller, nicht diese Datei.
+         *
+         * SIE BEGINNT UNTER DER KOPFLEISTE, damit die Schaltflaeche sichtbar bleibt: auf einem
+         * Touch-Geraet gibt es kein `Esc`, und sie ist dort der einzige Weg zurueck.
+         */
+        .admin-shell[data-sidebar="open"] .admin-nav {
+            display: flex;
+            position: fixed;
+            top: var(--admin-topbar-height);
+            right: auto;
+            bottom: 0;
+            left: 0;
+            z-index: var(--admin-layer-drawer);
+            width: min(17rem, 85vw);
+            height: auto;
+            box-shadow: var(--admin-shadow-overlay);
+        }
+
     }
 
     /* ---------- Kopfleiste (016-002-0002) ---------- */
@@ -572,6 +605,33 @@
     .admin-topbar__logout:hover {
         color: var(--admin-text);
         text-decoration: underline;
+    }
+
+    /*
+     * DIE SCHALTFLAECHE, DIE DIE LEISTE AUFKLAPPT (016-002-0004). Oberhalb der Breite, an der
+     * die Leiste ohnehin steht, gibt es nichts aufzuklappen — dort ist sie nicht da. Ein
+     * Textzeichen statt eines Icons: das Paket liefert bewusst keinen Icon-Satz aus, und das
+     * Asset-Gate nagelt die Dateimenge fest.
+     */
+    .admin-topbar__menu {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0;
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+        color: inherit;
+        font: inherit;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .admin-topbar__menu:hover {
+        background: var(--admin-surface-sunken);
     }
 
     /*
@@ -619,9 +679,21 @@
         white-space: nowrap;
     }
 
+    /*
+     * DIESE BEIDEN REGELN STEHEN HIER UND NICHT OBEN BEI DER LEISTE, und das ist kein
+     * Ordnungsgeschmack: `.admin-topbar__menu { display: none }` steht weiter oben in diesem
+     * Abschnitt, gleiche Schicht und gleiche Spezifitaet. Eine Media Query weiter OBEN im File
+     * verliert dagegen, egal wie eng sie ist — genau so war die Schaltflaeche bei 480 px
+     * unsichtbar und damit `Esc` wirkungslos, weil der Controller an `offsetParent` erkennt,
+     * ob es etwas zu schliessen gibt.
+     */
     @media (max-width: 60rem) {
         .admin-topbar {
             padding: 0 var(--admin-space-4);
+        }
+
+        .admin-topbar__menu {
+            display: inline-flex;
         }
     }
 
