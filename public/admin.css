@@ -17,1999 +17,2147 @@
  * means after somebody sets it to blue; `--admin-light-red` would not. The contract is in
  * `an_project/docs/styleguide.md`.
  */
-:root {
-    --admin-text: #2f2f2f;
-    --admin-background: #ffffff;
-    --admin-accent: #3c80ac;
-    --admin-accent-contrast: #ffffff;
-    --admin-rule: #ededed;
 
-    /* Text that is present but not actionable — a disabled control, a secondary note. */
-    --admin-muted: #6b6b6b;
+/*
+ * DIE SCHICHTORDNUNG WIRD HIER DEKLARIERT, nicht durch die Position im File entschieden.
+ *
+ * WARUM DAS NOETIG IST: Diese Datei ist ueber zweitausend Zeilen lang und waechst mit jeder
+ * Ansicht. Ohne Schichten entscheidet die Reihenfolge der Zeilen, welche Regel gewinnt — und
+ * dann ist jede neue Komponente, die weiter unten landet, staerker als alles davor, ohne dass
+ * das jemand entschieden haette. Mit `@layer` steht die Rangfolge einmal hier, und eine Regel
+ * in `components` schlaegt eine in `base`, egal wo im File sie steht.
+ *
+ * `layout` UND `utilities` SIND HEUTE LEER und stehen trotzdem schon in der Reihe. Ihre
+ * Position ist die Aussage; sie spaeter einzuschieben hiesse, die Rangfolge aller bestehenden
+ * Regeln zu verschieben. Gefuellt werden sie in 016-002 (Gerüst) und 016-003 (Komponenten).
+ *
+ * ZU WISSEN FUER EIN PROJEKT: Regeln, die ein Projekt selbst schreibt, stehen in KEINER
+ * Schicht — und ungeschichtete Regeln schlagen jede geschichtete. Ein Projekt gewinnt also
+ * immer, ohne `!important` und ohne Spezifitaetswettlauf. Das ist beabsichtigt.
+ */
+@layer tokens, base, layout, components, utilities;
 
-    /* The error state of the mask — a surface, its text and the rule that marks it. */
-    --admin-danger: #b3261e;
-    --admin-danger-surface: #fdecea;
-    --admin-danger-text: #8c1d18;
+@layer tokens {
+    /*
+     * DIE BRANDING-SCHICHT. Jede Farbe, jeder Abstand, jeder Radius und jede Schriftgroesse
+     * der Oberflaeche steht hier und nirgends sonst, damit ein Projekt die Oberflaeche durch
+     * Neudeklaration dieser Eigenschaften umfaerben und anpassen kann — ohne Kopie dieser
+     * Datei und ohne ein Template zu ersetzen.
+     *
+     * BENANNT WIRD NACH DER ROLLE, NICHT NACH DER FARBE. `--admin-danger-surface` bedeutet
+     * weiterhin, was es bedeutet, nachdem jemand es auf Blau gesetzt hat; `--admin-light-red`
+     * waere nach der ersten Umfaerbung eine Luege. Der Vertrag steht in
+     * `an_project/docs/styleguide.md`.
+     *
+     * DIE FARBWERTE STAMMEN AUS DEM LOGO, nicht aus dem Gefuehl: ausgelesen aus
+     * `an_project/docs/mockups/logo.png` traegt `#E1001A` rund 40 Prozent der sichtbaren
+     * Pixel (Vogel und „FLY"), `#1A171B` rund 25 Prozent („CONTENT"). Wer die Marke aendert,
+     * liest neu aus und ersetzt hier.
+     */
+    :root {
+        /* --- Die zehn Namen aus v1.0.0. Sie bleiben und behalten ihre Bedeutung. --- */
+        --admin-text: #1A171B;
+        --admin-background: #ffffff;
+        --admin-accent: #E1001A;
+        --admin-accent-contrast: #ffffff;
+        --admin-rule: #E4E0DC;
+        --admin-muted: #6E6A6C;
+
+        /*
+         * DER KONFLIKT, DEN EIN ROTES MARKENZEICHEN ERZEUGT — und wie er aufgeloest ist.
+         *
+         * Ist der Akzent rot, kann Rot nicht zugleich das alleinige Fehlersignal sein: eine
+         * rote Schaltflaeche „Speichern" und eine rote „Loeschen" waeren dasselbe Bild mit
+         * entgegengesetzter Folge. Drei Dinge trennen sie, und nur das erste steht hier:
+         * der Ton (dieses Rot ist dunkel und entsaettigt, das Markenrot hell und gesaettigt),
+         * die Flaeche (gefuellt bleibt der Hauptaktion vorbehalten) und ein zweites, nicht an
+         * Farbe haengendes Merkmal an jedem Fehlerzustand. Die beiden letzten baut 016-003.
+         *
+         * Das ist keine Vorsicht auf Verdacht: Rot-Gruen-Sehschwaeche betrifft rund acht
+         * Prozent der Maenner, und ein Bearbeiter, der taeglich Datensaetze loescht, ist
+         * genau der Fall, in dem eine Verwechslung teuer wird.
+         */
+        --admin-danger: #8C1D18;
+        --admin-danger-surface: #FBEAE8;
+        --admin-danger-text: #7A1813;
+
+        /*
+         * EIN FAKTOR UND KEINE ZWEITE FARBE. Ein Projekt, das nur `--admin-accent` setzt,
+         * bekommt damit automatisch einen passenden Hover-Zustand.
+         *
+         * ACHTUNG BEIM AENDERN: `tools/harness-asset-pruefen.php` verlangt, dass JEDE
+         * Verwendung dieses Tokens die Form `filter: brightness(var(--admin-hover-dim))` hat.
+         * Ein zweiter Verwendungsweg bricht das Gate.
+         */
+        --admin-hover-dim: 0.92;
+
+        /* --- Flaechen. Neu in 016-001-0002. --- */
+
+        /*
+         * `--admin-background` IST HEUTE NOCH WEISS, und das ist Absicht. Im abgestimmten
+         * Entwurf ist der Seitenhintergrund die graue Arbeitsflaeche `#F5F3F1`, auf der der
+         * Inhalt als weisse Flaeche liegt. Diese Flaechen baut erst 016-002 (Geruest) —
+         * wuerde der Hintergrund schon jetzt grau, laegen Listen und Formulare ohne eigene
+         * Flaeche direkt darauf, und die Oberflaeche saehe unfertig aus statt besser.
+         * Die Bedeutung des Namens bleibt dabei unveraendert: der Seitenhintergrund.
+         * Der Wert wechselt in 016-002-0001 auf `#F5F3F1`.
+         */
+        --admin-surface: #ffffff;
+        --admin-surface-sunken: #FAF8F7;
+        --admin-text-soft: #4A4648;
+
+        /* --- Die dunkle Seitenleiste (016-002). Traegt das Schriftschwarz des Logos. --- */
+        --admin-sidebar-background: #1A171B;
+        --admin-sidebar-text: #D6D2D4;
+        --admin-sidebar-muted: #8A8488;
+        --admin-sidebar-rule: #302C31;
+        --admin-sidebar-active-background: #2A262B;
+        --admin-sidebar-active-text: #ffffff;
+
+        /*
+         * DER FOKUSRAHMEN IST NICHT DER AKZENT. Ein rotes Markenrot als Fokusring saesse auf
+         * einer roten Schaltflaeche fast unsichtbar und auf der fast schwarzen Seitenleiste
+         * ebenso. Er ist deshalb eine eigene Rolle, hell fuer die Leiste.
+         */
+        --admin-focus: #1A171B;
+        --admin-focus-inverse: #ffffff;
+
+        /* --- Rueckmeldungen jenseits des Fehlerfalls. --- */
+        --admin-success: #1A7F4B;
+        --admin-success-surface: #E8F5EE;
+        --admin-success-text: #11603A;
+        --admin-notice-surface: #FDF0EC;
+        --admin-notice-rule: #E43E16;
+        --admin-draft-text: #8A3A12;
+
+        /*
+         * ABSTAENDE ALS LEITER, nicht als freie Zahlen. Vier Pixel Grundschritt; wer einen
+         * Zwischenwert braucht, braucht meist in Wahrheit einen der beiden Nachbarn.
+         */
+        --admin-space-1: 0.25rem;
+        --admin-space-2: 0.5rem;
+        --admin-space-3: 0.75rem;
+        --admin-space-4: 1rem;
+        --admin-space-5: 1.5rem;
+        --admin-space-6: 2rem;
+        --admin-space-7: 3rem;
+
+        /* --- Radien. Nicht alles ist eine Pille. --- */
+        --admin-radius-sm: 6px;
+        --admin-radius-md: 10px;
+        --admin-radius-lg: 14px;
+        --admin-radius-pill: 999px;
+
+        /*
+         * SCHRIFT: SYSTEMSTACK. Das Paket laedt keine Webschrift — kein CDN, kein Build, kein
+         * Verzeichnis mit Schriftdateien, das mitverwaltet werden muesste. Der Stack trifft
+         * auf jeder Zielplattform eine Schrift, die der Leser ohnehin gewohnt ist.
+         */
+        --admin-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --admin-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --admin-size-xs: 0.75rem;
+        --admin-size-sm: 0.8125rem;
+        --admin-size-base: 0.875rem;
+        --admin-size-md: 1rem;
+        --admin-size-lg: 1.25rem;
+        --admin-size-xl: 1.75rem;
+
+        --admin-weight-normal: 400;
+        --admin-weight-medium: 500;
+        --admin-weight-bold: 600;
+
+        --admin-leading-tight: 1.25;
+        --admin-leading-normal: 1.55;
+
+        /* --- Tiefe. Sparsam, damit sie etwas bedeutet, wo sie vorkommt. --- */
+        --admin-shadow-sm: 0 1px 2px rgb(16 20 24 / 6%);
+        --admin-shadow-md: 0 2px 8px rgb(16 20 24 / 8%);
+        --admin-shadow-overlay: 0 12px 40px rgb(16 20 24 / 22%);
+
+        /* --- Masse des Geruests (016-002). --- */
+        --admin-field-max: 38rem;
+        --admin-sidebar-width: 15.5rem;
+        --admin-topbar-height: 3.5rem;
+    }
+}
+
+@layer base {
+    body {
+        margin: 0;
+        padding: var(--admin-space-6);
+        background: var(--admin-background);
+        color: var(--admin-text);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: var(--admin-leading-normal);
+    }
+
+    h1 {
+        margin: 0 0 var(--admin-space-5);
+        padding: var(--admin-space-2);
+        border-bottom: 2px solid var(--admin-accent);
+        font-size: var(--admin-size-xl);
+        font-weight: var(--admin-weight-bold);
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        padding: var(--admin-space-2) 0;
+        border-bottom: 1px solid var(--admin-rule);
+    }
+}
+
+@layer components {
 
     /*
-     * How much darker an interactive surface gets on hover. A filter rather than a second
-     * colour, so that a project which only sets `--admin-accent` keeps a matching hover
-     * state instead of having to think of two values.
+     * The main menu (002-002-0002).
+     *
+     * Scoped to `.admin-nav*` for the same reason the mask is scoped to `.login*`: the views of
+     * epic 002 are still to come, and a rule on a bare `nav` or `a` would reach into all of them.
+     * The entity links lead nowhere until story 002-003 mounts the list route.
      */
-    --admin-hover-dim: 0.94;
-}
 
-body {
-    margin: 0;
-    padding: 2rem;
-    background: var(--admin-background);
-    color: var(--admin-text);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    line-height: 1.5;
-}
-
-h1 {
-    margin: 0 0 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--admin-accent);
-    font-size: 1.5rem;
-    font-weight: 600;
-}
-
-ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-li {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--admin-rule);
-}
-
-/*
- * The main menu (002-002-0002).
- *
- * Scoped to `.admin-nav*` for the same reason the mask is scoped to `.login*`: the views of
- * epic 002 are still to come, and a rule on a bare `nav` or `a` would reach into all of them.
- * The entity links lead nowhere until story 002-003 mounts the list route.
- */
-
-.admin-nav {
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--admin-rule);
-}
-
-.admin-nav__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin-bottom: 0.75rem;
-}
-
-/* The proof page's `li` rule drew a rule under every item; a menu does not want one. */
-.admin-nav__item {
-    padding: 0;
-    border-bottom: 0;
-}
-
-/*
- * The caption of a group of project pages (stage 3a). It is a label, not a link: dimmed and
- * smaller, so the eye reads it as the heading of what follows rather than as another entry.
- * `margin-left` is what separates one group from the entries before it on a flex row that
- * wraps, since a vertical gap would be lost whenever the menu fits on one line.
- */
-.admin-nav__group {
-    padding: 0;
-    border-bottom: 0;
-    margin-left: 0.5rem;
-    color: var(--admin-muted);
-    font-size: 0.85em;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.admin-nav__link,
-.admin-nav__logout {
-    color: var(--admin-accent);
-    text-decoration: none;
-}
-
-.admin-nav__link:hover,
-.admin-nav__logout:hover {
-    text-decoration: underline;
-}
-
-.admin-nav__link:focus-visible,
-.admin-nav__logout:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 2px;
-}
-
-.admin-nav__logout {
-    font-size: 0.875rem;
-}
-
-/*
- * The sign-in mask (002-001-0003).
- *
- * The first styles in this file that exist for a person rather than for a proof. They are
- * deliberately scoped to `.login*` classes: epic 002 builds the real layout on top of this file,
- * and a rule that styled bare `form` or `input` would reach into every view written later.
- */
-
-.login-page {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* `body` already carries 2rem of padding, so a bare 100vh would overflow by exactly that. */
-    min-height: calc(100vh - 4rem);
-}
-
-.login {
-    width: 100%;
-    max-width: 22rem;
-}
-
-.login__title {
-    margin-bottom: 1.25rem;
-}
-
-/*
- * The error is announced, not only coloured. `role="alert"` in the template makes a screen
- * reader say it; the left rule makes it findable without reading, and the colour alone is
- * never the carrier of the message.
- */
-.login__error {
-    margin: 0 0 1.25rem;
-    padding: 0.75rem 1rem;
-    border-left: 3px solid var(--admin-danger);
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
-
-.login__form {
-    display: flex;
-    flex-direction: column;
-}
-
-.login__label {
-    margin-bottom: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-}
-
-.login__input {
-    margin-bottom: 1rem;
-    padding: 0.625rem 0.75rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    color: inherit;
-}
-
-.login__input:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 1px;
-}
-
-.login__submit {
-    padding: 0.625rem 1rem;
-    border: 0;
-    border-radius: 3px;
-    background: var(--admin-accent);
-    color: var(--admin-accent-contrast);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.login__submit:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.login__submit:focus-visible {
-    outline: 2px solid var(--admin-text);
-    outline-offset: 2px;
-}
-
-/*
- * THE LIST VIEW (story 002-003).
- *
- * The table is allowed to be wider than the page and scrolls on its own rather than squeezing
- * the columns: the stage-1 fallback picks up to five fields without knowing how wide their
- * values are, so there is no column width here that would be right for every entity.
- *
- * A LONG VALUE IS CLIPPED, NOT SHORTENED. The concept accepts long text in the list, and
- * `ListController::cell()` therefore hands the full value over — cutting it in PHP would lose
- * it for everyone. The cell caps its width and ends in an ellipsis instead, so one `textarea`
- * cannot push the remaining columns off the screen.
- */
-.admin-list {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9375rem;
-}
-
-.admin-list__head {
-    padding: 0.5rem 0.75rem;
-    border-bottom: 2px solid var(--admin-accent);
-    text-align: left;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.admin-list__row:hover {
-    background: var(--admin-rule);
-}
-
-.admin-list__cell {
-    max-width: 24rem;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--admin-rule);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/*
- * SORT CONTROLS AND PAGER (story 002-003-0003).
- *
- * The direction marker is a pseudo-element rather than an icon file or a character in the
- * template: it belongs to the state, and `aria-sort` on the `th` already carries that state
- * for anyone not looking at the screen. One source, two renderings.
- */
-.admin-list__sort {
-    color: inherit;
-    text-decoration: none;
-}
-
-.admin-list__sort:hover {
-    text-decoration: underline;
-}
-
-.admin-list__sort:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 2px;
-}
-
-.admin-list__sort--ascending::after {
-    content: " \2191";
-    color: var(--admin-accent);
-}
-
-.admin-list__sort--descending::after {
-    content: " \2193";
-    color: var(--admin-accent);
-}
-
-.admin-pager {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    margin-top: 1rem;
-    font-size: 0.9375rem;
-}
-
-.admin-pager__step {
-    padding: 0.25rem 0.75rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 0.25rem;
-    color: var(--admin-accent);
-    text-decoration: none;
-}
-
-.admin-pager__step:hover {
-    filter: brightness(var(--admin-hover-dim));
-    background: var(--admin-rule);
-}
-
-.admin-pager__step:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 2px;
-}
-
-/*
- * The inactive step keeps its box so the pager does not jump between the first and a middle
- * page; only the colour says that there is nothing to click.
- */
-.admin-pager__step--off {
-    padding: 0.25rem 0.75rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 0.25rem;
-    color: var(--admin-muted);
-}
-
-.admin-pager__state {
-    color: var(--admin-muted);
-}
-
-/*
- * The form view (002-006-0002).
- *
- * SCOPED TO `.admin-form*` AND `.admin-list__action*`, for the reason the sign-in mask states
- * at the top of this file: a rule on bare `input`, `select` or `textarea` would reach into
- * every view written after it, and story 002-007 is about to add fifteen more controls.
- *
- * ONE COLUMN, LABEL ABOVE CONTROL. Stage 1 has no layout information — which fields belong
- * together is what the `tab` attribute answers, and reading it is story 002-006-0003. A
- * two-column grid guessed here would have to be taken apart again the moment tabs arrive.
- */
-
-.admin-form {
-    display: flex;
-    flex-direction: column;
-    max-width: 44rem;
-}
-
-.admin-form__back {
-    margin: 0 0 1.5rem;
-}
-
-.admin-form__field {
-    margin-bottom: 1.25rem;
-}
-
-.admin-form__label {
-    display: block;
-    margin-bottom: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-}
-
-/* The checkbox sits inside its own label, so that label must not be a block of its own. */
-.admin-form__label--inline {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 400;
-}
-
-/*
- * The required marker is `aria-hidden` in the template: the control already carries `required`,
- * which is what a screen reader announces. The asterisk is for the eye only, and saying it
- * twice is worse than saying it once.
- */
-.admin-form__required {
-    color: var(--admin-danger);
-}
-
-.admin-form__control {
-    width: 100%;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    color: inherit;
-    background: var(--admin-background);
-}
-
-.admin-form__control:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 1px;
-}
-
-/*
- * The note under a field whose type this package has no element for (007-001-0006).
- *
- * IT LOOKS LIKE A NOTE AND NOT LIKE AN ERROR. Nobody did anything wrong: the type is simply one
- * the package does not edit, and the danger colouring of `.admin-form__error` would send an
- * editor looking for a mistake of their own. The muted text and the quieter rule say "this is
- * how it is" rather than "fix this".
- */
-.admin-form__unsupported {
-    max-width: 44rem;
-    margin: 0.25rem 0 0;
-    font-size: 0.875rem;
-    color: var(--admin-muted);
-}
-
-.admin-form__unsupported code {
-    font-size: inherit;
-}
-
-/*
- * A field that is shown and not offered — a relation, a file, a permission matrix, anything
- * the schema marks `readonly`. It deliberately does not look like a disabled input: a greyed
- * control invites clicking and suggests that something could unlock it. This is text.
- */
-.admin-form__display {
-    margin: 0;
-    padding: 0.5rem 0;
-    color: var(--admin-muted);
-}
-
-.admin-form__actions {
-    margin-top: 0.5rem;
-}
-
-.admin-form__submit {
-    padding: 0.625rem 1.25rem;
-    border: 0;
-    border-radius: 3px;
-    font: inherit;
-    color: var(--admin-accent-contrast);
-    background: var(--admin-accent);
-    cursor: pointer;
-}
-
-.admin-form__submit:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.admin-form__submit:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 2px;
-}
-
-/* The entry points between list and form. */
-
-.admin-list__new {
-    margin: 0 0 1rem;
-}
-
-.admin-list__action-head,
-.admin-list__action {
-    width: 1%;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--admin-rule);
-    text-align: right;
-    white-space: nowrap;
-}
-
-/*
- * The form's field groups (002-006-0003).
- *
- * THE INACTIVE PANEL IS HIDDEN BY THE `hidden` ATTRIBUTE, not by a class of this stylesheet —
- * the Stimulus controller sets it on connect. Nothing here hides a panel, so a form whose
- * module failed to load shows all of its fields instead of one group and no hint of the rest.
- */
-
-.admin-form__tablist {
-    display: flex;
-    gap: 0.25rem;
-    margin-bottom: 1.25rem;
-    border-bottom: 1px solid var(--admin-rule);
-}
-
-.admin-form__tab {
-    padding: 0.5rem 1rem;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    font: inherit;
-    color: var(--admin-muted);
-    background: none;
-    cursor: pointer;
-}
-
-.admin-form__tab:hover {
-    color: var(--admin-text);
-}
-
-/*
- * The selected tab is marked off its own ARIA state, so what a screen reader announces and what
- * the eye sees can never disagree — a second class for the same fact is a second thing to keep
- * in step.
- */
-.admin-form__tab[aria-selected="true"] {
-    border-bottom-color: var(--admin-accent);
-    color: var(--admin-text);
-    font-weight: 600;
-}
-
-.admin-form__tab:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: -2px;
-}
-
-/*
- * A rejected save (002-006-0004).
- *
- * The same shape the sign-in mask uses for its error, and for the same reason: the message is
- * announced by `role="alert"` in the template, the left rule makes it findable without reading,
- * and the colour alone never carries the message. It stays above the form until story
- * 002-006-0005 can put a finding at the field that caused it.
- */
-/*
- * The notice a session expiry leaves behind, delivered without a navigation (007-001-0003).
- *
- * THE EMPTY CONTAINER MUST TAKE NO SPACE. It sits in the layout of every admin page, so a
- * margin on it would push every page down by that much for a message that is almost never
- * there — hence the styling lives on the filled child, not on the target.
- *
- * It borrows the shape of `.admin-form__error` rather than inventing a second one: same left
- * rule, same surface, so an editor who has seen one recognises the other.
- */
-#admin-notice:empty {
-    display: none;
-}
-
-.admin-notice {
-    max-width: 44rem;
-    margin: 1.25rem 2rem 0;
-    padding: 0.75rem 1rem;
-    border-left: 3px solid var(--admin-danger);
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
-
-.admin-notice a {
-    color: inherit;
-}
-
-.admin-form__error {
-    max-width: 44rem;
-    margin: 0 0 1.25rem;
-    padding: 0.75rem 1rem;
-    border-left: 3px solid var(--admin-danger);
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
-
-/*
- * A finding at its field (002-006-0005).
- *
- * THE COLOUR IS NEVER THE MESSAGE. The text under the control says what is wrong, the control
- * carries `aria-invalid` and points at that text with `aria-describedby`, and the red border is
- * the third, redundant signal — the one that stops working first, on a bad screen or for a
- * reader who does not distinguish it.
- */
-.admin-form__field-error {
-    margin: 0.375rem 0 0;
-    color: var(--admin-danger-text);
-    font-size: 0.875rem;
-}
-
-.admin-form__field--invalid .admin-form__control {
-    border-color: var(--admin-danger);
-}
-
-/* A tab whose group holds the finding. The controller opens it; this marks it as well. */
-.admin-form__tab--invalid {
-    color: var(--admin-danger-text);
-}
-
-.admin-form__tab--invalid[aria-selected="true"] {
-    border-bottom-color: var(--admin-danger);
-}
-
-/*
- * The note that the core reports one finding at a time. Muted on purpose: it explains the
- * situation, it is not itself a problem.
- */
-.admin-form__hint {
-    max-width: 44rem;
-    margin: 0 0 1.25rem;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
-
-/*
- * Radio buttons and checkbox groups — a relation or an option group, laid out as a column
- * (002-007-0004).
- *
- * A COLUMN AND NOT A ROW. The labels are record names of arbitrary length; wrapped into rows
- * they produce a ragged grid in which it is genuinely hard to see which box belongs to which
- * name. Vertical is slower to scan and never ambiguous.
- */
-.admin-form__radios,
-.admin-form__checkboxes {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    max-width: 44rem;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-}
-
-.admin-form__radios .admin-form__label--inline,
-.admin-form__checkboxes .admin-form__label--inline {
-    margin: 0;
-}
-
-/*
- * The rich text field (002-007-0005).
- *
- * THE SURFACE IS THE TEXTAREA'S TWIN, so it carries the same frame, padding and focus ring —
- * anything else and the field would read as a different kind of control depending on whether
- * the module loaded.
- */
-.admin-form__rte {
-    max-width: 44rem;
-}
-
-.admin-form__rte-bar {
-    display: flex;
-    gap: 0.25rem;
-    margin-bottom: 0.25rem;
-}
-
-.admin-form__rte-button {
-    min-width: 2rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    color: inherit;
-    background: var(--admin-background);
-    cursor: pointer;
-}
-
-.admin-form__rte-button:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.admin-form__rte-button:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 1px;
-}
-
-.admin-form__rte-surface {
-    min-height: 10rem;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    background: var(--admin-background);
-    overflow-y: auto;
-}
-
-.admin-form__rte-surface:focus-visible {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 1px;
-}
-
-/* The editor's own content: the elements `View\RichText` allows, and no others. */
-.admin-form__rte-surface p {
-    margin: 0 0 0.625rem;
-}
-
-.admin-form__rte-surface p:last-child {
-    margin-bottom: 0;
-}
-
-.admin-form__rte-surface ul,
-.admin-form__rte-surface ol {
-    margin: 0 0 0.625rem;
-    padding-left: 1.5rem;
-}
-
-.admin-form__field--invalid .admin-form__rte-surface {
-    border-color: var(--admin-danger);
-}
-
-/*
- * The search box of a relation with too many target records to list (002-007-0007).
- *
- * THE CHOSEN VALUES SIT ABOVE THE BOX, not below the results. What is already selected is the
- * state of the field and has to be visible while typing; below the result list it would be
- * pushed out of view by the first search.
- */
-.admin-form__search {
-    max-width: 44rem;
-}
-
-.admin-form__search-chosen,
-.admin-form__search-results {
-    margin: 0 0 0.375rem;
-    padding: 0;
-    list-style: none;
-}
-
-.admin-form__search-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    margin: 0 0.25rem 0.25rem 0;
-    padding: 0.125rem 0.25rem 0.125rem 0.5rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 999px;
-    font-size: 0.875rem;
-}
-
-.admin-form__search-drop {
-    border: 0;
-    border-radius: 999px;
-    padding: 0 0.25rem;
-    font: inherit;
-    line-height: 1;
-    color: inherit;
-    background: transparent;
-    cursor: pointer;
-}
-
-.admin-form__search-drop:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.admin-form__search-results {
-    margin-top: 0.375rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    max-height: 14rem;
-    overflow-y: auto;
-}
-
-.admin-form__search-results:empty {
-    display: none;
-}
-
-.admin-form__search-hit {
-    display: block;
-    width: 100%;
-    padding: 0.375rem 0.625rem;
-    border: 0;
-    font: inherit;
-    text-align: left;
-    color: inherit;
-    background: transparent;
-    cursor: pointer;
-}
-
-.admin-form__search-hit:hover,
-.admin-form__search-hit:focus-visible {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.admin-form__search-note {
-    padding: 0.375rem 0.625rem;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
-
-/*
- * The image field and its picker overlay (003-004, ADR 0023).
- *
- * THE OVERLAY IS A NATIVE `<dialog>`, so its backdrop, its top layer and its focus trap come
- * from the browser. Only size and inner layout are set here — a hand-built modal would need a
- * z-index, a scroll lock and a focus trap, and without a bundler (ADR 0007) all three would be
- * hand-written.
- *
- * THE GRID IS SIZED IN `rem` AND NOT IN COLUMNS, so one row holds as many images as the dialog
- * is wide. An image field is used at every window size, and a fixed column count would either
- * waste a wide screen or overflow a narrow one.
- *
- * A HOVER USES THE `brightness()` FILTER, the form `--admin-hover-dim` is documented for: it is
- * an amount, not a colour.
- */
-.admin-form__file {
-    max-width: 44rem;
-}
-
-.admin-form__file-preview {
-    margin: 0 0 0.375rem;
-}
-
-.admin-form__file-image {
-    display: block;
-    max-width: 12rem;
-    max-height: 12rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-}
-
-.admin-form__file-empty {
-    margin: 0;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
-
-.admin-form__file-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-}
-
-.admin-form__file-button {
-    padding: 0.25rem 0.625rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    color: inherit;
-    background: var(--admin-background);
-    cursor: pointer;
-}
-
-.admin-form__file-button:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-/*
- * The chosen images of a multi-image field (003-004-0004).
- *
- * A LIST AND NOT A ROW, because every entry needs its own remove button and the sequence shown
- * is the sequence the field holds — for a sortable field that is the order the core stores.
- */
-.admin-form__file-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.admin-form__file-item {
-    position: relative;
-}
-
-/* The remove button sits on the thumbnail so the list stays as narrow as its images. */
-.admin-form__file-drop {
-    position: absolute;
-    top: 0.125rem;
-    right: 0.125rem;
-    width: 1.25rem;
-    height: 1.25rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 999px;
-    padding: 0;
-    font: inherit;
-    line-height: 1;
-    color: inherit;
-    background: var(--admin-background);
-    cursor: pointer;
-}
-
-.admin-form__file-drop:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.admin-form__file-item .admin-form__file-image {
-    max-width: 6rem;
-    max-height: 6rem;
-}
-
-/*
- * The drag handle of a sortable list (003-004-0005).
- *
- * A REAL BUTTON, so the keyboard reaches it. Dragging answers a pointer only; the arrow keys are
- * what make the order reachable without one, and that needs something focusable.
- *
- * `cursor: grab` AND NOT `move`, because the handle is what is grabbed — the pointer says what
- * can be done here, not what will happen to the page.
- */
-.admin-sortable__handle {
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    padding: 0 0.25rem;
-    font: inherit;
-    line-height: 1.2;
-    color: var(--admin-muted);
-    background: var(--admin-background);
-    cursor: grab;
-}
-
-.admin-sortable__handle:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-/* The entry being dragged stays visible but says that it is in motion. */
-.admin-sortable__item--dragging {
-    opacity: 0.5;
-}
-
-.admin-picker {
-    width: min(52rem, 92vw);
-    max-height: 86vh;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    padding: 1rem;
-    color: var(--admin-text);
-    background: var(--admin-background);
-}
-
-.admin-picker__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.admin-picker__title {
-    margin: 0;
-    font-size: 1.125rem;
-}
-
-.admin-picker__close {
-    padding: 0.25rem 0.625rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    color: inherit;
-    background: var(--admin-background);
-    cursor: pointer;
-}
-
-.admin-picker__close:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-.admin-picker__crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    margin: 0.625rem 0 0;
-}
-
-.admin-picker__crumb {
-    border: 0;
-    padding: 0.125rem 0.25rem;
-    font: inherit;
-    font-size: 0.875rem;
-    color: var(--admin-accent);
-    background: transparent;
-    cursor: pointer;
-    text-decoration: underline;
-}
-
-.admin-picker__status {
-    margin: 0.625rem 0 0;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
-
-.admin-picker__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: 0.625rem;
-    margin: 0.625rem 0 0;
-    padding: 0;
-    list-style: none;
-    max-height: 60vh;
-    overflow-y: auto;
-}
-
-.admin-picker__file,
-.admin-picker__folder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.375rem;
-    width: 100%;
-    padding: 0.5rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    text-align: center;
-    color: inherit;
-    background: var(--admin-background);
-    cursor: pointer;
-}
-
-.admin-picker__file:hover,
-.admin-picker__folder:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
-
-/*
- * AN ALREADY CHOSEN ENTRY IS MARKED, not removed from the grid. Removing it would make the
- * folder look different depending on what the field holds, and a second click is how a misclick
- * is corrected without leaving the overlay.
- */
-.admin-picker__file--chosen {
-    border-color: var(--admin-accent);
-    box-shadow: inset 0 0 0 1px var(--admin-accent);
-}
-
-.admin-picker__image {
-    width: 100%;
-    height: 6rem;
-    object-fit: contain;
-}
-
-/* The badge stands where the image would — so the grid does not jump per row. */
-.admin-picker__badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 6rem;
-    border-radius: 3px;
-    background: var(--admin-rule);
-    font-size: 0.875rem;
-    letter-spacing: 0.05em;
-}
-
-.admin-picker__name {
-    font-size: 0.8125rem;
-    overflow-wrap: anywhere;
-}
-
-/*
- * The list's filter bar (002-004-0002).
- *
- * IT WRAPS INSTEAD OF SCROLLING. The number of controls follows the entity — one on `Feldtyp`,
- * potentially half a dozen elsewhere — so a fixed row would either cut the last control off or
- * force a horizontal scrollbar onto the page that carries the table. Wrapping keeps every
- * control reachable at any width without the layout knowing how many there are.
- */
-
-.admin-list__filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem 1rem;
-    margin: 0 0 1rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 4px;
-}
-
-.admin-list__filter-field,
-.admin-list__filter-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    margin: 0;
-}
-
-.admin-list__filter-actions {
-    flex-direction: row;
-    align-items: center;
-    gap: 1rem;
-}
-
-.admin-list__filter-field > label {
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
-
-.admin-list__filter-hint {
-    color: var(--admin-muted);
-    font-size: 0.75rem;
-}
-
-.admin-list__filter-reset {
-    font-size: 0.875rem;
-}
-
-/*
- * The search box in that same bar (002-004-0003).
- *
- * WIDER THAN A FILTER, because what goes in is a phrase and not a choice. It is the only control
- * in the bar whose content the reader types, so it is the only one that needs room; the growth is
- * capped so that an entity with several filters does not push them onto their own line.
- */
-
-.admin-list__filter input[type="search"] {
-    flex: 1 1 14rem;
-    min-width: 12rem;
-    max-width: 22rem;
-}
-
-/*
- * The selection column and its action bar (002-004-0004).
- *
- * ITS OWN CLASSES, NOT THE TABLE'S. `admin-list__cell` is what the list gate reads the values
- * out of and `admin-list__head` what it finds the sorted column by — a selection cell under
- * either name would shift every value one column over. The classes here are therefore separate
- * on purpose, and the rules repeat the few borders instead of reusing those selectors.
- */
-
-.admin-list__select-head,
-.admin-list__select {
-    width: 1%;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--admin-rule);
-    text-align: center;
-}
-
-.admin-list__bulk-bar {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 0.75rem 0 0;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 4px;
-}
-
-.admin-list__bulk-count {
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
-
-/*
- * The project's record actions (005-004-0004).
- *
- * THEY ARE LEFT AS PLAIN BUTTONS, like the bulk delete and the apply button beside them. A
- * style of their own would make a project's action look more important than the admin's own
- * two, and nothing here knows whether it is.
- *
- * THE ROW BUTTON ONLY NEEDS SPACING. Its cell is `white-space: nowrap` and already holds the
- * edit link, so the gap is the whole job; the cell grows with the number of actions, which is
- * the project's decision and not this file's to limit.
- *
- * NO RULE FOR `--icon` AND NO GLYPH ANYWHERE. This package ships no icon set — the same reason
- * the sort marker is a pseudo-element and the file type is centred text. `data-icon` and the
- * modifier class are hooks for a project's own stylesheet; the label is written out regardless,
- * so an unstyled icon costs legibility nothing.
- */
-
-.admin-list__action-run {
-    margin-left: 0.5rem;
-}
-
-
-/*
- * The report of a finished bulk action, and the controls that start one (002-004-0005).
- *
- * THE PROBLEM VARIANT USES THE DANGER TOKENS THE FORM ALREADY DEFINES, rather than a second pair
- * of red values — one red in this stylesheet, two readers.
- */
-
-.admin-list__report {
-    margin: 0 0 1rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 4px;
-}
-
-.admin-list__report--problem {
-    border-color: var(--admin-danger);
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
-
-.admin-list__bulk-bar {
-    flex-wrap: wrap;
-}
-
-.admin-list__bulk-change {
-    flex: 1 1 100%;
-}
-
-.admin-list__bulk-field {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0.5rem 0 0;
-}
-
-.admin-list__bulk-apply {
-    margin: 0.75rem 0 0;
-}
-
-/*
- * THE REFUSAL PAGE (story 002-009).
- *
- * It borrows `admin__main` for its frame and adds nothing but the sentence, because it is a page
- * of the admin and not a warning banner: the editor is signed in, the menu beside it works, and
- * the missing permission is a fact about one entity rather than a fault to alarm anybody with.
- * The muted colour is deliberate over `--admin-danger` for the same reason.
- */
-.admin-refused__message {
-    max-width: 48rem;
-    margin: 0.5rem 0 0;
-    color: var(--admin-muted);
-}
-
-/*
- * THE FILE MANAGER (story 003-001).
- *
- * TWO COLUMNS THAT COLLAPSE INTO ONE, and the tree is the one that gives way: on a narrow screen
- * the files are what the editor came for. `grid-template-columns` with a fixed first track rather
- * than a percentage, because a folder name does not get longer when the window does.
- *
- * THE TREE COLUMN MAY BE ABSENT. An editor who may read files but not folders gets no tree at all
- * (ADR 0019), so the layout must not reserve space for it — `grid-template-columns` is therefore
- * set on the container that has it and the single-column case is the default.
- */
-.admin-files__layout {
-    display: grid;
-    gap: 1.5rem;
-    align-items: start;
-}
-
-@media (min-width: 48rem) {
-    .admin-files__layout:has(.admin-files__tree) {
-        grid-template-columns: 14rem 1fr;
+    .admin-nav {
+        margin: var(--admin-space-6);
+        padding: var(--admin-space-4);
+        border-bottom: 1px solid var(--admin-rule);
     }
-}
 
-/*
- * THE TRAIL IS THE WAY BACK UP. It is derived from the tree rather than from history, so it works
- * for someone who arrived from a bookmark — which is also why the root link is always present and
- * never the current page's own address.
- */
-.admin-files__trail {
-    margin: 0.5rem 0 1.5rem;
-    font-size: 0.9375rem;
-}
+    .admin-nav__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-1) var(--admin-space-5);
+        margin: var(--admin-space-3);
+    }
 
-.admin-files__trail-link {
-    color: var(--admin-accent);
-}
+    /* The proof page's `li` rule drew a rule under every item; a menu does not want one. */
+    .admin-nav__item {
+        padding: 0;
+        border-bottom: 0;
+    }
 
-.admin-files__trail-link--current {
-    color: var(--admin-text);
-    font-weight: 600;
-    text-decoration: none;
-}
+    /*
+     * The caption of a group of project pages (stage 3a). It is a label, not a link: dimmed and
+     * smaller, so the eye reads it as the heading of what follows rather than as another entry.
+     * `margin-left` is what separates one group from the entries before it on a flex row that
+     * wraps, since a vertical gap would be lost whenever the menu fits on one line.
+     */
+    .admin-nav__group {
+        padding: 0;
+        border-bottom: 0;
+        margin: var(--admin-space-2);
+        color: var(--admin-muted);
+        font-size: var(--admin-size-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
 
-.admin-files__trail-separator {
-    margin: 0 0.375rem;
-    color: var(--admin-muted);
-}
+    .admin-nav__link,
+    .admin-nav__logout {
+        color: var(--admin-accent);
+        text-decoration: none;
+    }
 
-.admin-files__tree-heading {
-    margin: 0 0 0.5rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--admin-muted);
-}
+    .admin-nav__link:hover,
+    .admin-nav__logout:hover {
+        text-decoration: underline;
+    }
 
-/* One indent per level, applied by nesting — the depth is in the markup, not in a class. */
-.admin-files__tree-list {
-    margin: 0;
-    padding: 0 0 0 0.875rem;
-    list-style: none;
-}
+    .admin-nav__link:focus-visible,
+    .admin-nav__logout:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
 
-.admin-files__tree > .admin-files__tree-list {
-    padding-left: 0;
-}
+    .admin-nav__logout {
+        font-size: var(--admin-size-base);
+    }
 
-.admin-files__tree-item {
-    border: 0;
-}
+    /*
+     * The sign-in mask (002-001-0003).
+     *
+     * The first styles in this file that exist for a person rather than for a proof. They are
+     * deliberately scoped to `.login*` classes: epic 002 builds the real layout on top of this file,
+     * and a rule that styled bare `form` or `input` would reach into every view written later.
+     */
 
-.admin-files__tree-link {
-    display: block;
-    padding: 0.25rem 0.375rem;
-    border-radius: 3px;
-    color: inherit;
-    text-decoration: none;
-}
+    .login-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* `body` already carries 2rem of padding, so a bare 100vh would overflow by exactly that. */
+        min-height: calc(100vh - 4rem);
+    }
 
-.admin-files__tree-link:hover {
-    background: var(--admin-rule);
-}
+    .login {
+        width: 100%;
+        max-width: 22rem;
+    }
 
-.admin-files__tree-link--current {
-    background: var(--admin-accent);
-    color: var(--admin-accent-contrast);
-    font-weight: 600;
-}
+    .login__title {
+        margin: var(--admin-space-5);
+    }
 
-.admin-files__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9375rem;
-}
+    /*
+     * The error is announced, not only coloured. `role="alert"` in the template makes a screen
+     * reader say it; the left rule makes it findable without reading, and the colour alone is
+     * never the carrier of the message.
+     */
+    .login__error {
+        margin: 0 0 var(--admin-space-5);
+        padding: var(--admin-space-3) var(--admin-space-4);
+        border-left: 3px solid var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
 
-.admin-files__row:hover {
-    background: var(--admin-rule);
-}
+    .login__form {
+        display: flex;
+        flex-direction: column;
+    }
 
-.admin-files__cell {
-    max-width: 24rem;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--admin-rule);
-    overflow: hidden;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+    .login__label {
+        margin: var(--admin-space-1);
+        font-size: var(--admin-size-base);
+        font-weight: var(--admin-weight-bold);
+    }
 
-.admin-files__cell--size {
-    text-align: right;
-    white-space: nowrap;
-}
+    .login__input {
+        margin: var(--admin-space-4);
+        padding: var(--admin-space-3) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        color: inherit;
+    }
 
-/*
- * THE PREVIEW CELL HAS ITS SIZE BEFORE IT HAS CONTENT (story 003-001-0003).
- *
- * Fixing the box here means a slow, missing or lazily loaded derivative does not make the table
- * jump while it arrives — and the image box and the label box are the same size, so a folder of
- * mixed types has one row height and not two.
- */
-.admin-files__cell--preview {
-    width: 4rem;
-    max-width: 4rem;
-    padding-right: 0;
-}
+    .login__input:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 1px;
+    }
 
-.admin-files__preview {
-    display: block;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 3px;
-    /* Behind a transparent or still-loading image, so the box is never a hole in the table. */
-    background: var(--admin-rule);
-    object-fit: cover;
-}
+    .login__submit {
+        padding: var(--admin-space-3) var(--admin-space-4);
+        border: 0;
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-accent);
+        color: var(--admin-accent-contrast);
+        font: inherit;
+        font-weight: var(--admin-weight-bold);
+        cursor: pointer;
+    }
 
-/*
- * THE LABEL FOR A FILE WITHOUT A PREVIEW. It uses the same box as the image so the rows stay one
- * height, and it is centred text rather than an icon because the set of stored types is open —
- * four letters of the subtype say more than a generic document glyph.
- */
-.admin-files__preview--badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: var(--admin-muted);
-}
+    .login__submit:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
 
-.admin-files__empty {
-    margin: 0;
-    color: var(--admin-muted);
-}
+    .login__submit:focus-visible {
+        outline: 2px solid var(--admin-text);
+        outline-offset: 2px;
+    }
 
-.admin-files__pagination {
-    display: flex;
-    gap: 0.75rem;
-    align-items: baseline;
-    margin: 0.75rem 0 0;
-    font-size: 0.9375rem;
-}
+    /*
+     * THE LIST VIEW (story 002-003).
+     *
+     * The table is allowed to be wider than the page and scrolls on its own rather than squeezing
+     * the columns: the stage-1 fallback picks up to five fields without knowing how wide their
+     * values are, so there is no column width here that would be right for every entity.
+     *
+     * A LONG VALUE IS CLIPPED, NOT SHORTENED. The concept accepts long text in the list, and
+     * `ListController::cell()` therefore hands the full value over — cutting it in PHP would lose
+     * it for everyone. The cell caps its width and ends in an ellipsis instead, so one `textarea`
+     * cannot push the remaining columns off the screen.
+     */
+    .admin-list {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--admin-size-md);
+    }
 
-.admin-files__page-state {
-    color: var(--admin-muted);
-}
+    .admin-list__head {
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-bottom: 2px solid var(--admin-accent);
+        text-align: left;
+        font-weight: var(--admin-weight-bold);
+        white-space: nowrap;
+    }
 
-/*
- * THE ROW ACTIONS (story 003-001-0005).
- *
- * THREE SMALL FORMS, NOT ONE. Renaming, moving and deleting are three intentions, and one form
- * with three buttons would have to carry which was pressed — a hidden field decided by
- * JavaScript, or a `formaction` per button. Three forms say it in the markup, and each posts only
- * what its own action needs.
- *
- * THEY STACK ON A NARROW SCREEN AND SIT IN A ROW ON A WIDE ONE, which is what `flex-wrap` does
- * without a media query here: the cell is as wide as the table allows and the forms break when
- * they no longer fit.
- */
-.admin-files__cell--actions {
-    max-width: none;
-    overflow: visible;
-    white-space: normal;
-}
+    .admin-list__row:hover {
+        background: var(--admin-rule);
+    }
 
-.admin-files__action {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    align-items: center;
-    margin: 0 0.5rem 0.25rem 0;
-}
+    .admin-list__cell {
+        max-width: 24rem;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-bottom: 1px solid var(--admin-rule);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-/*
- * THE LABELS ARE FOR SCREEN READERS, not for the eye: the column header already says what the
- * row is, and three visible labels per row would be more text than the table holds. Clipped
- * rather than `display: none`, which would take them out of the accessibility tree as well.
- */
-.admin-files__action-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
+    /*
+     * SORT CONTROLS AND PAGER (story 002-003-0003).
+     *
+     * The direction marker is a pseudo-element rather than an icon file or a character in the
+     * template: it belongs to the state, and `aria-sort` on the `th` already carries that state
+     * for anyone not looking at the screen. One source, two renderings.
+     */
+    .admin-list__sort {
+        color: inherit;
+        text-decoration: none;
+    }
 
-.admin-files__action-input,
-.admin-files__action-select {
-    max-width: 11rem;
-    padding: 0.1875rem 0.375rem;
-    border: 1px solid var(--admin-rule);
-    border-radius: 3px;
-    font: inherit;
-    font-size: 0.875rem;
-}
+    .admin-list__sort:hover {
+        text-decoration: underline;
+    }
 
-.admin-files__action-button {
-    padding: 0.1875rem 0.5rem;
-    border: 1px solid var(--admin-accent);
-    border-radius: 3px;
-    background: var(--admin-accent);
-    color: var(--admin-accent-contrast);
-    font: inherit;
-    font-size: 0.875rem;
-    cursor: pointer;
-}
+    .admin-list__sort:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
 
-.admin-files__action-button:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
+    .admin-list__sort--ascending::after {
+        content: " \2191";
+        color: var(--admin-accent);
+    }
 
-.admin-files__action-button--danger {
-    border-color: var(--admin-danger);
-    background: var(--admin-danger);
-}
+    .admin-list__sort--descending::after {
+        content: " \2193";
+        color: var(--admin-accent);
+    }
 
-/*
- * THE UPLOAD ZONE (story 003-002).
- *
- * IT HAS ITS HEIGHT BEFORE IT HAS CONTENT. `min-height` rather than padding alone, so the rows
- * below do not move when the progress list from 003-002-0004 appears inside it — the same reason
- * the preview cell was given its size in 003-001-0003.
- *
- * A DASHED OUTLINE AND NOT A BUTTON, because the whole area is the target: it has to read as a
- * surface one can drop onto even before anything is dragged. `--admin-rule` keeps it quiet; the
- * accent belongs to the one button inside it.
- *
- * IT WRAPS INSTEAD OF SCROLLING. On a narrow screen the label, the field and the button sit on
- * their own lines — a file input is wide and cannot be shortened below its button, so a
- * nowrap row here would push the grid open.
- */
-.admin-files__upload {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-    min-height: 4.5rem;
-    margin: 0 0 1rem;
-    padding: 0.75rem;
-    border: 2px dashed var(--admin-rule);
-    border-radius: 4px;
-}
+    .admin-pager {
+        display: flex;
+        gap: var(--admin-space-4);
+        align-items: center;
+        margin: var(--admin-space-4);
+        font-size: var(--admin-size-md);
+    }
 
-.admin-files__upload-label {
-    flex: 1 0 100%;
-    color: var(--admin-muted);
-    font-size: 0.9375rem;
-}
+    .admin-pager__step {
+        padding: var(--admin-space-1) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        color: var(--admin-accent);
+        text-decoration: none;
+    }
 
-.admin-files__upload-input {
-    flex: 1 1 14rem;
-    min-width: 0;
-    font: inherit;
-    font-size: 0.875rem;
-}
+    .admin-pager__step:hover {
+        filter: brightness(var(--admin-hover-dim));
+        background: var(--admin-rule);
+    }
 
-.admin-files__upload-button {
-    padding: 0.1875rem 0.5rem;
-    border: 1px solid var(--admin-accent);
-    border-radius: 3px;
-    background: var(--admin-accent);
-    color: var(--admin-accent-contrast);
-    font: inherit;
-    font-size: 0.875rem;
-    cursor: pointer;
-}
+    .admin-pager__step:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
 
-.admin-files__upload-button:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
+    /*
+     * The inactive step keeps its box so the pager does not jump between the first and a middle
+     * page; only the colour says that there is nothing to click.
+     */
+    .admin-pager__step--off {
+        padding: var(--admin-space-1) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        color: var(--admin-muted);
+    }
 
-/*
- * THE DRAGGED-OVER STATE IS THE ACCENT, and only while something hovers. A permanent accent
- * border would make the zone compete with the one button it contains.
- */
-.admin-files__upload--over {
-    border-color: var(--admin-accent);
-}
+    .admin-pager__state {
+        color: var(--admin-muted);
+    }
 
-/*
- * THE QUEUE (story 003-002).
- *
- * ONE ROW PER FILE, each with its own bar — a single total would answer a different question than
- * the one the editor has, which is which file is still going and which one failed.
- *
- * THE BAR IS A NATIVE `<progress>`. It reports itself to assistive technology without an ARIA
- * role written by hand, and it is the one element in this package whose whole job is this.
- *
- * `overflow-wrap` ON THE NAME, because a file name has no spaces to break at and a long one would
- * otherwise push the zone wider than the column it sits in.
- */
-.admin-files__upload-queue {
-    flex: 1 0 100%;
-    margin: 0.25rem 0 0;
-    padding: 0;
-    list-style: none;
-}
+    /*
+     * The form view (002-006-0002).
+     *
+     * SCOPED TO `.admin-form*` AND `.admin-list__action*`, for the reason the sign-in mask states
+     * at the top of this file: a rule on bare `input`, `select` or `textarea` would reach into
+     * every view written after it, and story 002-007 is about to add fifteen more controls.
+     *
+     * ONE COLUMN, LABEL ABOVE CONTROL. Stage 1 has no layout information — which fields belong
+     * together is what the `tab` attribute answers, and reading it is story 002-006-0003. A
+     * two-column grid guessed here would have to be taken apart again the moment tabs arrive.
+     */
 
-.admin-files__upload-item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.5rem;
-    padding: 0.1875rem 0;
-    font-size: 0.875rem;
-}
+    .admin-form {
+        display: flex;
+        flex-direction: column;
+        max-width: 44rem;
+    }
 
-.admin-files__upload-name {
-    flex: 1 1 12rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
+    .admin-form__back {
+        margin: 0 0 var(--admin-space-5);
+    }
 
-.admin-files__upload-bar {
-    flex: 0 0 8rem;
-    width: 8rem;
-    height: 0.5rem;
-}
+    .admin-form__field {
+        margin: var(--admin-space-5);
+    }
 
-.admin-files__upload-state {
-    flex: 1 1 10rem;
-    color: var(--admin-muted);
-}
+    .admin-form__label {
+        display: block;
+        margin: var(--admin-space-1);
+        font-size: var(--admin-size-base);
+        font-weight: var(--admin-weight-bold);
+    }
 
-.admin-files__upload-item--ok .admin-files__upload-state {
-    color: var(--admin-text);
-}
+    /* The checkbox sits inside its own label, so that label must not be a block of its own. */
+    .admin-form__label--inline {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-2);
+        font-weight: var(--admin-weight-normal);
+    }
 
-.admin-files__upload-item--problem .admin-files__upload-state {
-    color: var(--admin-danger-text);
-}
+    /*
+     * The required marker is `aria-hidden` in the template: the control already carries `required`,
+     * which is what a screen reader announces. The asterisk is for the eye only, and saying it
+     * twice is worse than saying it once.
+     */
+    .admin-form__required {
+        color: var(--admin-danger);
+    }
 
-/*
- * THE NOTE APPEARS ONLY WHEN SOMETHING FAILED. Then the module deliberately does not reload — the
- * rows are the only record of what went wrong — and this is what says that the table below is
- * older than the upload.
- */
-.admin-files__upload-note {
-    flex: 1 0 100%;
-    margin: 0.25rem 0 0;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
+    .admin-form__control {
+        width: 100%;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        color: inherit;
+        background: var(--admin-background);
+    }
 
-/*
- * THE REPORT IS ONE SENTENCE ABOUT WHAT JUST HAPPENED, in the two colours the package already
- * uses for the two outcomes — the refusal page's muted tone would make a failure look like a
- * note, and `--admin-danger` would make a success look like one too.
- */
-.admin-files__report {
-    max-width: 48rem;
-    margin: 0.5rem 0 0;
-    padding: 0.5rem 0.75rem;
-    border-radius: 3px;
-}
+    .admin-form__control:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 1px;
+    }
 
-.admin-files__report--ok {
-    background: var(--admin-rule);
-}
+    /*
+     * The note under a field whose type this package has no element for (007-001-0006).
+     *
+     * IT LOOKS LIKE A NOTE AND NOT LIKE AN ERROR. Nobody did anything wrong: the type is simply one
+     * the package does not edit, and the danger colouring of `.admin-form__error` would send an
+     * editor looking for a mistake of their own. The muted text and the quieter rule say "this is
+     * how it is" rather than "fix this".
+     */
+    .admin-form__unsupported {
+        max-width: 44rem;
+        margin: var(--admin-space-1) 0 0;
+        font-size: var(--admin-size-base);
+        color: var(--admin-muted);
+    }
 
-.admin-files__report--problem {
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
+    .admin-form__unsupported code {
+        font-size: inherit;
+    }
 
-/*
- * THE NAME LEADS TO THE FILE'S OWN PAGE (story 003-003-0002). It is the only link in the row, so
- * it takes the accent colour and keeps its underline — in a table of plain cells an unmarked
- * link is one nobody tries.
- */
-.admin-files__name {
-    color: var(--admin-accent);
-}
+    /*
+     * A field that is shown and not offered — a relation, a file, a permission matrix, anything
+     * the schema marks `readonly`. It deliberately does not look like a disabled input: a greyed
+     * control invites clicking and suggests that something could unlock it. This is text.
+     */
+    .admin-form__display {
+        margin: 0;
+        padding: var(--admin-space-2) 0;
+        color: var(--admin-muted);
+    }
 
-/*
- * THE DETAIL PAGE (story 003-003-0002).
- *
- * PREVIEW BESIDE THE FACTS ON A WIDE SCREEN, ABOVE THEM ON A NARROW ONE. Same shape as the
- * file manager's own layout, and for the same reason: the facts are a list and read fine in one
- * column, while the preview is the thing someone came to look at.
- */
-.admin-file__layout {
-    display: grid;
-    gap: 1.5rem;
-    align-items: start;
-    max-width: 48rem;
-}
+    .admin-form__actions {
+        margin: var(--admin-space-2);
+    }
 
-@media (min-width: 48rem) {
+    .admin-form__submit {
+        padding: var(--admin-space-3) var(--admin-space-5);
+        border: 0;
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        color: var(--admin-accent-contrast);
+        background: var(--admin-accent);
+        cursor: pointer;
+    }
+
+    .admin-form__submit:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-form__submit:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 2px;
+    }
+
+    /* The entry points between list and form. */
+
+    .admin-list__new {
+        margin: 0 0 var(--admin-space-4);
+    }
+
+    .admin-list__action-head,
+    .admin-list__action {
+        width: 1%;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-bottom: 1px solid var(--admin-rule);
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    /*
+     * The form's field groups (002-006-0003).
+     *
+     * THE INACTIVE PANEL IS HIDDEN BY THE `hidden` ATTRIBUTE, not by a class of this stylesheet —
+     * the Stimulus controller sets it on connect. Nothing here hides a panel, so a form whose
+     * module failed to load shows all of its fields instead of one group and no hint of the rest.
+     */
+
+    .admin-form__tablist {
+        display: flex;
+        gap: var(--admin-space-1);
+        margin: var(--admin-space-5);
+        border-bottom: 1px solid var(--admin-rule);
+    }
+
+    .admin-form__tab {
+        padding: var(--admin-space-2) var(--admin-space-4);
+        border: 0;
+        border-bottom: 2px solid transparent;
+        font: inherit;
+        color: var(--admin-muted);
+        background: none;
+        cursor: pointer;
+    }
+
+    .admin-form__tab:hover {
+        color: var(--admin-text);
+    }
+
+    /*
+     * The selected tab is marked off its own ARIA state, so what a screen reader announces and what
+     * the eye sees can never disagree — a second class for the same fact is a second thing to keep
+     * in step.
+     */
+    .admin-form__tab[aria-selected="true"] {
+        border-bottom-color: var(--admin-accent);
+        color: var(--admin-text);
+        font-weight: var(--admin-weight-bold);
+    }
+
+    .admin-form__tab:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: -2px;
+    }
+
+    /*
+     * A rejected save (002-006-0004).
+     *
+     * The same shape the sign-in mask uses for its error, and for the same reason: the message is
+     * announced by `role="alert"` in the template, the left rule makes it findable without reading,
+     * and the colour alone never carries the message. It stays above the form until story
+     * 002-006-0005 can put a finding at the field that caused it.
+     */
+    /*
+     * The notice a session expiry leaves behind, delivered without a navigation (007-001-0003).
+     *
+     * THE EMPTY CONTAINER MUST TAKE NO SPACE. It sits in the layout of every admin page, so a
+     * margin on it would push every page down by that much for a message that is almost never
+     * there — hence the styling lives on the filled child, not on the target.
+     *
+     * It borrows the shape of `.admin-form__error` rather than inventing a second one: same left
+     * rule, same surface, so an editor who has seen one recognises the other.
+     */
+    #admin-notice:empty {
+        display: none;
+    }
+
+    .admin-notice {
+        max-width: 44rem;
+        margin: var(--admin-space-5) var(--admin-space-6) 0;
+        padding: var(--admin-space-3) var(--admin-space-4);
+        border-left: 3px solid var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
+
+    .admin-notice a {
+        color: inherit;
+    }
+
+    .admin-form__error {
+        max-width: 44rem;
+        margin: 0 0 var(--admin-space-5);
+        padding: var(--admin-space-3) var(--admin-space-4);
+        border-left: 3px solid var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
+
+    /*
+     * A finding at its field (002-006-0005).
+     *
+     * THE COLOUR IS NEVER THE MESSAGE. The text under the control says what is wrong, the control
+     * carries `aria-invalid` and points at that text with `aria-describedby`, and the red border is
+     * the third, redundant signal — the one that stops working first, on a bad screen or for a
+     * reader who does not distinguish it.
+     */
+    .admin-form__field-error {
+        margin: var(--admin-space-2) 0 0;
+        color: var(--admin-danger-text);
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-form__field--invalid .admin-form__control {
+        border-color: var(--admin-danger);
+    }
+
+    /* A tab whose group holds the finding. The controller opens it; this marks it as well. */
+    .admin-form__tab--invalid {
+        color: var(--admin-danger-text);
+    }
+
+    .admin-form__tab--invalid[aria-selected="true"] {
+        border-bottom-color: var(--admin-danger);
+    }
+
+    /*
+     * The note that the core reports one finding at a time. Muted on purpose: it explains the
+     * situation, it is not itself a problem.
+     */
+    .admin-form__hint {
+        max-width: 44rem;
+        margin: 0 0 var(--admin-space-5);
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    /*
+     * Radio buttons and checkbox groups — a relation or an option group, laid out as a column
+     * (002-007-0004).
+     *
+     * A COLUMN AND NOT A ROW. The labels are record names of arbitrary length; wrapped into rows
+     * they produce a ragged grid in which it is genuinely hard to see which box belongs to which
+     * name. Vertical is slower to scan and never ambiguous.
+     */
+    .admin-form__radios,
+    .admin-form__checkboxes {
+        display: flex;
+        flex-direction: column;
+        gap: var(--admin-space-1);
+        max-width: 44rem;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-form__radios .admin-form__label--inline,
+    .admin-form__checkboxes .admin-form__label--inline {
+        margin: 0;
+    }
+
+    /*
+     * The rich text field (002-007-0005).
+     *
+     * THE SURFACE IS THE TEXTAREA'S TWIN, so it carries the same frame, padding and focus ring —
+     * anything else and the field would read as a different kind of control depending on whether
+     * the module loaded.
+     */
+    .admin-form__rte {
+        max-width: 44rem;
+    }
+
+    .admin-form__rte-bar {
+        display: flex;
+        gap: var(--admin-space-1);
+        margin: var(--admin-space-1);
+    }
+
+    .admin-form__rte-button {
+        min-width: 2rem;
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        color: inherit;
+        background: var(--admin-background);
+        cursor: pointer;
+    }
+
+    .admin-form__rte-button:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-form__rte-button:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 1px;
+    }
+
+    .admin-form__rte-surface {
+        min-height: 10rem;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-background);
+        overflow-y: auto;
+    }
+
+    .admin-form__rte-surface:focus-visible {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 1px;
+    }
+
+    /* The editor's own content: the elements `View\RichText` allows, and no others. */
+    .admin-form__rte-surface p {
+        margin: 0 0 var(--admin-space-3);
+    }
+
+    .admin-form__rte-surface p:last-child {
+        margin: 0;
+    }
+
+    .admin-form__rte-surface ul,
+    .admin-form__rte-surface ol {
+        margin: 0 0 var(--admin-space-3);
+        padding: var(--admin-space-5);
+    }
+
+    .admin-form__field--invalid .admin-form__rte-surface {
+        border-color: var(--admin-danger);
+    }
+
+    /*
+     * The search box of a relation with too many target records to list (002-007-0007).
+     *
+     * THE CHOSEN VALUES SIT ABOVE THE BOX, not below the results. What is already selected is the
+     * state of the field and has to be visible while typing; below the result list it would be
+     * pushed out of view by the first search.
+     */
+    .admin-form__search {
+        max-width: 44rem;
+    }
+
+    .admin-form__search-chosen,
+    .admin-form__search-results {
+        margin: 0 0 var(--admin-space-2);
+        padding: 0;
+        list-style: none;
+    }
+
+    .admin-form__search-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--admin-space-2);
+        margin: 0 var(--admin-space-1) var(--admin-space-1) 0;
+        padding: 0.125rem var(--admin-space-1) 0.125rem var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-pill);
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-form__search-drop {
+        border: 0;
+        border-radius: var(--admin-radius-pill);
+        padding: 0 var(--admin-space-1);
+        font: inherit;
+        line-height: 1;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .admin-form__search-drop:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-form__search-results {
+        margin: var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        max-height: 14rem;
+        overflow-y: auto;
+    }
+
+    .admin-form__search-results:empty {
+        display: none;
+    }
+
+    .admin-form__search-hit {
+        display: block;
+        width: 100%;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 0;
+        font: inherit;
+        text-align: left;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .admin-form__search-hit:hover,
+    .admin-form__search-hit:focus-visible {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-form__search-note {
+        padding: var(--admin-space-2) var(--admin-space-3);
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    /*
+     * The image field and its picker overlay (003-004, ADR 0023).
+     *
+     * THE OVERLAY IS A NATIVE `<dialog>`, so its backdrop, its top layer and its focus trap come
+     * from the browser. Only size and inner layout are set here — a hand-built modal would need a
+     * z-index, a scroll lock and a focus trap, and without a bundler (ADR 0007) all three would be
+     * hand-written.
+     *
+     * THE GRID IS SIZED IN `rem` AND NOT IN COLUMNS, so one row holds as many images as the dialog
+     * is wide. An image field is used at every window size, and a fixed column count would either
+     * waste a wide screen or overflow a narrow one.
+     *
+     * A HOVER USES THE `brightness()` FILTER, the form `--admin-hover-dim` is documented for: it is
+     * an amount, not a colour.
+     */
+    .admin-form__file {
+        max-width: 44rem;
+    }
+
+    .admin-form__file-preview {
+        margin: 0 0 var(--admin-space-2);
+    }
+
+    .admin-form__file-image {
+        display: block;
+        max-width: 12rem;
+        max-height: 12rem;
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-form__file-empty {
+        margin: 0;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-form__file-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-2);
+    }
+
+    .admin-form__file-button {
+        padding: var(--admin-space-1) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        color: inherit;
+        background: var(--admin-background);
+        cursor: pointer;
+    }
+
+    .admin-form__file-button:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    /*
+     * The chosen images of a multi-image field (003-004-0004).
+     *
+     * A LIST AND NOT A ROW, because every entry needs its own remove button and the sequence shown
+     * is the sequence the field holds — for a sortable field that is the order the core stores.
+     */
+    .admin-form__file-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .admin-form__file-item {
+        position: relative;
+    }
+
+    /* The remove button sits on the thumbnail so the list stays as narrow as its images. */
+    .admin-form__file-drop {
+        position: absolute;
+        top: 0.125rem;
+        right: 0.125rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-pill);
+        padding: 0;
+        font: inherit;
+        line-height: 1;
+        color: inherit;
+        background: var(--admin-background);
+        cursor: pointer;
+    }
+
+    .admin-form__file-drop:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-form__file-item .admin-form__file-image {
+        max-width: 6rem;
+        max-height: 6rem;
+    }
+
+    /*
+     * The drag handle of a sortable list (003-004-0005).
+     *
+     * A REAL BUTTON, so the keyboard reaches it. Dragging answers a pointer only; the arrow keys are
+     * what make the order reachable without one, and that needs something focusable.
+     *
+     * `cursor: grab` AND NOT `move`, because the handle is what is grabbed — the pointer says what
+     * can be done here, not what will happen to the page.
+     */
+    .admin-sortable__handle {
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        padding: 0 var(--admin-space-1);
+        font: inherit;
+        line-height: var(--admin-leading-tight);
+        color: var(--admin-muted);
+        background: var(--admin-background);
+        cursor: grab;
+    }
+
+    .admin-sortable__handle:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    /* The entry being dragged stays visible but says that it is in motion. */
+    .admin-sortable__item--dragging {
+        opacity: 0.5;
+    }
+
+    .admin-picker {
+        width: min(52rem, 92vw);
+        max-height: 86vh;
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        padding: var(--admin-space-4);
+        color: var(--admin-text);
+        background: var(--admin-background);
+    }
+
+    .admin-picker__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--admin-space-4);
+    }
+
+    .admin-picker__title {
+        margin: 0;
+        font-size: var(--admin-size-lg);
+    }
+
+    .admin-picker__close {
+        padding: var(--admin-space-1) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        color: inherit;
+        background: var(--admin-background);
+        cursor: pointer;
+    }
+
+    .admin-picker__close:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-picker__crumbs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-1);
+        margin: var(--admin-space-3) 0 0;
+    }
+
+    .admin-picker__crumb {
+        border: 0;
+        padding: 0.125rem var(--admin-space-1);
+        font: inherit;
+        font-size: var(--admin-size-base);
+        color: var(--admin-accent);
+        background: transparent;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
+    .admin-picker__status {
+        margin: var(--admin-space-3) 0 0;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-picker__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        gap: var(--admin-space-3);
+        margin: var(--admin-space-3) 0 0;
+        padding: 0;
+        list-style: none;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .admin-picker__file,
+    .admin-picker__folder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--admin-space-2);
+        width: 100%;
+        padding: var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        text-align: center;
+        color: inherit;
+        background: var(--admin-background);
+        cursor: pointer;
+    }
+
+    .admin-picker__file:hover,
+    .admin-picker__folder:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    /*
+     * AN ALREADY CHOSEN ENTRY IS MARKED, not removed from the grid. Removing it would make the
+     * folder look different depending on what the field holds, and a second click is how a misclick
+     * is corrected without leaving the overlay.
+     */
+    .admin-picker__file--chosen {
+        border-color: var(--admin-accent);
+        box-shadow: inset 0 0 0 1px var(--admin-accent);
+    }
+
+    .admin-picker__image {
+        width: 100%;
+        height: 6rem;
+        object-fit: contain;
+    }
+
+    /* The badge stands where the image would — so the grid does not jump per row. */
+    .admin-picker__badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 6rem;
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-rule);
+        font-size: var(--admin-size-base);
+        letter-spacing: 0.05em;
+    }
+
+    .admin-picker__name {
+        font-size: var(--admin-size-sm);
+        overflow-wrap: anywhere;
+    }
+
+    /*
+     * The list's filter bar (002-004-0002).
+     *
+     * IT WRAPS INSTEAD OF SCROLLING. The number of controls follows the entity — one on `Feldtyp`,
+     * potentially half a dozen elsewhere — so a fixed row would either cut the last control off or
+     * force a horizontal scrollbar onto the page that carries the table. Wrapping keeps every
+     * control reachable at any width without the layout knowing how many there are.
+     */
+
+    .admin-list__filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--admin-space-3) var(--admin-space-4);
+        margin: 0 0 var(--admin-space-4);
+        padding: var(--admin-space-3) var(--admin-space-4);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-list__filter-field,
+    .admin-list__filter-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--admin-space-1);
+        margin: 0;
+    }
+
+    .admin-list__filter-actions {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--admin-space-4);
+    }
+
+    .admin-list__filter-field > label {
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-list__filter-hint {
+        color: var(--admin-muted);
+        font-size: var(--admin-size-xs);
+    }
+
+    .admin-list__filter-reset {
+        font-size: var(--admin-size-base);
+    }
+
+    /*
+     * The search box in that same bar (002-004-0003).
+     *
+     * WIDER THAN A FILTER, because what goes in is a phrase and not a choice. It is the only control
+     * in the bar whose content the reader types, so it is the only one that needs room; the growth is
+     * capped so that an entity with several filters does not push them onto their own line.
+     */
+
+    .admin-list__filter input[type="search"] {
+        flex: 1 1 14rem;
+        min-width: 12rem;
+        max-width: 22rem;
+    }
+
+    /*
+     * The selection column and its action bar (002-004-0004).
+     *
+     * ITS OWN CLASSES, NOT THE TABLE'S. `admin-list__cell` is what the list gate reads the values
+     * out of and `admin-list__head` what it finds the sorted column by — a selection cell under
+     * either name would shift every value one column over. The classes here are therefore separate
+     * on purpose, and the rules repeat the few borders instead of reusing those selectors.
+     */
+
+    .admin-list__select-head,
+    .admin-list__select {
+        width: 1%;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-bottom: 1px solid var(--admin-rule);
+        text-align: center;
+    }
+
+    .admin-list__bulk-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-4);
+        margin: var(--admin-space-3) 0 0;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-list__bulk-count {
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    /*
+     * The project's record actions (005-004-0004).
+     *
+     * THEY ARE LEFT AS PLAIN BUTTONS, like the bulk delete and the apply button beside them. A
+     * style of their own would make a project's action look more important than the admin's own
+     * two, and nothing here knows whether it is.
+     *
+     * THE ROW BUTTON ONLY NEEDS SPACING. Its cell is `white-space: nowrap` and already holds the
+     * edit link, so the gap is the whole job; the cell grows with the number of actions, which is
+     * the project's decision and not this file's to limit.
+     *
+     * NO RULE FOR `--icon` AND NO GLYPH ANYWHERE. This package ships no icon set — the same reason
+     * the sort marker is a pseudo-element and the file type is centred text. `data-icon` and the
+     * modifier class are hooks for a project's own stylesheet; the label is written out regardless,
+     * so an unstyled icon costs legibility nothing.
+     */
+
+    .admin-list__action-run {
+        margin: var(--admin-space-2);
+    }
+
+
+    /*
+     * The report of a finished bulk action, and the controls that start one (002-004-0005).
+     *
+     * THE PROBLEM VARIANT USES THE DANGER TOKENS THE FORM ALREADY DEFINES, rather than a second pair
+     * of red values — one red in this stylesheet, two readers.
+     */
+
+    .admin-list__report {
+        margin: 0 0 var(--admin-space-4);
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-list__report--problem {
+        border-color: var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
+
+    .admin-list__bulk-bar {
+        flex-wrap: wrap;
+    }
+
+    .admin-list__bulk-change {
+        flex: 1 1 100%;
+    }
+
+    .admin-list__bulk-field {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--admin-space-2);
+        margin: var(--admin-space-2) 0 0;
+    }
+
+    .admin-list__bulk-apply {
+        margin: var(--admin-space-3) 0 0;
+    }
+
+    /*
+     * THE REFUSAL PAGE (story 002-009).
+     *
+     * It borrows `admin__main` for its frame and adds nothing but the sentence, because it is a page
+     * of the admin and not a warning banner: the editor is signed in, the menu beside it works, and
+     * the missing permission is a fact about one entity rather than a fault to alarm anybody with.
+     * The muted colour is deliberate over `--admin-danger` for the same reason.
+     */
+    .admin-refused__message {
+        max-width: 48rem;
+        margin: var(--admin-space-2) 0 0;
+        color: var(--admin-muted);
+    }
+
+    /*
+     * THE FILE MANAGER (story 003-001).
+     *
+     * TWO COLUMNS THAT COLLAPSE INTO ONE, and the tree is the one that gives way: on a narrow screen
+     * the files are what the editor came for. `grid-template-columns` with a fixed first track rather
+     * than a percentage, because a folder name does not get longer when the window does.
+     *
+     * THE TREE COLUMN MAY BE ABSENT. An editor who may read files but not folders gets no tree at all
+     * (ADR 0019), so the layout must not reserve space for it — `grid-template-columns` is therefore
+     * set on the container that has it and the single-column case is the default.
+     */
+    .admin-files__layout {
+        display: grid;
+        gap: var(--admin-space-5);
+        align-items: start;
+    }
+
+    @media (min-width: 48rem) {
+        .admin-files__layout:has(.admin-files__tree) {
+            grid-template-columns: 14rem 1fr;
+        }
+    }
+
+    /*
+     * THE TRAIL IS THE WAY BACK UP. It is derived from the tree rather than from history, so it works
+     * for someone who arrived from a bookmark — which is also why the root link is always present and
+     * never the current page's own address.
+     */
+    .admin-files__trail {
+        margin: var(--admin-space-2) 0 var(--admin-space-5);
+        font-size: var(--admin-size-md);
+    }
+
+    .admin-files__trail-link {
+        color: var(--admin-accent);
+    }
+
+    .admin-files__trail-link--current {
+        color: var(--admin-text);
+        font-weight: var(--admin-weight-bold);
+        text-decoration: none;
+    }
+
+    .admin-files__trail-separator {
+        margin: 0 var(--admin-space-2);
+        color: var(--admin-muted);
+    }
+
+    .admin-files__tree-heading {
+        margin: 0 0 var(--admin-space-2);
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-bold);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--admin-muted);
+    }
+
+    /* One indent per level, applied by nesting — the depth is in the markup, not in a class. */
+    .admin-files__tree-list {
+        margin: 0;
+        padding: 0 0 0 var(--admin-space-3);
+        list-style: none;
+    }
+
+    .admin-files__tree > .admin-files__tree-list {
+        padding: 0;
+    }
+
+    .admin-files__tree-item {
+        border: 0;
+    }
+
+    .admin-files__tree-link {
+        display: block;
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border-radius: var(--admin-radius-sm);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .admin-files__tree-link:hover {
+        background: var(--admin-rule);
+    }
+
+    .admin-files__tree-link--current {
+        background: var(--admin-accent);
+        color: var(--admin-accent-contrast);
+        font-weight: var(--admin-weight-bold);
+    }
+
+    .admin-files__table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--admin-size-md);
+    }
+
+    .admin-files__row:hover {
+        background: var(--admin-rule);
+    }
+
+    .admin-files__cell {
+        max-width: 24rem;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-bottom: 1px solid var(--admin-rule);
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .admin-files__cell--size {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    /*
+     * THE PREVIEW CELL HAS ITS SIZE BEFORE IT HAS CONTENT (story 003-001-0003).
+     *
+     * Fixing the box here means a slow, missing or lazily loaded derivative does not make the table
+     * jump while it arrives — and the image box and the label box are the same size, so a folder of
+     * mixed types has one row height and not two.
+     */
+    .admin-files__cell--preview {
+        width: 4rem;
+        max-width: 4rem;
+        padding: 0;
+    }
+
+    .admin-files__preview {
+        display: block;
+        width: 3rem;
+        height: 3rem;
+        border-radius: var(--admin-radius-sm);
+        /* Behind a transparent or still-loading image, so the box is never a hole in the table. */
+        background: var(--admin-rule);
+        object-fit: cover;
+    }
+
+    /*
+     * THE LABEL FOR A FILE WITHOUT A PREVIEW. It uses the same box as the image so the rows stay one
+     * height, and it is centred text rather than an icon because the set of stored types is open —
+     * four letters of the subtype say more than a generic document glyph.
+     */
+    .admin-files__preview--badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--admin-size-xs);
+        font-weight: var(--admin-weight-bold);
+        letter-spacing: 0.03em;
+        color: var(--admin-muted);
+    }
+
+    .admin-files__empty {
+        margin: 0;
+        color: var(--admin-muted);
+    }
+
+    .admin-files__pagination {
+        display: flex;
+        gap: var(--admin-space-3);
+        align-items: baseline;
+        margin: var(--admin-space-3) 0 0;
+        font-size: var(--admin-size-md);
+    }
+
+    .admin-files__page-state {
+        color: var(--admin-muted);
+    }
+
+    /*
+     * THE ROW ACTIONS (story 003-001-0005).
+     *
+     * THREE SMALL FORMS, NOT ONE. Renaming, moving and deleting are three intentions, and one form
+     * with three buttons would have to carry which was pressed — a hidden field decided by
+     * JavaScript, or a `formaction` per button. Three forms say it in the markup, and each posts only
+     * what its own action needs.
+     *
+     * THEY STACK ON A NARROW SCREEN AND SIT IN A ROW ON A WIDE ONE, which is what `flex-wrap` does
+     * without a media query here: the cell is as wide as the table allows and the forms break when
+     * they no longer fit.
+     */
+    .admin-files__cell--actions {
+        max-width: none;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .admin-files__action {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-1);
+        align-items: center;
+        margin: 0 var(--admin-space-2) var(--admin-space-1) 0;
+    }
+
+    /*
+     * THE LABELS ARE FOR SCREEN READERS, not for the eye: the column header already says what the
+     * row is, and three visible labels per row would be more text than the table holds. Clipped
+     * rather than `display: none`, which would take them out of the accessibility tree as well.
+     */
+    .admin-files__action-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .admin-files__action-input,
+    .admin-files__action-select {
+        max-width: 11rem;
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-files__action-button {
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border: 1px solid var(--admin-accent);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-accent);
+        color: var(--admin-accent-contrast);
+        font: inherit;
+        font-size: var(--admin-size-base);
+        cursor: pointer;
+    }
+
+    .admin-files__action-button:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-files__action-button--danger {
+        border-color: var(--admin-danger);
+        background: var(--admin-danger);
+    }
+
+    /*
+     * THE UPLOAD ZONE (story 003-002).
+     *
+     * IT HAS ITS HEIGHT BEFORE IT HAS CONTENT. `min-height` rather than padding alone, so the rows
+     * below do not move when the progress list from 003-002-0004 appears inside it — the same reason
+     * the preview cell was given its size in 003-001-0003.
+     *
+     * A DASHED OUTLINE AND NOT A BUTTON, because the whole area is the target: it has to read as a
+     * surface one can drop onto even before anything is dragged. `--admin-rule` keeps it quiet; the
+     * accent belongs to the one button inside it.
+     *
+     * IT WRAPS INSTEAD OF SCROLLING. On a narrow screen the label, the field and the button sit on
+     * their own lines — a file input is wide and cannot be shortened below its button, so a
+     * nowrap row here would push the grid open.
+     */
+    .admin-files__upload {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--admin-space-2) var(--admin-space-3);
+        min-height: 4.5rem;
+        margin: 0 0 var(--admin-space-4);
+        padding: var(--admin-space-3);
+        border: 2px dashed var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-files__upload-label {
+        flex: 1 0 100%;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-md);
+    }
+
+    .admin-files__upload-input {
+        flex: 1 1 14rem;
+        min-width: 0;
+        font: inherit;
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-files__upload-button {
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border: 1px solid var(--admin-accent);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-accent);
+        color: var(--admin-accent-contrast);
+        font: inherit;
+        font-size: var(--admin-size-base);
+        cursor: pointer;
+    }
+
+    .admin-files__upload-button:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    /*
+     * THE DRAGGED-OVER STATE IS THE ACCENT, and only while something hovers. A permanent accent
+     * border would make the zone compete with the one button it contains.
+     */
+    .admin-files__upload--over {
+        border-color: var(--admin-accent);
+    }
+
+    /*
+     * THE QUEUE (story 003-002).
+     *
+     * ONE ROW PER FILE, each with its own bar — a single total would answer a different question than
+     * the one the editor has, which is which file is still going and which one failed.
+     *
+     * THE BAR IS A NATIVE `<progress>`. It reports itself to assistive technology without an ARIA
+     * role written by hand, and it is the one element in this package whose whole job is this.
+     *
+     * `overflow-wrap` ON THE NAME, because a file name has no spaces to break at and a long one would
+     * otherwise push the zone wider than the column it sits in.
+     */
+    .admin-files__upload-queue {
+        flex: 1 0 100%;
+        margin: var(--admin-space-1) 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .admin-files__upload-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--admin-space-1) var(--admin-space-2);
+        padding: var(--admin-space-1) 0;
+        font-size: var(--admin-size-base);
+    }
+
+    .admin-files__upload-name {
+        flex: 1 1 12rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-files__upload-bar {
+        flex: 0 0 8rem;
+        width: 8rem;
+        height: 0.5rem;
+    }
+
+    .admin-files__upload-state {
+        flex: 1 1 10rem;
+        color: var(--admin-muted);
+    }
+
+    .admin-files__upload-item--ok .admin-files__upload-state {
+        color: var(--admin-text);
+    }
+
+    .admin-files__upload-item--problem .admin-files__upload-state {
+        color: var(--admin-danger-text);
+    }
+
+    /*
+     * THE NOTE APPEARS ONLY WHEN SOMETHING FAILED. Then the module deliberately does not reload — the
+     * rows are the only record of what went wrong — and this is what says that the table below is
+     * older than the upload.
+     */
+    .admin-files__upload-note {
+        flex: 1 0 100%;
+        margin: var(--admin-space-1) 0 0;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
+
+    /*
+     * THE REPORT IS ONE SENTENCE ABOUT WHAT JUST HAPPENED, in the two colours the package already
+     * uses for the two outcomes — the refusal page's muted tone would make a failure look like a
+     * note, and `--admin-danger` would make a success look like one too.
+     */
+    .admin-files__report {
+        max-width: 48rem;
+        margin: var(--admin-space-2) 0 0;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    .admin-files__report--ok {
+        background: var(--admin-rule);
+    }
+
+    .admin-files__report--problem {
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
+
+    /*
+     * THE NAME LEADS TO THE FILE'S OWN PAGE (story 003-003-0002). It is the only link in the row, so
+     * it takes the accent colour and keeps its underline — in a table of plain cells an unmarked
+     * link is one nobody tries.
+     */
+    .admin-files__name {
+        color: var(--admin-accent);
+    }
+
+    /*
+     * THE DETAIL PAGE (story 003-003-0002).
+     *
+     * PREVIEW BESIDE THE FACTS ON A WIDE SCREEN, ABOVE THEM ON A NARROW ONE. Same shape as the
+     * file manager's own layout, and for the same reason: the facts are a list and read fine in one
+     * column, while the preview is the thing someone came to look at.
+     */
     .admin-file__layout {
-        grid-template-columns: 12rem 1fr;
+        display: grid;
+        gap: var(--admin-space-5);
+        align-items: start;
+        max-width: 48rem;
     }
-}
 
-/*
- * THE PREVIEW BOX HAS ITS SIZE BEFORE IT HAS CONTENT, the rule the table cell follows: a
- * derivative the core builds on first request arrives late, and the facts beside it must not
- * jump while it does.
- */
-.admin-file__preview-box {
-    width: 12rem;
-    height: 12rem;
-}
+    @media (min-width: 48rem) {
+        .admin-file__layout {
+            grid-template-columns: 12rem 1fr;
+        }
+    }
 
-.admin-file__preview {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 3px;
-    /* Behind a transparent or still-loading image, so the box is never a hole in the page. */
-    background: var(--admin-rule);
-    object-fit: contain;
-}
+    /*
+     * THE PREVIEW BOX HAS ITS SIZE BEFORE IT HAS CONTENT, the rule the table cell follows: a
+     * derivative the core builds on first request arrives late, and the facts beside it must not
+     * jump while it does.
+     */
+    .admin-file__preview-box {
+        width: 12rem;
+        height: 12rem;
+    }
 
-.admin-file__preview--badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: var(--admin-muted);
-}
+    .admin-file__preview {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: var(--admin-radius-sm);
+        /* Behind a transparent or still-loading image, so the box is never a hole in the page. */
+        background: var(--admin-rule);
+        object-fit: contain;
+    }
 
-.admin-file__facts {
-    margin: 0;
-}
+    .admin-file__preview--badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--admin-size-xl);
+        font-weight: var(--admin-weight-bold);
+        letter-spacing: 0.03em;
+        color: var(--admin-muted);
+    }
 
-.admin-file__term {
-    margin: 0.75rem 0 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--admin-muted);
-}
+    .admin-file__facts {
+        margin: 0;
+    }
 
-.admin-file__value {
-    margin: 0.125rem 0 0;
-}
+    .admin-file__term {
+        margin: var(--admin-space-3) 0 0;
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-bold);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--admin-muted);
+    }
 
-/*
- * THE ADDRESS WRAPS INSTEAD OF OVERFLOWING. It is one unbroken string and can be long; a page
- * that scrolls sideways because of it would hide the facts underneath.
- */
-.admin-file__address {
-    display: block;
-    overflow-wrap: anywhere;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.875rem;
-}
+    .admin-file__value {
+        margin: var(--admin-space-1) 0 0;
+    }
 
-.admin-file__muted {
-    display: block;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
+    /*
+     * THE ADDRESS WRAPS INSTEAD OF OVERFLOWING. It is one unbroken string and can be long; a page
+     * that scrolls sideways because of it would hide the facts underneath.
+     */
+    .admin-file__address {
+        display: block;
+        overflow-wrap: anywhere;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: var(--admin-size-base);
+    }
 
-/*
- * THE LIST OF DERIVATIVES (story 003-003-0003).
- *
- * ONE TILE PER ALIAS, WRAPPING. The number of entries is the project's configuration, so neither
- * a fixed column count nor a single row would hold — `flex-wrap` lets two aliases sit side by
- * side and six break into rows without a media query.
- */
-.admin-file__variants {
-    max-width: 48rem;
-    margin: 2rem 0 0;
-}
+    .admin-file__muted {
+        display: block;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
 
-.admin-file__variants-heading {
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--admin-muted);
-}
+    /*
+     * THE LIST OF DERIVATIVES (story 003-003-0003).
+     *
+     * ONE TILE PER ALIAS, WRAPPING. The number of entries is the project's configuration, so neither
+     * a fixed column count nor a single row would hold — `flex-wrap` lets two aliases sit side by
+     * side and six break into rows without a media query.
+     */
+    .admin-file__variants {
+        max-width: 48rem;
+        margin: var(--admin-space-6) 0 0;
+    }
 
-.admin-file__variant-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
+    .admin-file__variants-heading {
+        margin: 0 0 var(--admin-space-3);
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-bold);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--admin-muted);
+    }
 
-.admin-file__variant {
-    display: flex;
-    flex-direction: column;
-    width: 9rem;
-}
+    .admin-file__variant-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
-/*
- * THE TILE KEEPS ITS HEIGHT WHETHER THE DERIVATIVE ARRIVES OR NOT, so a list of several aliases
- * does not reshuffle while they load in. The core builds a missing one synchronously on first
- * request, which is exactly when that would be most visible.
- */
-.admin-file__variant-link {
-    display: block;
-    height: 7rem;
-    background: var(--admin-rule);
-    border-radius: 3px;
-}
+    .admin-file__variant {
+        display: flex;
+        flex-direction: column;
+        width: 9rem;
+    }
 
-.admin-file__variant-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
+    /*
+     * THE TILE KEEPS ITS HEIGHT WHETHER THE DERIVATIVE ARRIVES OR NOT, so a list of several aliases
+     * does not reshuffle while they load in. The core builds a missing one synchronously on first
+     * request, which is exactly when that would be most visible.
+     */
+    .admin-file__variant-link {
+        display: block;
+        height: 7rem;
+        background: var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+    }
 
-.admin-file__variant-alias {
-    margin: 0.375rem 0 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.8125rem;
-}
+    .admin-file__variant-image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
 
-.admin-file__variant-size,
-.admin-file__variant-missing {
-    color: var(--admin-muted);
-    font-size: 0.8125rem;
-}
+    .admin-file__variant-alias {
+        margin: var(--admin-space-2) 0 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: var(--admin-size-sm);
+    }
 
-.admin-file__variants-note {
-    margin: 0.75rem 0 0;
-    color: var(--admin-muted);
-    font-size: 0.875rem;
-}
+    .admin-file__variant-size,
+    .admin-file__variant-missing {
+        color: var(--admin-muted);
+        font-size: var(--admin-size-sm);
+    }
 
-/*
- * THE METADATA FORM ON A FILE'S PAGE (story 003-003-0004).
- *
- * IT REUSES THE FORM CLASSES of the record mask rather than bringing its own: label, control,
- * finding and hint are the same three things they are there, and a second set would drift away
- * from them at the first change. Only the section around it is local.
- *
- * ALL THREE FIELDS SIT IN ONE COLUMN, the alternative text among them. Putting it beside or
- * below a disclosure is exactly how it ends up unfilled, and it is required wherever the images
- * are published.
- */
-.admin-file__meta {
-    max-width: 32rem;
-    margin: 2rem 0 0;
-}
+    .admin-file__variants-note {
+        margin: var(--admin-space-3) 0 0;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+    }
 
-.admin-file__meta-heading {
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--admin-muted);
-}
+    /*
+     * THE METADATA FORM ON A FILE'S PAGE (story 003-003-0004).
+     *
+     * IT REUSES THE FORM CLASSES of the record mask rather than bringing its own: label, control,
+     * finding and hint are the same three things they are there, and a second set would drift away
+     * from them at the first change. Only the section around it is local.
+     *
+     * ALL THREE FIELDS SIT IN ONE COLUMN, the alternative text among them. Putting it beside or
+     * below a disclosure is exactly how it ends up unfilled, and it is required wherever the images
+     * are published.
+     */
+    .admin-file__meta {
+        max-width: 32rem;
+        margin: var(--admin-space-6) 0 0;
+    }
 
-.admin-file__meta-form .admin-form__field {
-    margin: 0 0 1rem;
-}
+    .admin-file__meta-heading {
+        margin: 0 0 var(--admin-space-3);
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-bold);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--admin-muted);
+    }
 
-/*
- * The tree of a `BaseTree` entity (004-001-0003).
- *
- * NO COLOUR VALUE HERE, only `var(--admin-*)` — the branding layer is the whole reason the
- * stylesheet has one, and one literal in the body takes it away.
- *
- * THE INDENT HANGS ON THE NESTED CONTAINER, not on a depth class. The markup nests, so one rule
- * indents every level and a tree ten deep needs no tenth rule.
- */
-.admin-tree {
-    margin: 1.5rem 0 0;
-}
+    .admin-file__meta-form .admin-form__field {
+        margin: 0 0 var(--admin-space-4);
+    }
 
-.admin-tree__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
+    /*
+     * The tree of a `BaseTree` entity (004-001-0003).
+     *
+     * NO COLOUR VALUE HERE, only `var(--admin-*)` — the branding layer is the whole reason the
+     * stylesheet has one, and one literal in the body takes it away.
+     *
+     * THE INDENT HANGS ON THE NESTED CONTAINER, not on a depth class. The markup nests, so one rule
+     * indents every level and a tree ten deep needs no tenth rule.
+     */
+    .admin-tree {
+        margin: var(--admin-space-5) 0 0;
+    }
 
-.admin-tree__childs {
-    margin: 0;
-    padding-left: 1.25rem;
-    border-left: 1px solid var(--admin-rule);
-}
+    .admin-tree__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
 
-.admin-tree__row {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.125rem 0;
-}
+    .admin-tree__childs {
+        margin: 0;
+        padding: var(--admin-space-5);
+        border-left: 1px solid var(--admin-rule);
+    }
 
-/*
- * THE TOGGLE IS A BUTTON AND KEEPS LOOKING LIKE ONE TO THE KEYBOARD. Only the chrome is removed;
- * the focus ring stays, because it is the only thing that says where you are when tabbing
- * through a deep tree.
- */
-.admin-tree__toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--admin-muted);
-    cursor: pointer;
-}
+    .admin-tree__row {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-2);
+        padding: var(--admin-space-1) 0;
+    }
 
-.admin-tree__toggle:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
+    /*
+     * THE TOGGLE IS A BUTTON AND KEEPS LOOKING LIKE ONE TO THE KEYBOARD. Only the chrome is removed;
+     * the focus ring stays, because it is the only thing that says where you are when tabbing
+     * through a deep tree.
+     */
+    .admin-tree__toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--admin-muted);
+        cursor: pointer;
+    }
 
-/*
- * The sign is drawn, not written: a character would be a glyph the project's font may not have,
- * and an icon file would be a fifth deliverable asset.
- */
-.admin-tree__toggle-sign {
-    display: block;
-    width: 0;
-    height: 0;
-    border-left: 0.3125rem solid currentColor;
-    border-top: 0.3125rem solid transparent;
-    border-bottom: 0.3125rem solid transparent;
-    transform: rotate(90deg);
-}
+    .admin-tree__toggle:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
 
-.admin-tree__toggle--folded .admin-tree__toggle-sign {
-    transform: none;
-}
+    /*
+     * The sign is drawn, not written: a character would be a glyph the project's font may not have,
+     * and an icon file would be a fifth deliverable asset.
+     */
+    .admin-tree__toggle-sign {
+        display: block;
+        width: 0;
+        height: 0;
+        border-left: 0.3125rem solid currentColor;
+        border-top: 0.3125rem solid transparent;
+        border-bottom: 0.3125rem solid transparent;
+        transform: rotate(90deg);
+    }
 
-/*
- * The button's label is for screen readers only. `display: none` would take it out of the
- * accessibility tree along with the visual layout, which is the opposite of the intent.
- */
-.admin-tree__toggle-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
+    .admin-tree__toggle--folded .admin-tree__toggle-sign {
+        transform: none;
+    }
 
-/*
- * A LEAF LINES UP WITH ITS SIBLINGS THAT HAVE A TOGGLE. Without the spacer a branch and a leaf
- * on the same level would start at two different offsets and the level would stop reading as one.
- */
-.admin-tree__node .admin-tree__row > .admin-tree__label:first-child {
-    margin-left: 1.625rem;
-}
+    /*
+     * The button's label is for screen readers only. `display: none` would take it out of the
+     * accessibility tree along with the visual layout, which is the opposite of the intent.
+     */
+    .admin-tree__toggle-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 
-.admin-tree__label {
-    color: var(--admin-text);
-}
+    /*
+     * A LEAF LINES UP WITH ITS SIBLINGS THAT HAVE A TOGGLE. Without the spacer a branch and a leaf
+     * on the same level would start at two different offsets and the level would stop reading as one.
+     */
+    .admin-tree__node .admin-tree__row > .admin-tree__label:first-child {
+        margin: var(--admin-space-5);
+    }
 
-.admin-tree__new,
-.admin-tree__switch {
-    margin: 0 0 0.5rem;
-}
+    .admin-tree__label {
+        color: var(--admin-text);
+    }
 
-.admin-tree__empty {
-    margin: 1.5rem 0 0;
-    color: var(--admin-muted);
-}
+    .admin-tree__new,
+    .admin-tree__switch {
+        margin: 0 0 var(--admin-space-2);
+    }
 
-/*
- * THE ADD LINK IS SUBDUED, NOT HIDDEN. Revealing it on hover was tried and dropped: a touch
- * device has no hover, so the link would simply not exist there — and "create a node" is not a
- * power-user shortcut that may go missing on a tablet. Smaller and muted is enough to keep a
- * tree of fifty nodes from reading as a page about adding.
- */
-.admin-tree__add {
-    font-size: 0.8125rem;
-    color: var(--admin-muted);
-}
+    .admin-tree__empty {
+        margin: var(--admin-space-5) 0 0;
+        color: var(--admin-muted);
+    }
 
-.admin-tree__add:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
+    /*
+     * THE ADD LINK IS SUBDUED, NOT HIDDEN. Revealing it on hover was tried and dropped: a touch
+     * device has no hover, so the link would simply not exist there — and "create a node" is not a
+     * power-user shortcut that may go missing on a tablet. Smaller and muted is enough to keep a
+     * tree of fifty nodes from reading as a page about adding.
+     */
+    .admin-tree__add {
+        font-size: var(--admin-size-sm);
+        color: var(--admin-muted);
+    }
 
-/*
- * The delete link and the confirmation it leads to (004-001-0005).
- *
- * THE CONFIRMATION LOOKS LIKE A WARNING BECAUSE IT IS ONE. The core deletes a node's whole
- * branch recursively and there is no undo, so this block uses the danger tokens — the same ones
- * the form's rejections use — rather than reading like an ordinary paragraph.
- */
-.admin-tree__delete {
-    font-size: 0.8125rem;
-    color: var(--admin-muted);
-}
+    .admin-tree__add:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
 
-.admin-tree__delete:hover {
-    color: var(--admin-danger);
-}
+    /*
+     * The delete link and the confirmation it leads to (004-001-0005).
+     *
+     * THE CONFIRMATION LOOKS LIKE A WARNING BECAUSE IT IS ONE. The core deletes a node's whole
+     * branch recursively and there is no undo, so this block uses the danger tokens — the same ones
+     * the form's rejections use — rather than reading like an ordinary paragraph.
+     */
+    .admin-tree__delete {
+        font-size: var(--admin-size-sm);
+        color: var(--admin-muted);
+    }
 
-.admin-tree__confirm {
-    margin: 1.5rem 0 0;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--admin-danger);
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
+    .admin-tree__delete:hover {
+        color: var(--admin-danger);
+    }
 
-.admin-tree__confirm-question {
-    margin: 0 0 0.75rem;
-}
+    .admin-tree__confirm {
+        margin: var(--admin-space-5) 0 0;
+        padding: var(--admin-space-4) var(--admin-space-5);
+        border: 1px solid var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
 
-.admin-tree__confirm-actions {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin: 0;
-}
+    .admin-tree__confirm-question {
+        margin: 0 0 var(--admin-space-3);
+    }
 
-.admin-tree__confirm-yes {
-    padding: 0.4375rem 0.875rem;
-    border: 0;
-    background: var(--admin-danger);
-    color: var(--admin-accent-contrast);
-    cursor: pointer;
-}
+    .admin-tree__confirm-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-4);
+        margin: 0;
+    }
 
-.admin-tree__confirm-yes:hover {
-    filter: brightness(var(--admin-hover-dim));
-}
+    .admin-tree__confirm-yes {
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 0;
+        background: var(--admin-danger);
+        color: var(--admin-accent-contrast);
+        cursor: pointer;
+    }
 
-.admin-tree__confirm-no {
-    color: var(--admin-danger-text);
-}
+    .admin-tree__confirm-yes:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
 
-.admin-tree__report {
-    margin: 1rem 0 0;
-    padding: 0.625rem 0.875rem;
-    border-left: 3px solid var(--admin-accent);
-}
+    .admin-tree__confirm-no {
+        color: var(--admin-danger-text);
+    }
 
-.admin-tree__report--problem {
-    border-left-color: var(--admin-danger);
-    background: var(--admin-danger-surface);
-    color: var(--admin-danger-text);
-}
+    .admin-tree__report {
+        margin: var(--admin-space-4) 0 0;
+        padding: var(--admin-space-3) 0.875rem;
+        border-left: 3px solid var(--admin-accent);
+    }
 
-/*
- * THE TWO DROP STATES ARE DELIBERATELY DIFFERENT SHAPES, because they mean different things and
- * a drag has to say which one is about to happen (story 004-002-0002, ADR 0026 §1). A line
- * between two rows means "land here, as a sibling, in this position". A framed row means "go
- * under this node, as its child". One shape for both would leave the editor guessing whether a
- * drop reorders or reparents — and reparenting is the move that can make a branch disappear.
- *
- * NO HANDLE RULE HERE. The handle is injected by the module, so its rule lives with the code
- * that creates it; a handle styled server-side would be visible without the module and do
- * nothing.
- */
-.admin-tree__marker {
-    height: 0;
-    margin: 0;
-    border: 0;
-    border-top: 2px solid var(--admin-accent);
-}
+    .admin-tree__report--problem {
+        border-left-color: var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
 
-.admin-tree__row--drop {
-    outline: 2px solid var(--admin-accent);
-    outline-offset: 1px;
-    border-radius: 3px;
-}
+    /*
+     * THE TWO DROP STATES ARE DELIBERATELY DIFFERENT SHAPES, because they mean different things and
+     * a drag has to say which one is about to happen (story 004-002-0002, ADR 0026 §1). A line
+     * between two rows means "land here, as a sibling, in this position". A framed row means "go
+     * under this node, as its child". One shape for both would leave the editor guessing whether a
+     * drop reorders or reparents — and reparenting is the move that can make a branch disappear.
+     *
+     * NO HANDLE RULE HERE. The handle is injected by the module, so its rule lives with the code
+     * that creates it; a handle styled server-side would be visible without the module and do
+     * nothing.
+     */
+    .admin-tree__marker {
+        height: 0;
+        margin: 0;
+        border: 0;
+        border-top: 2px solid var(--admin-accent);
+    }
 
-/*
- * THE HANDLE'S RULE LIVES HERE EVEN THOUGH THE MODULE CREATES IT, because this is where every
- * other visual rule of this admin is — the rule about *not* rendering it server-side is about
- * markup, not about stylesheets.
- *
- * NOT A BUTTON, AND THEREFORE NOT FOCUSABLE (ADR 0026 §6). Dragging here answers a pointer and
- * nothing else; `admin-sortable__handle` is a real `<button>` precisely because it also answers
- * the arrow keys. Promising a keyboard operation that does not exist is the mistake
- * 004-001-0003 avoided by refusing `role="tree"`, and this is the same decision.
- *
- * `cursor: grab` AND NOT `move`, like the sortable handle: the pointer says what can be done
- * here, not what will happen to the page.
- */
-.admin-tree__handle {
-    margin-right: 0.25rem;
-    color: var(--admin-muted);
-    line-height: 1.2;
-    cursor: grab;
-    user-select: none;
-}
+    .admin-tree__row--drop {
+        outline: 2px solid var(--admin-accent);
+        outline-offset: 1px;
+        border-radius: var(--admin-radius-sm);
+    }
 
-.admin-tree__handle:hover {
-    color: var(--admin-text);
-}
+    /*
+     * THE HANDLE'S RULE LIVES HERE EVEN THOUGH THE MODULE CREATES IT, because this is where every
+     * other visual rule of this admin is — the rule about *not* rendering it server-side is about
+     * markup, not about stylesheets.
+     *
+     * NOT A BUTTON, AND THEREFORE NOT FOCUSABLE (ADR 0026 §6). Dragging here answers a pointer and
+     * nothing else; `admin-sortable__handle` is a real `<button>` precisely because it also answers
+     * the arrow keys. Promising a keyboard operation that does not exist is the mistake
+     * 004-001-0003 avoided by refusing `role="tree"`, and this is the same decision.
+     *
+     * `cursor: grab` AND NOT `move`, like the sortable handle: the pointer says what can be done
+     * here, not what will happen to the page.
+     */
+    .admin-tree__handle {
+        margin: var(--admin-space-1);
+        color: var(--admin-muted);
+        line-height: var(--admin-leading-tight);
+        cursor: grab;
+        user-select: none;
+    }
 
-/* The node being dragged stays visible but says that it is in motion. */
-.admin-tree__node--dragging {
-    opacity: 0.5;
+    .admin-tree__handle:hover {
+        color: var(--admin-text);
+    }
+
+    /* The node being dragged stays visible but says that it is in motion. */
+    .admin-tree__node--dragging {
+        opacity: 0.5;
+    }
+
 }
