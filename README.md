@@ -122,6 +122,7 @@ silently ignored typo looks exactly like an option that does not work.
 | `widgets` | `null` | A closure receiving a `WidgetRegistry` — registers your own field widgets. |
 | `widgetRoot` | `''` | **Absolute** path to the directory holding your own widget fragments. |
 | `ui` | `[]` | Per-entity shaping for entities you cannot annotate. Per entity: `label`, `list`, `tabs`, `widgets`. |
+| `brand` | `[]` | Your own `logo` and `favicon`, each a URL. The logo heads the sidebar, the favicon goes into the `<head>`. Each value must be a path beginning with `/` or an absolute http(s) URL; unset means the interface looks as it did. |
 
 Six of these cost time when they are misread:
 

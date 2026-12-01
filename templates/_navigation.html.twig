@@ -41,6 +41,25 @@
     reader.
 #}
 <nav class="admin-nav" aria-label="Hauptmenü">
+{#
+    DER KOPF DER LEISTE TRAEGT DAS LOGO DES PROJEKTS — die Option `brand.logo` (016-002-0003).
+
+    ER ENTSTEHT NUR MIT LOGO. Ohne die Option sieht die Leiste aus wie vorher: kein
+    Platzhalter, kein leerer Rahmen, keine Zeile, die Platz wegnimmt.
+
+    DAS LOGO STEHT AUF EINER HELLEN FLAECHE. Ein Markenzeichen ist meist fuer helle Flaechen
+    gezeichnet und auf der fast schwarzen Leiste sonst unsichtbar; eine helle Fassung zu
+    erfinden hiesse, ein fremdes Zeichen zu veraendern.
+
+    DER ALTERNATIVTEXT IST `title`. Das Logo sagt, welches Werkzeug das ist — der Titel ist die
+    Auskunft, die ein Screenreader an derselben Stelle braucht.
+#}
+{% if brand.logo %}
+    <a class="admin-nav__brand" href="{{ homeUrl }}">
+        <span class="admin-nav__logo-plate"><img class="admin-nav__logo" src="{{ brand.logo }}" alt="{{ title }}"></span>
+        <span class="admin-nav__project">{{ title }}</span>
+    </a>
+{% endif %}
     <ul class="admin-nav__list">
 {% for item in menu %}
 {% if item.groupHeading %}

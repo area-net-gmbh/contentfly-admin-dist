@@ -179,6 +179,7 @@ abstract class AbstractAdminPage
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'brand'      => $manager->getBrand(),
             'homeUrl'    => $manager->getPrefix().'/',
             /*
              * DIE PROJEKTSEITE BEKOMMT IHREN PFAD, OHNE DASS DAS PROJEKT ETWAS TUT. Die

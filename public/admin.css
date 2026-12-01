@@ -176,6 +176,13 @@
         --admin-shadow-overlay: 0 12px 40px rgb(16 20 24 / 22%);
 
         /* --- Masse des Geruests (016-002). --- */
+        /*
+         * DIE SCHRANKE FUER EIN FREMDES LOGO. Das Paket kennt die Datei nicht, die ein Projekt
+         * ueber `brand.logo` hinterlegt — ohne Obergrenze bestimmt deren natuerliche Hoehe, wie
+         * viel vom Menue noch zu sehen ist. Ein Projekt mit einem hohen Zeichen setzt den Wert
+         * neu, wie jeden anderen Token.
+         */
+        --admin-brand-logo-max-height: 2.5rem;
         --admin-field-max: 38rem;
         --admin-sidebar-width: 15.5rem;
         --admin-topbar-height: 3.5rem;
@@ -317,6 +324,64 @@
         background: var(--admin-sidebar-background);
         color: var(--admin-sidebar-text);
         overflow: hidden;
+    }
+
+    /*
+     * DER KOPF DER LEISTE (016-002-0003). Er entsteht nur, wo ein Projekt `brand.logo` setzt —
+     * das Template rendert ihn sonst gar nicht, es gibt hier also keinen leeren Rahmen zu
+     * verstecken.
+     */
+    .admin-nav__brand {
+        display: block;
+        flex: none;
+        padding: var(--admin-space-2) var(--admin-space-4) var(--admin-space-4);
+        color: var(--admin-sidebar-active-text);
+        text-decoration: none;
+    }
+
+    /*
+     * DIE HELLE FLAECHE UNTER DEM LOGO. Ein Markenzeichen ist in der Regel fuer helle Flaechen
+     * gezeichnet und auf der fast schwarzen Leiste sonst nicht zu sehen. Eine invertierte
+     * Fassung zu erfinden hiesse, ein fremdes Zeichen zu veraendern — das ist nicht unsere
+     * Entscheidung.
+     */
+    .admin-nav__logo-plate {
+        display: inline-block;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+    }
+
+    /*
+     * ES WIRD NICHT HOCHSKALIERT. `width: auto` mit `max-width: 100%` laesst das Logo in seiner
+     * natuerlichen Groesse, solange die Leiste reicht, und verkleinert es sonst — hochgerechnet
+     * waere es auf jedem dichten Bildschirm unscharf, und ein unscharfes Logo ist schlimmer als
+     * ein kleines. `max-height` ist die Schranke aus der Token-Ebene.
+     */
+    .admin-nav__logo {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: var(--admin-brand-logo-max-height);
+    }
+
+    /*
+     * DER PROJEKTNAME UNTER DEM LOGO. Das Logo sagt, welches Werkzeug das ist; diese Zeile
+     * sagt, welche Installation — beides braucht, wer mehrere betreut. Es ist die Option
+     * `title`, dieselbe Quelle wie der Seitentitel.
+     */
+    .admin-nav__project {
+        display: block;
+        margin-top: var(--admin-space-2);
+        color: var(--admin-sidebar-muted);
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-normal);
+    }
+
+    .admin-nav__brand:focus-visible {
+        outline: 2px solid var(--admin-focus-inverse);
+        outline-offset: 2px;
     }
 
     /*

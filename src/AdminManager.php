@@ -87,7 +87,17 @@ final class AdminManager
         'widgets'        => null,
         'widgetRoot'     => '',
         'ui'             => [],
+        'brand'          => [],
     ];
+
+    /**
+     * The keys the `brand` option may carry — whitelist and documentation, like `DEFAULTS`.
+     *
+     * NO COLOUR BELONGS HERE. Colours come from the token layer of `admin.css`, which a project
+     * redeclares; a second way to the same effect would be the second answer to one question
+     * (ADR 0043).
+     */
+    private const BRAND_KEYS = ['logo', 'favicon'];
 
     /**
      * The settings one entity may state in the `ui` option — stage 3 of the shaping cascade.
@@ -159,6 +169,9 @@ final class AdminManager
      */
     private array $ui;
 
+    /** @var array{logo: string, favicon: string} */
+    private array $brand;
+
     /**
      * @param array<string,mixed> $options See self::DEFAULTS for the accepted keys.
      *
@@ -191,6 +204,7 @@ final class AdminManager
         $this->widgets          = self::validateWidgets($options['widgets']);
         $this->widgetRoot       = self::validateWidgetRoot($options['widgetRoot']);
         $this->ui               = self::validateUi($options['ui']);
+        $this->brand            = self::validateBrand($options['brand']);
 
         $this->registerServices();
         $this->registerPages();
@@ -1035,6 +1049,16 @@ final class AdminManager
     }
 
     /**
+     * The project's logo and favicon, each an empty string where it is not set.
+     *
+     * @return array{logo: string, favicon: string}
+     */
+    public function getBrand(): array
+    {
+        return $this->brand;
+    }
+
+    /**
      * The entities the admin administers, in the order the schema lists them.
      *
      * RESOLVED HERE AND NOT IN THE CONSTRUCTOR, and that is load-bearing. The manager is built
@@ -1625,6 +1649,90 @@ final class AdminManager
         }
 
         return $title;
+    }
+
+    /**
+     * The project's own logo and favicon — the `brand` option (story 016-002).
+     *
+     * UNSET MEANS UNCHANGED. Both keys default to an empty string, and the templates render
+     * neither element for an empty one: no placeholder, no empty frame, no gap in the layout. A
+     * project that passes nothing sees exactly what it saw before the option existed.
+     *
+     * @param mixed $brand
+     *
+     * @return array{logo: string, favicon: string}
+     */
+    private static function validateBrand($brand): array
+    {
+        if (!is_array($brand)) {
+            throw new \InvalidArgumentException('The option "brand" must be an array, for example ["logo" => "/img/logo.svg"].');
+        }
+
+        $unknown = array_diff(array_keys($brand), self::BRAND_KEYS);
+        if ($unknown !== []) {
+            throw new \InvalidArgumentException(sprintf(
+                'Unknown key(s) in the option "brand": %s. Known are: %s.',
+                implode(', ', array_map('strval', $unknown)),
+                implode(', ', self::BRAND_KEYS)
+            ));
+        }
+
+        $result = ['logo' => '', 'favicon' => ''];
+
+        foreach (self::BRAND_KEYS as $key) {
+            if (!array_key_exists($key, $brand)) {
+                continue;
+            }
+
+            $value = $brand[$key];
+
+            if (!is_string($value)) {
+                throw new \InvalidArgumentException(sprintf('The key "%s" of the option "brand" must be a string URL.', $key));
+            }
+
+            $value = trim($value);
+
+            if ($value !== '') {
+                $result[$key] = self::validateBrandUrl($key, $value);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * One brand URL, checked where the project looks at it.
+     *
+     * THE SCHEME IS THE WHOLE POINT OF THIS CHECK. Both values end up in an attribute — `src`
+     * of the logo, `href` of the favicon — and escaping does not save an `href`: Twig escapes
+     * the characters of `javascript:alert(1)` to exactly nothing, because there is nothing in it
+     * to escape. So only two shapes are allowed: a root-relative path (`/img/logo.svg`) or an
+     * absolute `http`/`https` URL. A protocol-relative `//host/…` is refused with them, because
+     * it reads like a path and behaves like a foreign host.
+     *
+     * THE CHARACTER SET IS NARROWED ON TOP OF THAT, in the stance `validateUploadAccept()` and
+     * `validateAssetPath()` take: a quote, an angle bracket or whitespace in a configured URL is
+     * a mistake worth a loud failure, even though Twig would escape it on the way out.
+     */
+    private static function validateBrandUrl(string $key, string $value): string
+    {
+        if (preg_match('#[\s"\'<>\\\\]#', $value) === 1) {
+            throw new \InvalidArgumentException(sprintf(
+                'The key "%s" of the option "brand" carries "%s", which contains whitespace or a quoting character — a URL has neither.',
+                $key,
+                $value
+            ));
+        }
+
+        if (preg_match('#^(?:https?://[^/]+/|/(?!/))#', $value) !== 1) {
+            throw new \InvalidArgumentException(sprintf(
+                'The key "%s" of the option "brand" carries "%s". Expected a path beginning with "/" or an absolute http(s) URL — nothing else may travel into an attribute.',
+                $key,
+                $value
+            ));
+        }
+
+        return $value;
     }
 
     /**

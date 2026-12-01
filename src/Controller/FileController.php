@@ -287,6 +287,7 @@ final class FileController
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
             'homeUrl'    => $manager->getPrefix().'/',
+            'brand'      => $manager->getBrand(),
             /*
              * NUR „Dateien" IN DER KOPFLEISTE. Der Weg durch die Ordner steht als `trail` in
              * der Ansicht selbst, wo er zur Arbeit gehoert; ihn oben zu wiederholen waere
@@ -613,6 +614,7 @@ final class FileController
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
             'homeUrl'     => $manager->getPrefix().'/',
+            'brand'       => $manager->getBrand(),
             'breadcrumb'  => array(
                 array('label' => 'Dateien', 'url' => $base),
                 array('label' => $name === '' ? self::EMPTY_CELL : $name),

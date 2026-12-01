@@ -665,6 +665,7 @@ final class FormController
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'brand'      => $manager->getBrand(),
             'homeUrl'    => $manager->getPrefix().'/',
             /*
              * DER LETZTE TEIL NENNT DIE HANDLUNG, NICHT DEN DATENSATZ. Eine Beschriftung des

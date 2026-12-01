@@ -49,6 +49,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ title }}{% endblock %}</title>
+{#
+    DAS FAVICON DES PROJEKTS, aus der Option `brand` (016-002-0003). Nicht gesetzt heisst: die
+    Zeile entsteht gar nicht — ein `href=""` liesse den Browser die Seite selbst als Icon
+    laden. `AdminManager::validateBrand()` hat den Wert beim Anlegen geprueft, Twig maskiert
+    ihn hier noch einmal.
+#}
+{% if brand.favicon %}
+    <link rel="icon" href="{{ brand.favicon }}">
+{% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
     {{ importmap|raw }}
 {% set pageControllers = controllers|default({}) %}
@@ -87,7 +96,7 @@
 {% if hasNav %}<div class="admin-shell">{% endif %}
 {% block nav %}
 {% if hasNav %}
-{% include '_navigation.html.twig' with {menu: menu, logoutUrl: logoutUrl} only %}
+{% include '_navigation.html.twig' with {menu: menu, logoutUrl: logoutUrl, homeUrl: homeUrl, brand: brand, title: title} only %}
 {% endif %}
 {% endblock %}
 {% if hasNav %}<div class="admin-shell__column">

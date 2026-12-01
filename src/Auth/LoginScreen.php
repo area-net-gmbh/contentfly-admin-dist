@@ -127,6 +127,11 @@ final class LoginScreen
             'title'      => $this->manager->getTitle(),
             'action'     => $prefix.'/login',
             'stylesheet' => $this->manager->assetUrl('admin.css'),
+            /*
+             * NUR FUER DAS FAVICON IM `<head>`. Die Maske hat keine Seitenleiste, also kein
+             * Logo — aber einen Browser-Tab (016-002-0003).
+             */
+            'brand'      => $this->manager->getBrand(),
             'importmap'  => Importmap::scriptTag($this->manager),
             'tokenField' => self::TOKEN_FIELD,
             'token'      => $token,

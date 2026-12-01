@@ -87,6 +87,7 @@ final class AdminController
             'controllers' => array('hello' => 'admin/hello'),
             'menu'        => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'   => $manager->getPrefix().'/logout',
+            'brand'       => $manager->getBrand(),
             'homeUrl'     => $manager->getPrefix().'/',
             /*
              * KEIN PFAD AUF DER STARTSEITE. Ein Pfad, der nur die Seite nennt, auf der man

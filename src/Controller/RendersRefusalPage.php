@@ -44,6 +44,7 @@ trait RendersRefusalPage
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'brand'      => $manager->getBrand(),
             'homeUrl'    => $manager->getPrefix().'/',
             'breadcrumb' => array(array('label' => $heading)),
             'heading'    => $heading,
