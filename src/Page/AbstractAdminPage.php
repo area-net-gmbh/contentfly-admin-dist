@@ -179,6 +179,13 @@ abstract class AbstractAdminPage
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'homeUrl'    => $manager->getPrefix().'/',
+            /*
+             * DIE PROJEKTSEITE BEKOMMT IHREN PFAD, OHNE DASS DAS PROJEKT ETWAS TUT. Die
+             * Beschriftung steht in ihrer Deklaration — dieselbe Quelle, aus der schon der
+             * Menueeintrag und der Seitentitel kommen (016-002-0002).
+             */
+            'breadcrumb' => array(array('label' => self::declaration()->label)),
             'csrfField'  => FormToken::FIELD,
             'csrfToken'  => $token,
         ), $context));

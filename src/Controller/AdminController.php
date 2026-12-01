@@ -87,6 +87,13 @@ final class AdminController
             'controllers' => array('hello' => 'admin/hello'),
             'menu'        => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'   => $manager->getPrefix().'/logout',
+            'homeUrl'     => $manager->getPrefix().'/',
+            /*
+             * KEIN PFAD AUF DER STARTSEITE. Ein Pfad, der nur die Seite nennt, auf der man
+             * steht, ist die Ueberschrift zwei Zentimeter darunter ein zweites Mal
+             * (016-002-0002). Die Kopfleiste steht trotzdem — sie traegt das Abmelden.
+             */
+            'breadcrumb'  => array(),
         ));
 
         return new Response($html, 200, array('Content-Type' => 'text/html; charset=UTF-8'));

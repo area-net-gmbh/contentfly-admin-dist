@@ -90,7 +90,49 @@
 {% include '_navigation.html.twig' with {menu: menu, logoutUrl: logoutUrl} only %}
 {% endif %}
 {% endblock %}
-{% if hasNav %}<div class="admin-shell__column">{% endif %}
+{% if hasNav %}<div class="admin-shell__column">
+{#
+    DIE KOPFLEISTE (016-002-0002). Links der Weg zur aktuellen Ansicht, rechts Abmelden.
+
+    SIE TRAEGT KEIN SUCHFELD, und das ist entschieden, nicht vergessen: das Paket hat keine
+    entitaetsuebergreifende Suche, und die Listensuche bleibt im einen GET-Formular der
+    Filterzeile, zusammen mit Filtern und Sortierung. Die Begruendung steht im Work-Item
+    016-002-0002.
+
+    DER PFAD KOMMT ALS `breadcrumb` AUS DER ANSICHT, als Liste von `{label, url?}` unterhalb
+    der Startseite; den Wurzeleintrag setzt diese Datei, weil er auf jeder Seite derselbe ist.
+    Eine Ansicht ohne Pfad — die Startseite — uebergibt eine leere Liste, und dann steht hier
+    nichts: ein Pfad, der nur die Seite nennt, auf der man steht, waere die Ueberschrift zwei
+    Zentimeter darunter ein zweites Mal.
+
+    DER LETZTE TEIL IST NIE EIN LINK. Er zeigt auf die Seite, auf der man schon ist, und traegt
+    stattdessen `aria-current="page"`.
+#}
+<header class="admin-topbar">
+{% if breadcrumb|default([]) is not empty %}
+    <nav class="admin-breadcrumb" aria-label="Pfad">
+        <a href="{{ homeUrl }}">Übersicht</a>
+{% for crumb in breadcrumb %}
+        <span class="admin-breadcrumb__sep" aria-hidden="true">/</span>
+{% if loop.last %}
+        <span class="admin-breadcrumb__current" aria-current="page">{{ crumb.label }}</span>
+{% elseif crumb.url is defined %}
+        <a href="{{ crumb.url }}">{{ crumb.label }}</a>
+{% else %}
+        <span>{{ crumb.label }}</span>
+{% endif %}
+{% endfor %}
+    </nav>
+{% endif %}
+    <a class="admin-topbar__logout" href="{{ logoutUrl }}">Abmelden</a>
+</header>
+{#
+    DIE ARBEITSFLAECHE. Sie traegt den Rahmen um Meldung und Inhalt, damit die Kopfleiste
+    darueber randlos bleiben kann und eine eigene Projektseite ohne `.admin__main` denselben
+    Rahmen bekommt wie jede Ansicht des Pakets.
+#}
+<div class="admin-shell__surface">
+{% endif %}
 {#
     THE ONE PLACE A MESSAGE CAN ARRIVE WITHOUT A NAVIGATION (007-001-0003).
 
@@ -105,6 +147,6 @@
 #}
 <div id="admin-notice" aria-live="polite"></div>
 {% block content %}{% endblock %}
-{% if hasNav %}</div></div>{% endif %}
+{% if hasNav %}</div></div></div>{% endif %}
 </body>
 </html>

@@ -651,12 +651,31 @@ final class FormController
         $base    = $manager->getPrefix().'/form/'.MenuBuilder::entityToUrl($name);
         $token   = FormToken::issue($request);
 
+        /*
+         * BEIDE EINMAL BILDEN. Beschriftung und Listenadresse tragen jetzt die
+         * Ueberschrift UND den Pfad der Kopfleiste (016-002-0002) — zwei Stellen mit
+         * derselben Ableitung sind zwei Stellen, die auseinanderlaufen koennen.
+         */
+        $entityLabel = $this->app[EntityView::CONTAINER_KEY]->label($name);
+        $listUrl     = $manager->getPrefix().'/list/'.MenuBuilder::entityToUrl($name);
+
         $html = $this->app[TemplateRenderer::CONTAINER_KEY]->render('form.html.twig', array(
             'title'      => $name.' — '.$manager->getTitle(),
             'stylesheet' => $manager->assetUrl('admin.css'),
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'homeUrl'    => $manager->getPrefix().'/',
+            /*
+             * DER LETZTE TEIL NENNT DIE HANDLUNG, NICHT DEN DATENSATZ. Eine Beschriftung des
+             * Datensatzes selbst gibt es in dieser Ansicht nicht — das Grundsystem liefert
+             * keinen Anzeigenamen je Datensatz, und einen aus einem geratenen Feld zu bilden
+             * waere eine Auskunft, die das Paket nicht hat. Die Ueberschrift sagt dasselbe.
+             */
+            'breadcrumb' => array(
+                array('label' => $entityLabel, 'url' => $listUrl),
+                array('label' => $id === null ? 'Neuer Datensatz' : 'Bearbeiten'),
+            ),
             'entity'     => $name,
             /*
              * THE HEADING TAKES THE LABEL, THE REST KEEPS THE NAME. `entity` is also an
@@ -664,9 +683,9 @@ final class FormController
              * it is a display name, and two entities may carry the same one
              * (005-005-0004).
              */
-            'entityLabel' => $this->app[EntityView::CONTAINER_KEY]->label($name),
+            'entityLabel' => $entityLabel,
             'isNew'      => $id === null,
-            'listUrl'    => $manager->getPrefix().'/list/'.MenuBuilder::entityToUrl($name),
+            'listUrl'    => $listUrl,
             'action'     => $id === null ? $base : $base.'/'.rawurlencode($id),
             'tokenField' => FormToken::FIELD,
             'token'      => $token,

@@ -172,12 +172,21 @@ final class TreeController
 
         $token = FormToken::issue($request);
 
+        /*
+         * DIE BESCHRIFTUNG EINMAL ERFRAGEN. Sie traegt jetzt die Ueberschrift und den
+         * Pfad der Kopfleiste (016-002-0002); zweimal dieselbe Frage zu stellen, waere
+         * zwei Stellen, die auseinanderlaufen koennen.
+         */
+        $entityLabel = $this->app[EntityView::CONTAINER_KEY]->label($name);
+
         $html = $this->app[TemplateRenderer::CONTAINER_KEY]->render('tree.html.twig', array(
             'title'      => $name.' — '.$manager->getTitle(),
             'stylesheet' => $manager->assetUrl('admin.css'),
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'homeUrl'    => $manager->getPrefix().'/',
+            'breadcrumb' => array(array('label' => $entityLabel)),
             'entity'     => $name,
             /*
              * THE HEADING TAKES THE LABEL, THE REST KEEPS THE NAME. `entity` is also an
@@ -185,7 +194,7 @@ final class TreeController
              * it is a display name, and two entities may carry the same one
              * (005-005-0004).
              */
-            'entityLabel' => $this->app[EntityView::CONTAINER_KEY]->label($name),
+            'entityLabel' => $entityLabel,
             'listUrl'    => $listUrl,
             'newUrl'     => $formBase,
             'nodes'      => $nodes,

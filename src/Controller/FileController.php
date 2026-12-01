@@ -286,6 +286,13 @@ final class FileController
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'homeUrl'    => $manager->getPrefix().'/',
+            /*
+             * NUR „Dateien" IN DER KOPFLEISTE. Der Weg durch die Ordner steht als `trail` in
+             * der Ansicht selbst, wo er zur Arbeit gehoert; ihn oben zu wiederholen waere
+             * derselbe Pfad an zwei Stellen.
+             */
+            'breadcrumb' => array(array('label' => 'Dateien')),
             'tree'       => $tree === null ? null : self::treeLinks($tree, $base, $folder),
             'trail'      => $tree === null ? array() : self::trail($tree, $folder, $base),
             'rootUrl'    => $base,
@@ -605,6 +612,11 @@ final class FileController
             'importmap'  => Importmap::scriptTag($manager),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
+            'homeUrl'     => $manager->getPrefix().'/',
+            'breadcrumb'  => array(
+                array('label' => 'Dateien', 'url' => $base),
+                array('label' => $name === '' ? self::EMPTY_CELL : $name),
+            ),
             'controllers' => $controllers,
             'rootUrl'     => $base,
             'name'        => $name === '' ? self::EMPTY_CELL : $name,

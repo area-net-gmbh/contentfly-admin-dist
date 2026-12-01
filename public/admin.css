@@ -242,29 +242,27 @@
         min-width: 0;
     }
 
-    /* Die Arbeitsflaeche. Jede Ansicht des Pakets rendert ihren Inhalt hierin. */
-    .admin__main {
-        padding: var(--admin-space-5) var(--admin-space-6) var(--admin-space-7);
+    /*
+     * DIE ARBEITSFLAECHE TRAEGT DEN RAHMEN, NICHT `.admin__main` — und das ist der Punkt.
+     *
+     * Eine eigene Projektseite hat keine `.admin__main`: `docs/extending.md` beschreibt sie
+     * als `{% block content %}` ohne Wrapper, und genau so steht sie im Harness. Haengt der
+     * Rahmen an `.admin__main`, steht der Inhalt einer Projektseite an Leiste und
+     * Fensterkante; haengt er an der Spalte, wird die randlose Kopfleiste mit eingerueckt und
+     * ihre Haarlinie erreicht die Kanten nicht. Beides war einmal gebaut, beides war falsch.
+     *
+     * Diese Ebene loest es ohne Bedingung: die Kopfleiste liegt darueber in der Spalte, alles
+     * darunter liegt darin — egal, ob die Ansicht eine `.admin__main` mitbringt oder nicht.
+     */
+    .admin-shell__surface {
+        flex: 1 1 auto;
         min-width: 0;
+        padding: var(--admin-space-5) var(--admin-space-6) var(--admin-space-7);
     }
 
-    /*
-     * EINE EIGENE PROJEKTSEITE HAT KEINE `.admin__main` — und bekommt den Rahmen trotzdem.
-     * `docs/extending.md` beschreibt die eigene Seite als `{% block content %}` ohne Wrapper,
-     * und genau so steht sie im Harness. Solange `body` die Polsterung trug, fiel das nicht
-     * auf; ohne sie klebte der Inhalt einer Projektseite an Leiste und Fensterkante.
-     *
-     * DIE BEDINGUNG TRIFFT GENAU DIESEN FALL: polstert eine `.admin__main` die Spalte schon
-     * aus, polstert die Spalte nicht noch einmal. Deshalb `:has()` und nicht eine Polsterung
-     * an der Spalte selbst — die Kopfleiste aus 016-002-0002 sitzt randlos in dieser Spalte
-     * und wuerde von einer Polsterung dort eingerueckt.
-     *
-     * EIN BROWSER OHNE `:has()` laesst die Projektseite ohne Rahmen stehen. Das ist der
-     * Zustand von vorher, nicht ein neuer Fehler — und jede Ansicht des Pakets ist davon
-     * ohnehin nicht betroffen.
-     */
-    .admin-shell__column:not(:has(> .admin__main)) {
-        padding: var(--admin-space-5) var(--admin-space-6) var(--admin-space-7);
+    /* Nur noch die Breitenbremse — den Rahmen gibt die Arbeitsflaeche darueber. */
+    .admin__main {
+        min-width: 0;
     }
 
     /*
@@ -278,8 +276,7 @@
             grid-template-columns: minmax(0, 1fr);
         }
 
-        .admin__main,
-        .admin-shell__column:not(:has(> .admin__main)) {
+        .admin-shell__surface {
             padding: var(--admin-space-4);
         }
     }
@@ -470,10 +467,96 @@
             display: none;
         }
 
-        /* Mit der Arbeitsflaeche auf eine Linie — die faellt hier auf `--admin-space-4`. */
-        .admin-notice {
-            margin-left: var(--admin-space-4);
-            margin-right: var(--admin-space-4);
+    }
+
+    /* ---------- Kopfleiste (016-002-0002) ---------- */
+
+    /*
+     * SIE SITZT RANDLOS OBEN IN DER SPALTE, ueber der Arbeitsflaeche: weisse Flaeche,
+     * Haarlinie nach unten. Deshalb traegt die Spalte selbst keine Polsterung und die
+     * Arbeitsflaeche ihre eigene — sonst waere die Leiste eingerueckt und ihre Linie
+     * erreichte die Kanten nicht.
+     *
+     * KEIN SUCHFELD. Das Paket hat keine entitaetsuebergreifende Suche; die Listensuche
+     * bleibt im einen GET-Formular der Filterzeile, zusammen mit Filtern und Sortierung.
+     * Begruendung und Entscheidung: Work-Item 016-002-0002.
+     */
+    .admin-topbar {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-4);
+        min-height: var(--admin-topbar-height);
+        padding: 0 var(--admin-space-6);
+        background: var(--admin-surface);
+        border-bottom: 1px solid var(--admin-rule);
+    }
+
+    /*
+     * ABMELDEN STEHT RECHTS, wo das Auge den Abschluss sucht. Es steht zusaetzlich im Fuss
+     * der Seitenleiste — das ist keine Dopplung aus Versehen: unterhalb 60 rem ist die
+     * Leiste ausgeblendet, und dann ist dieser Weg der einzige.
+     */
+    .admin-topbar__logout {
+        margin-left: auto;
+        flex: none;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-sm);
+        text-decoration: none;
+    }
+
+    .admin-topbar__logout:hover {
+        color: var(--admin-text);
+        text-decoration: underline;
+    }
+
+    /*
+     * BREADCRUMB STATT ZWEITEM TITEL. Vorher haette hier der Name der Ansicht gestanden —
+     * und sechzig Pixel darunter als Ueberschrift noch einmal. Die Kopfleiste traegt jetzt
+     * den Weg dorthin, die Ueberschrift die Seite selbst; zusammen sagen sie auf demselben
+     * Platz mehr. Auf der Startseite steht deshalb gar kein Pfad: er waere nur die
+     * Ueberschrift ein zweites Mal.
+     */
+    .admin-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-2);
+        margin-right: auto;
+        min-width: 0;
+        color: var(--admin-muted);
+        font-size: var(--admin-size-sm);
+    }
+
+    /*
+     * DER PFAD WIRD NICHT UNTERSTRICHEN. Drei unterstrichene Woerter in der obersten Zeile
+     * ziehen mehr Aufmerksamkeit als der Inhalt darunter; seine Erkennbarkeit traegt die
+     * Stellung, und beim Ueberfahren kommt die Unterstreichung dazu.
+     */
+    .admin-breadcrumb a {
+        color: var(--admin-muted);
+        text-decoration: none;
+    }
+
+    .admin-breadcrumb a:hover {
+        color: var(--admin-text);
+        text-decoration: underline;
+    }
+
+    .admin-breadcrumb__sep {
+        color: var(--admin-rule);
+    }
+
+    /* Der letzte Teil kann lang sein — er wird gekuerzt, nicht umgebrochen. */
+    .admin-breadcrumb__current {
+        overflow: hidden;
+        color: var(--admin-text);
+        font-weight: var(--admin-weight-medium);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 60rem) {
+        .admin-topbar {
+            padding: 0 var(--admin-space-4);
         }
     }
 
@@ -877,9 +960,15 @@
         display: none;
     }
 
+    /*
+     * DER SEITLICHE ABSTAND IST SEIT 016-002-0002 WEG. Er kam aus der Zeit, in der `body` die
+     * Polsterung trug und die Meldung sich von dessen Kante absetzen musste. Jetzt liegt sie
+     * in `.admin-shell__surface`, die den Rahmen schon gibt — und auf der Anmeldemaske in
+     * `.login-page`, die ihren eigenen mitbringt.
+     */
     .admin-notice {
         max-width: 44rem;
-        margin: var(--admin-space-5) var(--admin-space-6) 0;
+        margin: var(--admin-space-5) 0 0;
         padding: var(--admin-space-3) var(--admin-space-4);
         border-left: 3px solid var(--admin-danger);
         background: var(--admin-danger-surface);
