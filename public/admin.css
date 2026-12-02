@@ -212,10 +212,20 @@
         line-height: var(--admin-leading-normal);
     }
 
+    /*
+     * NO ACCENT UNDERLINE AND NO PADDING (000-000-0012). Both came from the proof page of
+     * 001-007, and every view of the package took them straight back off again — the frame
+     * `.admin-page-head` did it, the login title did it. With 016-004 the last view got the
+     * frame, so the condition the frame's comment named is met and the pair is retired here
+     * rather than neutralised in one more place. A page that only fills `{% block content %}`
+     * and sets no frame now gets the heading this interface actually shows.
+     *
+     * WHAT STAYS IS DELIBERATE: the gap below, the size and the weight. Those are what a heading
+     * needs wherever it stands, and a page without the frame relies on exactly them. The frame
+     * overrides only the margin, because it carries that gap itself.
+     */
     h1 {
         margin: 0 0 var(--admin-space-5);
-        padding: var(--admin-space-2);
-        border-bottom: 2px solid var(--admin-accent);
         font-size: var(--admin-size-xl);
         font-weight: var(--admin-weight-bold);
     }
@@ -762,8 +772,6 @@
 
     .login__title {
         margin: 0 0 var(--admin-space-5);
-        padding: 0;
-        border-bottom: 0;
         font-size: var(--admin-size-lg);
     }
 
@@ -1029,17 +1037,16 @@
     }
 
     /*
-     * THE ACCENT UNDERLINE UNDER `h1` GOES, BUT ONLY HERE. The rule in `@layer base` comes from
-     * the proof page of 001-007; the target design carries the heading plain, because the white
-     * area below it is what separates the heading from the content now. It is neutralised in this
-     * frame instead of being deleted from `base`, which would restyle the home page, the files
-     * view and the tree in a task about the list. Those views get this frame as they are
-     * converted; the base rule is retired once the last one has it.
+     * THE HEADING CARRIES NO GAP OF ITS OWN IN HERE. `@layer base` gives every `h1` a bottom
+     * margin; this frame carries that gap itself, so the heading would otherwise double it on
+     * the flex line.
+     *
+     * `padding: 0` AND `border-bottom: 0` ARE GONE (000-000-0012). They neutralised the accent
+     * underline and the padding of the base rule, and that rule no longer sets either — two
+     * rules that cancel each other out do not stay standing.
      */
     .admin-page-head > h1 {
         margin: 0;
-        padding: 0;
-        border-bottom: 0;
     }
 
     .admin-page-head__actions {
