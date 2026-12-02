@@ -49,6 +49,19 @@
 
     A FIELD ERROR IS TIED TO ITS CONTROL with `aria-describedby` and `aria-invalid`, so a screen
     reader reads the message as part of the field rather than as loose text nearby.
+
+    THE FIELDS SIT ON A WHITE SHEET (016-003-0002), `admin-form__sheet` — in both cases, so an
+    entity that states no tab is not a column of controls on the bare grey work surface. With tabs
+    the sheet carries the bar and the panels; without them it carries one panel that is not a
+    tabpanel and says nothing about tabs. `admin-form__tabs` stays the controller's host and keeps
+    its name, because that is what `data-controller` hangs on.
+
+    "ZURÜCK ZUR LISTE" MOVED INTO THE SAVE BAR, and the breadcrumb is why. Since 016-002 the top
+    bar carries `Übersicht / <Entität> / <Datensatz>`, and its middle link is this exact address —
+    so the paragraph above the form was a second way to the same place, one line further down. The
+    draft of 016-001 proposed removing it and left the decision here. Where no save bar is rendered
+    at all — a record the editor may not change, or an entity with no editable field — the
+    breadcrumb is the way back; it is in the top bar at every width, narrow screens included.
 #}{% extends 'layout.html.twig' %}
 
 {% macro field(field) %}
@@ -66,9 +79,9 @@
 {% block content %}
 {% import _self as form %}
 <main class="admin__main">
-    <h1>{{ entityLabel }}{% if isNew %} — neuer Datensatz{% endif %}</h1>
-
-    <p class="admin-form__back"><a href="{{ listUrl }}">Zurück zur Liste</a></p>
+    <div class="admin-page-head">
+        <h1>{{ entityLabel }}{% if isNew %} — neuer Datensatz{% endif %}</h1>
+    </div>
 
 {% if error %}
     <p class="admin-form__error" role="alert">{{ error }}</p>
@@ -86,7 +99,7 @@
     <form class="admin-form" method="post" action="{{ action }}">
         <input type="hidden" name="{{ tokenField }}" value="{{ token }}">
 {% if tabs|length > 1 %}
-        <div class="admin-form__tabs" data-controller="admin-tabs">
+        <div class="admin-form__sheet admin-form__tabs" data-controller="admin-tabs">
             <div class="admin-form__tablist" role="tablist" aria-label="Feldgruppen">
 {% for tab in tabs %}
                 <button class="admin-form__tab{% if tab.hasError %} admin-form__tab--invalid{% endif %}" type="button" role="tab" id="tab-{{ tab.index }}" aria-controls="panel-{{ tab.index }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" data-admin-tabs-target="tab" data-action="click->admin-tabs#select keydown->admin-tabs#key">{{ tab.name }}</button>
@@ -101,13 +114,18 @@
 {% endfor %}
         </div>
 {% else %}
+        <div class="admin-form__sheet">
+            <div class="admin-form__panel">
 {% for field in tabs[0].fields %}
 {{ form.field(field) }}
 {% endfor %}
+            </div>
+        </div>
 {% endif %}
 
 {% if mayWrite %}
         <div class="admin-form__actions">
+            <a class="admin-button" href="{{ listUrl }}">Zurück zur Liste</a>
             <button class="admin-form__submit" type="submit">{% if isNew %}Anlegen{% else %}Speichern{% endif %}</button>
         </div>
 {% endif %}

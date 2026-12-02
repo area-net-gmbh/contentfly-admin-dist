@@ -1125,33 +1125,74 @@
      * two-column grid guessed here would have to be taken apart again the moment tabs arrive.
      */
 
+    /*
+     * THE FORM NO LONGER CAPS ITSELF AT 44 rem (016-003-0002). The width belonged to the whole
+     * column when a form was a bare stack of controls; now the sheet is full width and the
+     * *controls* carry the reading width — `--admin-field-max`, which is what that token is for.
+     * A capped sheet would leave the tab bar ending mid-page.
+     */
     .admin-form {
         display: flex;
         flex-direction: column;
-        max-width: 44rem;
     }
 
-    .admin-form__back {
-        margin: 0 0 var(--admin-space-5);
+    /*
+     * THE WHITE SHEET UNDER THE FIELDS (016-003-0002), in both cases: with a tab bar it holds the
+     * bar and the panels, without one a single panel. `overflow: hidden` is what makes the bar's
+     * top corners actually follow the radius — and it is safe here only because the save bar is a
+     * sibling of this element, not a child: a sticky element inside a clipping ancestor stops
+     * sticking.
+     */
+    .admin-form__sheet {
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
+        overflow: hidden;
+    }
+
+    /*
+     * NOTHING HERE MAY SET `display` ON A PANEL, and this is not a style note.
+     * `tabs_controller.js` hides the inactive group with `panel.hidden = …`, and any author
+     * declaration of `display` beats the browser's own `[hidden] { display: none }` regardless of
+     * layer — the group would then stay visible for ever. The identical trap is live one screen
+     * further down in this file at `.admin-list__bulk-bar`, which is why it is spelled out rather
+     * than assumed.
+     */
+    .admin-form__panel {
+        padding: var(--admin-space-5);
     }
 
     .admin-form__field {
-        margin: var(--admin-space-5);
+        margin: 0 0 var(--admin-space-5);
+    }
+
+    .admin-form__field:last-child {
+        margin-bottom: 0;
     }
 
     .admin-form__label {
         display: block;
-        margin: var(--admin-space-1);
+        margin: 0 0 var(--admin-space-2);
         font-size: var(--admin-size-base);
-        font-weight: var(--admin-weight-bold);
+        font-weight: var(--admin-weight-medium);
+        color: var(--admin-text-soft);
     }
 
-    /* The checkbox sits inside its own label, so that label must not be a block of its own. */
+    /*
+     * The checkbox sits inside its own label, so that label must not be a block of its own.
+     *
+     * IT ALSO TAKES BACK THE CAPTION STYLING (016-003-0002). `.admin-form__label` is the quiet,
+     * medium-weight caption *above* a control; here the label is the readable text *beside* a box,
+     * so it goes back to normal weight and full text colour. Muted it would read as an aside
+     * rather than as the thing the box means.
+     */
     .admin-form__label--inline {
         display: flex;
         align-items: center;
         gap: var(--admin-space-2);
         font-weight: var(--admin-weight-normal);
+        color: var(--admin-text);
     }
 
     /*
@@ -1160,23 +1201,56 @@
      * twice is worse than saying it once.
      */
     .admin-form__required {
+        margin-left: var(--admin-space-1);
         color: var(--admin-danger);
     }
 
+    /*
+     * THE READING WIDTH SITS ON THE CONTROL, not on the form (016-003-0002). A text field as wide
+     * as a 1600 px screen is a field nobody can read back; `--admin-field-max` is the cap, and it
+     * is a token so a project can widen it without touching a rule.
+     *
+     * AND THERE IS DELIBERATELY NO `display` HERE. Three controllers hide this very element with
+     * `hidden` — `search`, `rte` and `file-picker` all keep the raw value in an
+     * `admin-form__control` and replace it with their own interface on connect. Any author
+     * declaration of `display` beats the browser's `[hidden] { display: none }`, so a single
+     * `display: block` left the raw id field standing above the search box, the textarea above the
+     * rich-text area and the path field above the picker. It was written here once and all three
+     * broke at once; the control is inline-block by default, sits on its own line below the block
+     * label anyway, and `width` works on it either way — the line bought nothing.
+     */
     .admin-form__control {
         width: 100%;
+        max-width: var(--admin-field-max);
         padding: var(--admin-space-2) var(--admin-space-3);
         border: 1px solid var(--admin-rule);
         border-radius: var(--admin-radius-sm);
         font: inherit;
+        font-size: var(--admin-size-base);
         color: inherit;
         background: var(--admin-surface);
     }
 
+    /*
+     * A `textarea` NEEDS A FLOOR, scoped to the element because only a `textarea` has one —
+     * `min-height` on every control would make a one-line text field seven rem tall.
+     */
+    textarea.admin-form__control {
+        min-height: 7rem;
+        resize: vertical;
+    }
+
     .admin-form__control:focus-visible {
-        outline: 2px solid var(--admin-accent);
+        outline: 2px solid var(--admin-focus);
         outline-offset: 1px;
     }
+
+    /*
+     * THERE IS NO RULE FOR A `readonly` OR `disabled` CONTROL, and that is not an omission. No
+     * fragment renders one: a field that may not be written goes to `widget/readonly.html.twig`
+     * and comes out as `admin-form__display`, text rather than a dulled control. A rule here
+     * would be styling for markup this package does not produce.
+     */
 
     /*
      * The note under a field whose type this package has no element for (007-001-0006).
@@ -1185,38 +1259,83 @@
      * the package does not edit, and the danger colouring of `.admin-form__error` would send an
      * editor looking for a mistake of their own. The muted text and the quieter rule say "this is
      * how it is" rather than "fix this".
+     *
+     * WHAT KEEPS THE TWO APART SINCE 016-003-0002 is the frame, not the wording. The read-only
+     * value below is a dashed box on a sunken fill; this note is an undashed strip beside it with
+     * its own left edge. Both stay muted, because neither is a fault — but an editor hunting for
+     * a missing input can now see at a glance which of the two they are looking at. The
+     * distinction is 007-001-0006's and the redesign may not level it.
      */
     .admin-form__unsupported {
-        max-width: 44rem;
-        margin: var(--admin-space-1) 0 0;
-        font-size: var(--admin-size-base);
-        color: var(--admin-muted);
+        max-width: var(--admin-field-max);
+        margin: var(--admin-space-2) 0 0;
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border-left: 3px solid var(--admin-notice-rule);
+        border-radius: 0 var(--admin-radius-sm) var(--admin-radius-sm) 0;
+        background: var(--admin-notice-surface);
+        font-size: var(--admin-size-sm);
+        color: var(--admin-text-soft);
     }
 
     .admin-form__unsupported code {
         font-size: inherit;
+        font-family: var(--admin-font-mono);
     }
 
     /*
      * A field that is shown and not offered — a relation, a file, a permission matrix, anything
      * the schema marks `readonly`. It deliberately does not look like a disabled input: a greyed
-     * control invites clicking and suggests that something could unlock it. This is text.
+     * control invites clicking and suggests that something could unlock it.
+     *
+     * THE BORDER IS DASHED, and that is the whole statement: it occupies a control's place and a
+     * dashed edge is the one that reads as "no control here" without going grey enough to look
+     * broken.
      */
     .admin-form__display {
+        max-width: var(--admin-field-max);
         margin: 0;
-        padding: var(--admin-space-2) 0;
-        color: var(--admin-muted);
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px dashed var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface-sunken);
+        color: var(--admin-text-soft);
     }
 
+    /*
+     * THE SAVE BAR STAYS REACHABLE WITHOUT SCROLLING TO THE END of a long form — `position:
+     * sticky` at the bottom edge is the smallest way there, and it works because the document is
+     * what scrolls: the bar is a sibling of `admin-form__sheet`, so the sheet's `overflow: hidden`
+     * never reaches it.
+     *
+     * IT IS ITS OWN WHITE STRIP and not part of the sheet above, because a bar that is stuck over
+     * the fields has to be opaque — on the sheet's own background it would show the controls
+     * through as it passes them.
+     */
     .admin-form__actions {
-        margin: var(--admin-space-2);
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--admin-space-3);
+        margin-top: var(--admin-space-4);
+        padding: var(--admin-space-4) var(--admin-space-5);
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-md);
     }
 
     .admin-form__submit {
-        padding: var(--admin-space-3) var(--admin-space-5);
-        border: 0;
+        padding: var(--admin-space-2) var(--admin-space-5);
+        border: 1px solid var(--admin-accent);
         border-radius: var(--admin-radius-sm);
         font: inherit;
+        font-size: var(--admin-size-base);
+        font-weight: var(--admin-weight-medium);
+        line-height: var(--admin-leading-tight);
         color: var(--admin-accent-contrast);
         background: var(--admin-accent);
         cursor: pointer;
@@ -1227,7 +1346,7 @@
     }
 
     .admin-form__submit:focus-visible {
-        outline: 2px solid var(--admin-accent);
+        outline: 2px solid var(--admin-focus);
         outline-offset: 2px;
     }
 
@@ -1257,20 +1376,32 @@
      * module failed to load shows all of its fields instead of one group and no hint of the rest.
      */
 
+    /*
+     * THE BAR IS THE SHEET'S HEADER SINCE 016-003-0002: tinted, flush to the sheet's edges, with
+     * the panels below it on white. It scrolls sideways rather than wrapping — a wrapped tab bar
+     * changes height with the window and moves every field under it, and an entity may state a
+     * dozen groups.
+     */
     .admin-form__tablist {
         display: flex;
         gap: var(--admin-space-1);
-        margin: var(--admin-space-5);
+        margin: 0;
+        padding: 0 var(--admin-space-4);
+        background: var(--admin-surface-sunken);
         border-bottom: 1px solid var(--admin-rule);
+        overflow-x: auto;
     }
 
     .admin-form__tab {
-        padding: var(--admin-space-2) var(--admin-space-4);
+        padding: var(--admin-space-3) var(--admin-space-4);
         border: 0;
         border-bottom: 2px solid transparent;
         font: inherit;
-        color: var(--admin-muted);
+        font-size: var(--admin-size-base);
+        font-weight: var(--admin-weight-medium);
+        color: var(--admin-text-soft);
         background: none;
+        white-space: nowrap;
         cursor: pointer;
     }
 
@@ -1335,8 +1466,14 @@
         color: inherit;
     }
 
+    /*
+     * THE WIDTH FOLLOWS THE FIELDS SINCE 016-003-0002. The hint right above it was moved onto
+     * `--admin-field-max` with the rest of the form, and two messages of different widths stacked
+     * on top of each other read as a layout fault. Only the width changed here — the shape of this
+     * banner and of `.admin-notice` is 016-003-0003's subject, and they stay in step until then.
+     */
     .admin-form__error {
-        max-width: 44rem;
+        max-width: var(--admin-field-max);
         margin: 0 0 var(--admin-space-5);
         padding: var(--admin-space-3) var(--admin-space-4);
         border-left: 3px solid var(--admin-danger);
@@ -1355,16 +1492,47 @@
     .admin-form__field-error {
         margin: var(--admin-space-2) 0 0;
         color: var(--admin-danger-text);
-        font-size: var(--admin-size-base);
+        font-size: var(--admin-size-sm);
     }
 
+    /*
+     * THE SECOND MARK, AND IT DOES NOT DEPEND ON COLOUR (016-003-0002) — the same `✕` the list's
+     * problem report carries, so one shape means "something is wrong" everywhere in this
+     * interface. The gap is a margin and not a space inside `content`: a space is as wide as the
+     * font draws it, which at this size is about four pixels and too little beside a bold glyph,
+     * and it could not be changed in one place.
+     */
+    .admin-form__field-error::before {
+        margin-right: var(--admin-space-2);
+        content: "\2715";
+        font-weight: var(--admin-weight-bold);
+    }
+
+    /*
+     * THE INVALID CONTROL CHANGES FILL, NOT BORDER WIDTH. Going from one to two pixels would grow
+     * the field by a pixel and shift everything below it — exactly at the moment the editor is
+     * meant to look at it. The fill carries the difference instead, and the message below carries
+     * the statement.
+     */
     .admin-form__field--invalid .admin-form__control {
         border-color: var(--admin-danger);
+        background: var(--admin-danger-surface);
     }
 
     /* A tab whose group holds the finding. The controller opens it; this marks it as well. */
     .admin-form__tab--invalid {
         color: var(--admin-danger-text);
+    }
+
+    /*
+     * AND IT SAYS SO WITHOUT BEING OPENED, with a mark rather than only a colour — a tab bar is
+     * where a colour-only signal fails hardest, because the one tab that differs is surrounded by
+     * identical ones.
+     */
+    .admin-form__tab--invalid::after {
+        margin-left: var(--admin-space-2);
+        content: "\25CF";
+        color: var(--admin-danger);
     }
 
     .admin-form__tab--invalid[aria-selected="true"] {
@@ -1376,10 +1544,24 @@
      * situation, it is not itself a problem.
      */
     .admin-form__hint {
-        max-width: 44rem;
+        max-width: var(--admin-field-max);
         margin: 0 0 var(--admin-space-5);
         color: var(--admin-muted);
         font-size: var(--admin-size-base);
+    }
+
+    /*
+     * THE SAME CLASS HAS TWO JOBS, and the margin above is right for only one of them. Above the
+     * form it is a notice with its own space below; inside `search`, `file` and `filelist` it is
+     * the field's own note, and there that space lands on top of the field's margin and opens a
+     * double gap under exactly those three types. Scoped to the two wrappers rather than split
+     * into a second class, because the fragments name it `note` through a `data-*` target and
+     * renaming the class would reach into three templates and their controllers.
+     */
+    .admin-form__search > .admin-form__hint,
+    .admin-form__file > .admin-form__hint {
+        margin-bottom: 0;
+        font-size: var(--admin-size-sm);
     }
 
     /*
@@ -1395,15 +1577,58 @@
         display: flex;
         flex-direction: column;
         gap: var(--admin-space-1);
-        max-width: 44rem;
+        max-width: var(--admin-field-max);
         padding: var(--admin-space-2) var(--admin-space-3);
         border: 1px solid var(--admin-rule);
         border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+    }
+
+    /*
+     * AN INVALID GROUP IS MARKED AT ITS FRAME, because it has no single control to mark: the
+     * template puts `aria-invalid` on the group, not on one of the boxes inside it, so
+     * `.admin-form__field--invalid .admin-form__control` never reaches these.
+     */
+    .admin-form__field--invalid .admin-form__radios,
+    .admin-form__field--invalid .admin-form__checkboxes {
+        border-color: var(--admin-danger);
+        background: var(--admin-danger-surface);
     }
 
     .admin-form__radios .admin-form__label--inline,
     .admin-form__checkboxes .admin-form__label--inline {
         margin: 0;
+    }
+
+    /*
+     * THE BOX AND THE RADIO ARE THE ONLY CONTROLS THE BROWSER DRAWS ITSELF, and until 016-003-0002
+     * they were the only ones in this interface with no connection to the token set at all — blue
+     * in Chrome next to a red brand everywhere else. `accent-color` is the one property that
+     * recolours a native box without rebuilding it out of pseudo-elements, which is what would
+     * cost the keyboard behaviour and the screen-reader role.
+     */
+    .admin-form__checkbox,
+    .admin-form__radio {
+        accent-color: var(--admin-accent);
+    }
+
+    .admin-form__checkbox:focus-visible,
+    .admin-form__radio:focus-visible {
+        outline: 2px solid var(--admin-focus);
+        outline-offset: 2px;
+    }
+
+    /*
+     * AND THE BOX ITSELF IS MARKED WHEN ITS FIELD IS INVALID. `.admin-form__field--invalid
+     * .admin-form__control` cannot reach it — a `boolean` is not an `admin-form__control`, it is a
+     * box inside its own label — so without this the only sign on a rejected yes/no field was the
+     * message underneath. The outline is the mark that does not depend on the fill colour.
+     */
+    .admin-form__field--invalid .admin-form__checkbox,
+    .admin-form__field--invalid .admin-form__radio {
+        accent-color: var(--admin-danger);
+        outline: 2px solid var(--admin-danger);
+        outline-offset: 2px;
     }
 
     /*
@@ -1414,7 +1639,7 @@
      * the module loaded.
      */
     .admin-form__rte {
-        max-width: 44rem;
+        max-width: var(--admin-field-max);
     }
 
     .admin-form__rte-bar {
@@ -1484,7 +1709,7 @@
      * pushed out of view by the first search.
      */
     .admin-form__search {
-        max-width: 44rem;
+        max-width: var(--admin-field-max);
     }
 
     .admin-form__search-chosen,
@@ -1571,7 +1796,7 @@
      * an amount, not a colour.
      */
     .admin-form__file {
-        max-width: 44rem;
+        max-width: var(--admin-field-max);
     }
 
     .admin-form__file-preview {
