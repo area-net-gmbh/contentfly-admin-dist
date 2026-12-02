@@ -123,6 +123,7 @@ silently ignored typo looks exactly like an option that does not work.
 | `widgetRoot` | `''` | **Absolute** path to the directory holding your own widget fragments. |
 | `ui` | `[]` | Per-entity shaping for entities you cannot annotate. Per entity: `label`, `list`, `tabs`, `widgets`. |
 | `brand` | `[]` | Your own `logo` and `favicon`, each a URL. The logo heads the sidebar, the favicon goes into the `<head>`. Each value must be a path beginning with `/` or an absolute http(s) URL; unset means the interface looks as it did. |
+| `tokens` | `[]` | Your own values for the admin's design tokens, as `custom property => value`. Only the properties `admin.css` declares are accepted — the list is `TOKENS` in `src/Asset/TokenStyle.php`; an unknown name or a value carrying `< > ; { } @ *` or a backslash raises. The values become one `:root` rule in the head of every view, the login screen included, and beat the stylesheet's own without `!important`. Unset means no `<style>` element and no extra request. |
 
 Six of these cost time when they are misread:
 

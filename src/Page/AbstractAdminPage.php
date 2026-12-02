@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Areanet\ContentflyAdmin\Page;
 
 use Areanet\ContentflyAdmin\AdminManager;
+use Areanet\ContentflyAdmin\Asset\TokenStyle;
 use Areanet\ContentflyAdmin\Asset\Importmap;
 use Areanet\ContentflyAdmin\Attribute\AdminAction;
 use Areanet\ContentflyAdmin\Attribute\AdminPage;
@@ -177,6 +178,7 @@ abstract class AbstractAdminPage
             'title'      => self::declaration()->label.' — '.$manager->getTitle(),
             'stylesheet' => $manager->assetUrl('admin.css'),
             'importmap'  => Importmap::scriptTag($manager),
+            'tokenStyle' => TokenStyle::styleTag($manager->getTokens()),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
             'brand'      => $manager->getBrand(),

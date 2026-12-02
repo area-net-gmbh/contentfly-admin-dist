@@ -147,9 +147,11 @@ Six things that are easy to get wrong:
   you ship no widget at all.
 - **The template extends the admin layout** and fills one block:
   `{% extends "layout.html.twig" %}` then `{% block content %}…{% endblock %}`. `title`,
-  `stylesheet`, `importmap`, `menu`, `logoutUrl`, `homeUrl`, `breadcrumb` and `brand` are
-  already set for you — the last three since story 016-002, which gave the admin its sidebar
-  and its top bar. `breadcrumb` arrives filled with your page's own label, so the path above
+  `stylesheet`, `importmap`, `tokenStyle`, `menu`, `logoutUrl`, `homeUrl`, `breadcrumb` and
+  `brand` are already set for you — `tokenStyle`, `homeUrl`, `breadcrumb` and `brand` since
+  story 016-002, which gave the admin its sidebar, its top bar and the `tokens` option.
+  `tokenStyle` is why your own page is recoloured along with the rest: the layout prints it, so
+  extending the layout is all you do. `breadcrumb` arrives filled with your page's own label, so the path above
   the work surface names your page without you doing anything.
 - **A POST carries the form token.** You do not have to know the mechanism — render the hidden
   field and you are done. The field name is deliberately not written out here:

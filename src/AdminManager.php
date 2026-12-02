@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Areanet\ContentflyAdmin;
 
+use Areanet\ContentflyAdmin\Asset\TokenStyle;
 use Areanet\ContentflyAdmin\Auth\AdminAuthenticator;
 use Areanet\ContentflyAdmin\Auth\LoginScreen;
 use Areanet\ContentflyAdmin\Auth\PermissionView;
@@ -88,6 +89,7 @@ final class AdminManager
         'widgetRoot'     => '',
         'ui'             => [],
         'brand'          => [],
+        'tokens'         => [],
     ];
 
     /**
@@ -172,6 +174,9 @@ final class AdminManager
     /** @var array{logo: string, favicon: string} */
     private array $brand;
 
+    /** @var array<string,string> */
+    private array $tokens;
+
     /**
      * @param array<string,mixed> $options See self::DEFAULTS for the accepted keys.
      *
@@ -205,6 +210,12 @@ final class AdminManager
         $this->widgetRoot       = self::validateWidgetRoot($options['widgetRoot']);
         $this->ui               = self::validateUi($options['ui']);
         $this->brand            = self::validateBrand($options['brand']);
+        /*
+         * THE TOKEN LIST BELONGS TO THE STYLESHEET, so the check lives with it in
+         * `Asset\TokenStyle` — but it runs here, in the one moment a project looks at the
+         * option (ADR 0044).
+         */
+        $this->tokens           = TokenStyle::validate($options['tokens']);
 
         $this->registerServices();
         $this->registerPages();
@@ -1056,6 +1067,16 @@ final class AdminManager
     public function getBrand(): array
     {
         return $this->brand;
+    }
+
+    /**
+     * The project's own values for the admin's design tokens, empty where it set none.
+     *
+     * @return array<string,string>
+     */
+    public function getTokens(): array
+    {
+        return $this->tokens;
     }
 
     /**

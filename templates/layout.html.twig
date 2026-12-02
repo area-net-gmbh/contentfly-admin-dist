@@ -60,6 +60,22 @@
     <link rel="icon" href="{{ brand.favicon }}">
 {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
+{#
+    DIE EIGENEN TOKEN-WERTE DES PROJEKTS, aus der Option `tokens` (ADR 0044). Nicht gesetzt
+    heisst: `Asset\TokenStyle::styleTag()` liefert einen leeren String und hier entsteht gar
+    nichts — kein leeres Element, kein zweiter Request.
+
+    ER WIRD RAW AUSGEGEBEN, UND DAS IST SICHER — dieselbe Lage wie bei `importmap`. Ein
+    `<style>`-Element ist Rohtext: eine HTML-Maskierung landete als `&quot;` im CSS und zerlegte
+    jeden Schriftstapel. Die Sicherheit kommt deshalb aus der Pruefung beim Anlegen des Managers,
+    die `<`, `>`, `;`, `{`, `}`, `@` und den Backslash gar nicht erst durchlaesst.
+
+    ER STEHT NACH DEM STYLESHEET DES PAKETS. Entscheidend ist das nicht — die Deklarationen des
+    Pakets liegen in `@layer tokens`, und eine ungeschichtete Deklaration schlaegt jede
+    geschichtete, egal in welcher Reihenfolge. Hier steht er trotzdem, weil es der ehrliche Ort
+    ist: was spaeter kommt, gewinnt, und genau so liest es sich.
+#}
+    {{ tokenStyle|raw }}
     {{ importmap|raw }}
 {#
     DER SEITENLEISTEN-CONTROLLER WIRD HIER DAZUGELEGT UND NICHT IN JEDER ANSICHT (016-002-0004).
