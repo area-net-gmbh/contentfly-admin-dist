@@ -827,6 +827,20 @@
         cursor: pointer;
     }
 
+    /*
+     * THE `[hidden]` GUARD, AND IT IS NOT BELT AND BRACES. `display: inline-flex` above is an
+     * author declaration and therefore beats the browser's own `[hidden] { display: none }`
+     * whatever the layer — so the moment this class went onto a button that a controller hides,
+     * that button stopped disappearing. It did: `upload_controller.js:52` hides the submit button
+     * once the module has taken over the upload (otherwise it offers a second, duplicate send) and
+     * `file_picker_controller.js:170` hides the clear button while nothing is chosen. Both stood
+     * there again. The same trap is written out at `.admin-form__control` and `.admin-form__panel`;
+     * this is the third time in one story, which is why the guard is here rather than remembered.
+     */
+    .admin-button[hidden] {
+        display: none;
+    }
+
     .admin-button:hover {
         filter: brightness(var(--admin-hover-dim));
     }
@@ -864,6 +878,93 @@
         color: var(--admin-muted);
         filter: none;
         cursor: not-allowed;
+    }
+
+    /*
+     * THE ONE MESSAGE (016-003-0003).
+     *
+     * Before this the package said the same kind of thing in five shapes: the list's report, the
+     * form's rejection, the session notice, the file manager's report and the tree's report each
+     * had their own padding, their own radius or none, and three different ways of being red. A
+     * reader cannot learn five shapes, and five shapes are what make an interface look assembled
+     * rather than designed.
+     *
+     * ONLY A STATE IS TINTED. The plain base is grey, because the bare statement — "3 of 148
+     * filtered" — is not an event; success is green and a failure red, and a tinted area is worth
+     * exactly as much as it differs from the ones beside it. `--notice` is the third case the
+     * package really has: something the editor should know that is neither.
+     *
+     * EVERY TINTED VARIANT CARRIES A GLYPH, and that is the point of them. The colour is the
+     * signal that fails first — on a bad screen, in sunlight, for the roughly eight percent of men
+     * who do not separate red from green — so each state says itself in a second way.
+     *
+     * `.admin-form__error` RIDES ALONG IN THESE SELECTOR GROUPS instead of taking the class in its
+     * template, and that is forced, not a style choice:
+     * `tools/harness-bildfelder-pruefen.php:553` matches `<p class="admin-form__(error|field-error)"`
+     * including the closing quote, so that one paragraph cannot carry a second class at all. It is
+     * the only such element — everything else writes `admin-message` plus its grade in the markup.
+     */
+    .admin-message,
+    .admin-form__error {
+        margin: 0 0 var(--admin-space-4);
+        padding: var(--admin-space-3) var(--admin-space-4);
+        background: var(--admin-surface-sunken);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-md);
+        color: var(--admin-text-soft);
+    }
+
+    /*
+     * A LINK INSIDE A MESSAGE KEEPS THE MESSAGE'S COLOUR. The accent on a red surface is barely a
+     * difference, and the surrounding text already says that this is something to act on.
+     */
+    .admin-message a,
+    .admin-form__error a {
+        color: inherit;
+    }
+
+    .admin-message--success {
+        border-color: var(--admin-success);
+        background: var(--admin-success-surface);
+        color: var(--admin-success-text);
+    }
+
+    .admin-message--notice {
+        border-color: var(--admin-notice-rule);
+        background: var(--admin-notice-surface);
+        color: var(--admin-text-soft);
+    }
+
+    .admin-message--problem,
+    .admin-form__error {
+        border-color: var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
+
+    /*
+     * The glyph and its distance. A margin and not a space inside `content`: a space is as wide as
+     * the font draws it, and it could not be changed in one place.
+     */
+    .admin-message--success::before,
+    .admin-message--notice::before,
+    .admin-message--problem::before,
+    .admin-form__error::before {
+        margin-right: var(--admin-space-2);
+        font-weight: var(--admin-weight-bold);
+    }
+
+    .admin-message--success::before {
+        content: "\2713";
+    }
+
+    .admin-message--notice::before {
+        content: "\0021";
+    }
+
+    .admin-message--problem::before,
+    .admin-form__error::before {
+        content: "\2715";
     }
 
     /*
@@ -1328,27 +1429,15 @@
         box-shadow: var(--admin-shadow-md);
     }
 
-    .admin-form__submit {
-        padding: var(--admin-space-2) var(--admin-space-5);
-        border: 1px solid var(--admin-accent);
-        border-radius: var(--admin-radius-sm);
-        font: inherit;
-        font-size: var(--admin-size-base);
-        font-weight: var(--admin-weight-medium);
-        line-height: var(--admin-leading-tight);
-        color: var(--admin-accent-contrast);
-        background: var(--admin-accent);
-        cursor: pointer;
-    }
-
-    .admin-form__submit:hover {
-        filter: brightness(var(--admin-hover-dim));
-    }
-
-    .admin-form__submit:focus-visible {
-        outline: 2px solid var(--admin-focus);
-        outline-offset: 2px;
-    }
+    /*
+     * THE SAVE BUTTON HAS NO LOOK OF ITS OWN SINCE 016-003-0003. It used to repeat the filled
+     * accent that `.admin-button--primary` already is, down to its own padding — the sixth copy of
+     * one button in this file. The template writes the grade beside this class, which stays
+     * because `tools/harness-rechte-pruefen.php` reads `admin-form__submit` eight times to see
+     * whether a record may be written at all. The wider padding it had is gone with it, and that
+     * is the point: the main action of the form is now the same object as the main action of the
+     * list.
+     */
 
     /*
      * The entry points between list and form. Since 016-003-0001 this sits inside
@@ -1453,32 +1542,24 @@
      * in `.admin-shell__surface`, die den Rahmen schon gibt — und auf der Anmeldemaske in
      * `.login-page`, die ihren eigenen mitbringt.
      */
+    /*
+     * SINCE 016-003-0003 THE SHAPE COMES FROM `.admin-message`, which `AdminManager` writes onto
+     * this paragraph together with `--problem`. What is left here is the one thing that is about
+     * *where* this message sits and not about what it is: it stands above the view rather than
+     * inside it, so it needs space below rather than above.
+     */
     .admin-notice {
-        max-width: 44rem;
         margin: var(--admin-space-5) 0 0;
-        padding: var(--admin-space-3) var(--admin-space-4);
-        border-left: 3px solid var(--admin-danger);
-        background: var(--admin-danger-surface);
-        color: var(--admin-danger-text);
-    }
-
-    .admin-notice a {
-        color: inherit;
     }
 
     /*
-     * THE WIDTH FOLLOWS THE FIELDS SINCE 016-003-0002. The hint right above it was moved onto
-     * `--admin-field-max` with the rest of the form, and two messages of different widths stacked
-     * on top of each other read as a layout fault. Only the width changed here — the shape of this
-     * banner and of `.admin-notice` is 016-003-0003's subject, and they stay in step until then.
+     * THE SHAPE COMES FROM `.admin-message--problem` SINCE 016-003-0003. What stays is the width,
+     * which belongs to this view and not to the message: it is read above a form whose controls end
+     * at `--admin-field-max`, and a banner wider than the fields below it reads as a layout fault.
      */
     .admin-form__error {
         max-width: var(--admin-field-max);
         margin: 0 0 var(--admin-space-5);
-        padding: var(--admin-space-3) var(--admin-space-4);
-        border-left: 3px solid var(--admin-danger);
-        background: var(--admin-danger-surface);
-        color: var(--admin-danger-text);
     }
 
     /*
@@ -1543,10 +1624,15 @@
      * The note that the core reports one finding at a time. Muted on purpose: it explains the
      * situation, it is not itself a problem.
      */
+    /*
+     * NO `color` HERE ANY MORE (016-003-0003). Above the form this paragraph now also carries
+     * `admin-message--notice`, which sets the colour that belongs to that surface — and a later
+     * `color` on this class would quietly win over it. The field-note case two rules down says its
+     * own colour, which is where it belongs: there the note sits on white and has no variant.
+     */
     .admin-form__hint {
         max-width: var(--admin-field-max);
         margin: 0 0 var(--admin-space-5);
-        color: var(--admin-muted);
         font-size: var(--admin-size-base);
     }
 
@@ -1561,6 +1647,7 @@
     .admin-form__search > .admin-form__hint,
     .admin-form__file > .admin-form__hint {
         margin-bottom: 0;
+        color: var(--admin-muted);
         font-size: var(--admin-size-sm);
     }
 
@@ -1823,19 +1910,6 @@
         gap: var(--admin-space-2);
     }
 
-    .admin-form__file-button {
-        padding: var(--admin-space-1) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-sm);
-        font: inherit;
-        color: inherit;
-        background: var(--admin-surface);
-        cursor: pointer;
-    }
-
-    .admin-form__file-button:hover {
-        filter: brightness(var(--admin-hover-dim));
-    }
 
     /*
      * The chosen images of a multi-image field (003-004-0004).
@@ -1933,19 +2007,6 @@
         font-size: var(--admin-size-lg);
     }
 
-    .admin-picker__close {
-        padding: var(--admin-space-1) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-sm);
-        font: inherit;
-        color: inherit;
-        background: var(--admin-surface);
-        cursor: pointer;
-    }
-
-    .admin-picker__close:hover {
-        filter: brightness(var(--admin-hover-dim));
-    }
 
     .admin-picker__crumbs {
         display: flex;
@@ -2242,31 +2303,12 @@
      * ones beside it.
      */
 
-    .admin-list__report {
-        margin: 0 0 var(--admin-space-4);
-        padding: var(--admin-space-3) var(--admin-space-4);
-        background: var(--admin-surface-sunken);
-        border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-md);
-        color: var(--admin-text-soft);
-    }
-
-    .admin-list__report--problem {
-        border-color: var(--admin-danger);
-        background: var(--admin-danger-surface);
-        color: var(--admin-danger-text);
-    }
-
     /*
-     * THE SECOND, COLOUR-INDEPENDENT MARK on the problem variant — the other half of the answer to
-     * the red-on-red conflict the token layer states, and the one that still works for a reader
-     * who cannot tell this red from the accent.
+     * SINCE 016-003-0003 THIS CLASS CARRIES NO SHAPE OF ITS OWN. `.admin-message` is the shape and
+     * `--problem` the state; the template writes both onto this paragraph. The class stays because
+     * `tools/harness-liste-pruefen.php` reads `admin-list__report--problem` to see that the list
+     * marked a failed bulk action as one.
      */
-    .admin-list__report--problem::before {
-        margin-right: var(--admin-space-2);
-        content: "\2715";
-        font-weight: var(--admin-weight-bold);
-    }
 
     .admin-list__bulk-bar {
         flex-wrap: wrap;
@@ -2380,7 +2422,6 @@
     .admin-refused__message {
         max-width: 48rem;
         margin: var(--admin-space-2) 0 0;
-        color: var(--admin-muted);
     }
 
     /*
@@ -2536,9 +2577,13 @@
         color: var(--admin-muted);
     }
 
+    /*
+     * SINCE 016-003-0003 AN EMPTY FOLDER IS AN `.admin-empty` LIKE EVERY OTHER EMPTY STATE. The
+     * class stays as the hook for the one thing that is this view's: it sits inside the file
+     * table's own frame and brings no margin of its own.
+     */
     .admin-files__empty {
         margin: 0;
-        color: var(--admin-muted);
     }
 
     .admin-files__pagination {
@@ -2605,25 +2650,13 @@
         font-size: var(--admin-size-base);
     }
 
-    .admin-files__action-button {
-        padding: var(--admin-space-1) var(--admin-space-2);
-        border: 1px solid var(--admin-accent);
-        border-radius: var(--admin-radius-sm);
-        background: var(--admin-accent);
-        color: var(--admin-accent-contrast);
-        font: inherit;
-        font-size: var(--admin-size-base);
-        cursor: pointer;
-    }
-
-    .admin-files__action-button:hover {
-        filter: brightness(var(--admin-hover-dim));
-    }
-
-    .admin-files__action-button--danger {
-        border-color: var(--admin-danger);
-        background: var(--admin-danger);
-    }
+    /*
+     * THE BUTTONS OF THIS VIEW HAVE NO RULES OF THEIR OWN SINCE 016-003-0003. Each of the five
+     * places that had a button used to define it again — twice as a filled accent, twice as an
+     * outlined one, once as a filled danger — and no two of them agreed on padding. The templates
+     * now write `admin-button` and the grade beside the view's own class, so there is one button
+     * in this interface and its grades are the three the task named.
+     */
 
     /*
      * THE UPLOAD ZONE (story 003-002).
@@ -2665,20 +2698,6 @@
         font-size: var(--admin-size-base);
     }
 
-    .admin-files__upload-button {
-        padding: var(--admin-space-1) var(--admin-space-2);
-        border: 1px solid var(--admin-accent);
-        border-radius: var(--admin-radius-sm);
-        background: var(--admin-accent);
-        color: var(--admin-accent-contrast);
-        font: inherit;
-        font-size: var(--admin-size-base);
-        cursor: pointer;
-    }
-
-    .admin-files__upload-button:hover {
-        filter: brightness(var(--admin-hover-dim));
-    }
 
     /*
      * THE DRAGGED-OVER STATE IS THE ACCENT, and only while something hovers. A permanent accent
@@ -2759,19 +2778,7 @@
      * note, and `--admin-danger` would make a success look like one too.
      */
     .admin-files__report {
-        max-width: 48rem;
         margin: var(--admin-space-2) 0 0;
-        padding: var(--admin-space-2) var(--admin-space-3);
-        border-radius: var(--admin-radius-sm);
-    }
-
-    .admin-files__report--ok {
-        background: var(--admin-rule);
-    }
-
-    .admin-files__report--problem {
-        background: var(--admin-danger-surface);
-        color: var(--admin-danger-text);
     }
 
     /*
@@ -3075,7 +3082,6 @@
 
     .admin-tree__empty {
         margin: var(--admin-space-5) 0 0;
-        color: var(--admin-muted);
     }
 
     /*
@@ -3128,32 +3134,9 @@
         margin: 0;
     }
 
-    .admin-tree__confirm-yes {
-        padding: var(--admin-space-2) var(--admin-space-3);
-        border: 0;
-        background: var(--admin-danger);
-        color: var(--admin-accent-contrast);
-        cursor: pointer;
-    }
-
-    .admin-tree__confirm-yes:hover {
-        filter: brightness(var(--admin-hover-dim));
-    }
-
-    .admin-tree__confirm-no {
-        color: var(--admin-danger-text);
-    }
 
     .admin-tree__report {
         margin: var(--admin-space-4) 0 0;
-        padding: var(--admin-space-3) 0.875rem;
-        border-left: 3px solid var(--admin-accent);
-    }
-
-    .admin-tree__report--problem {
-        border-left-color: var(--admin-danger);
-        background: var(--admin-danger-surface);
-        color: var(--admin-danger-text);
     }
 
     /*

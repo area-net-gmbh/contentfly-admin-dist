@@ -13,7 +13,9 @@
 
 {% block content %}
 <main class="admin__main admin-refused">
-    <h1>{{ heading }}</h1>
-    <p class="admin-refused__message" role="status">{{ message }}</p>
+    <div class="admin-page-head">
+        <h1>{{ heading }}</h1>
+    </div>
+    <p class="admin-refused__message admin-message admin-message--notice" role="status">{{ message }}</p>
 </main>
 {% endblock %}

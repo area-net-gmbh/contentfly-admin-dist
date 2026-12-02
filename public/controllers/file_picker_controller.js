@@ -44,13 +44,13 @@ export default class extends Controller {
 
         this.choose = document.createElement('button');
         this.choose.type = 'button';
-        this.choose.className = 'admin-form__file-button';
+        this.choose.className = 'admin-form__file-button admin-button';
         this.choose.textContent = this.multipleValue ? 'Bilder wählen' : 'Bild wählen';
         this.choose.addEventListener('click', () => this.open());
 
         this.clear = document.createElement('button');
         this.clear.type = 'button';
-        this.clear.className = 'admin-form__file-button';
+        this.clear.className = 'admin-form__file-button admin-button';
         this.clear.textContent = this.multipleValue ? 'Alle entfernen' : 'Entfernen';
         this.clear.addEventListener('click', () => {
             this.ids = [];
@@ -347,7 +347,7 @@ export default class extends Controller {
 
         const done = document.createElement('button');
         done.type = 'button';
-        done.className = 'admin-picker__close';
+        done.className = 'admin-picker__close admin-button';
         done.textContent = this.multipleValue ? 'Fertig' : 'Abbrechen';
         done.addEventListener('click', () => this.close());
 

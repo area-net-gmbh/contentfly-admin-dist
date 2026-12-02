@@ -551,7 +551,7 @@ final class AdminManager
 
         $html = '<turbo-stream action="replace" target="admin-notice"><template>'
             .'<div id="admin-notice" aria-live="polite">'
-            .'<p class="admin-notice" role="alert">'
+            .'<p class="admin-notice admin-message admin-message--problem" role="alert">'
             .'Deine Anmeldung ist abgelaufen — <strong>es wurde nichts gespeichert</strong>. '
             .'Deine Eingaben stehen noch hier. '
             .'<a href="'.$login.'" target="_blank" rel="noopener">Melde dich in einem neuen '

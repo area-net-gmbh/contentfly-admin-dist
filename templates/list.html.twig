@@ -117,7 +117,7 @@
 {% endif %}
 
 {% if report %}
-    <p class="admin-list__report{% if not report.ok %} admin-list__report--problem{% endif %}" role="status">{{ report.text }}</p>
+    <p class="admin-list__report admin-message{% if report.ok %} admin-message--success{% else %} admin-list__report--problem admin-message--problem{% endif %}" role="status">{{ report.text }}</p>
 {% endif %}
 
 {% if queryForm %}

@@ -73,7 +73,7 @@
     <h1>Dateien</h1>
 
 {% if report %}
-    <p class="admin-files__report{{ report.ok ? ' admin-files__report--ok' : ' admin-files__report--problem' }}"
+    <p class="admin-files__report admin-message{{ report.ok ? ' admin-files__report--ok admin-message--success' : ' admin-files__report--problem admin-message--problem' }}"
        role="status">{{ report.text }}</p>
 {% endif %}
 
@@ -92,7 +92,10 @@
         <nav class="admin-files__tree" aria-label="Ordner">
             <h2 class="admin-files__tree-heading">Ordner</h2>
 {% if tree is empty %}
-            <p class="admin-files__empty">Es gibt noch keine Ordner.</p>
+            <div class="admin-files__empty admin-empty">
+                <p class="admin-empty__title">Es gibt noch keine Ordner.</p>
+                <p class="admin-empty__hint">Dateien lassen sich auch ohne Ordner ablegen.</p>
+            </div>
 {% else %}
 {{ macros.folderList(tree) }}
 {% endif %}
@@ -130,7 +133,7 @@
                 <input class="admin-files__upload-input" id="admin-files-upload" type="file"
                        name="{{ uploadField }}" multiple{% if uploadAccept %} accept="{{ uploadAccept }}"{% endif %}
                        data-admin-upload-target="input">
-                <button class="admin-files__upload-button" type="submit"
+                <button class="admin-files__upload-button admin-button admin-button--primary" type="submit"
                         data-admin-upload-target="button">Hochladen</button>
                 {#
                    BEIDE BEHAELTER STEHEN LEER UND VERSTECKT IM MARKUP, statt vom Modul erzeugt zu
@@ -145,13 +148,16 @@
             </form>
 {% endif %}
 {% if files is empty %}
-            <p class="admin-files__empty">
+            <div class="admin-files__empty admin-empty">
 {% if isRoot %}
-                Ausserhalb der Ordner liegt keine Datei.
+                <p class="admin-empty__title">Ausserhalb der Ordner liegt keine Datei.</p>
 {% else %}
-                Dieser Ordner enthält keine Datei.
+                <p class="admin-empty__title">Dieser Ordner enthält keine Datei.</p>
 {% endif %}
-            </p>
+{% if mayWrite %}
+                <p class="admin-empty__hint">Dateien lassen sich oben über die Ablagefläche hinzufügen.</p>
+{% endif %}
+            </div>
 {% else %}
             <table class="admin-files__table">
                 <thead>
@@ -199,7 +205,7 @@
                                 <label class="admin-files__action-label" for="name-{{ file.id }}">Name</label>
                                 <input class="admin-files__action-input" id="name-{{ file.id }}"
                                        type="text" name="name" value="{{ file.name }}" required>
-                                <button class="admin-files__action-button" type="submit">Umbenennen</button>
+                                <button class="admin-files__action-button admin-button" type="submit">Umbenennen</button>
                             </form>
 {% if moveTargets is not null %}
                             <form class="admin-files__action" method="post" action="{{ rootUrl }}">
@@ -214,7 +220,7 @@
                                     <option value="{{ target.id }}"{{ target.id == folder ? ' selected' : '' }}>{{ target.label }}</option>
 {% endfor %}
                                 </select>
-                                <button class="admin-files__action-button" type="submit">Verschieben</button>
+                                <button class="admin-files__action-button admin-button" type="submit">Verschieben</button>
                             </form>
 {% endif %}
 {% endif %}
@@ -225,7 +231,7 @@
                                 <input type="hidden" name="{{ actionField }}" value="{{ actions.delete }}">
                                 <input type="hidden" name="id" value="{{ file.id }}">
                                 <input type="hidden" name="{{ folderField }}" value="{{ folder ?? '' }}">
-                                <button class="admin-files__action-button admin-files__action-button--danger"
+                                <button class="admin-files__action-button admin-files__action-button--danger admin-button admin-button--danger"
                                         type="submit">Löschen</button>
                             </form>
 {% endif %}

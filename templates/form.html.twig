@@ -50,6 +50,13 @@
     A FIELD ERROR IS TIED TO ITS CONTROL with `aria-describedby` and `aria-invalid`, so a screen
     reader reads the message as part of the field rather than as loose text nearby.
 
+    `admin-form__error` CARRIES NO SECOND CLASS, and that is a constraint rather than an oversight.
+    Every other message in this package writes `admin-message` plus its grade beside its own class
+    (016-003-0003); this one cannot, because `tools/harness-bildfelder-pruefen.php:553` matches
+    `<p class="admin-form__(error|field-error)"` with the closing quote and no room for anything
+    else. The shape reaches it through the selector groups of `.admin-message` in `admin.css`
+    instead, which say so at that end too.
+
     THE FIELDS SIT ON A WHITE SHEET (016-003-0002), `admin-form__sheet` — in both cases, so an
     entity that states no tab is not a column of controls on the bare grey work surface. With tabs
     the sheet carries the bar and the panels; without them it carries one panel that is not a
@@ -87,14 +94,20 @@
     <p class="admin-form__error" role="alert">{{ error }}</p>
 {% endif %}
 {% if partial %}
-    <p class="admin-form__hint">Das Grundsystem meldet immer nur einen Punkt auf einmal — nach dem Beheben kann beim nächsten Speichern ein weiterer dazukommen.</p>
+    <p class="admin-form__hint admin-message admin-message--notice">Das Grundsystem meldet immer nur einen Punkt auf einmal — nach dem Beheben kann beim nächsten Speichern ein weiterer dazukommen.</p>
 {% endif %}
 {% if not mayWrite %}
-    <p class="admin-form__hint" role="status">Du darfst diesen Datensatz ansehen, aber nicht ändern — die Felder stehen nur zum Lesen.</p>
+    <p class="admin-form__hint admin-message admin-message--notice" role="status">Du darfst diesen Datensatz ansehen, aber nicht ändern — die Felder stehen nur zum Lesen.</p>
 {% endif %}
 
 {% if tabs is empty %}
-    <p class="admin__hint">Diese Entität hat keine bearbeitbaren Felder.</p>
+    <div class="admin-form__sheet">
+        <div class="admin-empty">
+            <p class="admin-empty__title">Diese Entität hat keine bearbeitbaren Felder.</p>
+            <p class="admin-empty__hint">Alle Felder dieser Datenart werden berechnet oder sind schreibgeschützt.</p>
+            <a class="admin-button" href="{{ listUrl }}">Zurück zur Liste</a>
+        </div>
+    </div>
 {% else %}
     <form class="admin-form" method="post" action="{{ action }}">
         <input type="hidden" name="{{ tokenField }}" value="{{ token }}">
@@ -126,7 +139,7 @@
 {% if mayWrite %}
         <div class="admin-form__actions">
             <a class="admin-button" href="{{ listUrl }}">Zurück zur Liste</a>
-            <button class="admin-form__submit" type="submit">{% if isNew %}Anlegen{% else %}Speichern{% endif %}</button>
+            <button class="admin-form__submit admin-button admin-button--primary" type="submit">{% if isNew %}Anlegen{% else %}Speichern{% endif %}</button>
         </div>
 {% endif %}
     </form>

@@ -114,12 +114,12 @@
 <main class="admin__main">
     <h1>{{ entityLabel }}</h1>
 
-    <p class="admin-tree__new"><a href="{{ newUrl }}">Neuer Knoten auf oberster Ebene</a></p>
+    <p class="admin-tree__new"><a class="admin-button admin-button--primary" href="{{ newUrl }}">Neuer Knoten auf oberster Ebene</a></p>
 
     <p class="admin-tree__switch"><a href="{{ listUrl }}">Als Liste anzeigen</a></p>
 
 {% if report %}
-    <p class="admin-tree__report{% if not report.ok %} admin-tree__report--problem{% endif %}" role="status">{{ report.text }}</p>
+    <p class="admin-tree__report admin-message{% if report.ok %} admin-message--success{% else %} admin-tree__report--problem admin-message--problem{% endif %}" role="status">{{ report.text }}</p>
 {% endif %}
 
 {% if confirm %}
@@ -136,14 +136,17 @@
 {% endif %}
         </p>
         <p class="admin-tree__confirm-actions">
-            <button type="submit" class="admin-tree__confirm-yes">Endgültig löschen</button>
-            <a class="admin-tree__confirm-no" href="{{ confirm.action }}">Abbrechen</a>
+            <button type="submit" class="admin-tree__confirm-yes admin-button admin-button--danger">Endgültig löschen</button>
+            <a class="admin-tree__confirm-no admin-button" href="{{ confirm.action }}">Abbrechen</a>
         </p>
     </form>
 {% endif %}
 
 {% if nodes is empty %}
-    <p class="admin-tree__empty">Für diese Datenart gibt es noch keine Einträge.</p>
+    <div class="admin-tree__empty admin-empty">
+        <p class="admin-empty__title">Für diese Datenart gibt es noch keine Einträge.</p>
+        <p class="admin-empty__hint">Der erste entsteht über „Neuer Knoten auf oberster Ebene“ darüber.</p>
+    </div>
 {% else %}
     <div class="admin-tree" data-controller="admin-tree"
          data-admin-tree-entity-value="{{ entity }}"
