@@ -266,8 +266,10 @@
     /*
      * DIE ARBEITSFLAECHE TRAEGT DEN RAHMEN, NICHT `.admin__main` — und das ist der Punkt.
      *
-     * Eine eigene Projektseite hat keine `.admin__main`: `docs/extending.md` beschreibt sie
-     * als `{% block content %}` ohne Wrapper, und genau so steht sie im Harness. Haengt der
+     * Eine eigene Projektseite MUSS keine `.admin__main` haben. `docs/extending.md` empfiehlt
+     * sie seit 016-005-0002 als Wrapper — wegen ihres `min-width: 0`, das eine breite Tabelle
+     * daran hindert, die Spalte aufzuschieben — aber eine Seite, die nur `{% block content %}`
+     * fuellt, muss trotzdem richtig stehen. Haengt der
      * Rahmen an `.admin__main`, steht der Inhalt einer Projektseite an Leiste und
      * Fensterkante; haengt er an der Spalte, wird die randlose Kopfleiste mit eingerueckt und
      * ihre Haarlinie erreicht die Kanten nicht. Beides war einmal gebaut, beides war falsch.
@@ -1382,11 +1384,25 @@
         font-size: var(--admin-size-base);
         color: inherit;
         background: var(--admin-surface);
+        /*
+         * A FLOOR, BECAUSE NOT EVERY CONTROL GETS ITS HEIGHT FROM TEXT (016-005-0002, gemessen).
+         * A text, number or select control is 39.7 px tall here — padding, border and the line box
+         * of its own content. An element with no text content has no line box: `input type="color"`
+         * measured 27 px with exactly these declarations, visibly shorter than everything beside
+         * it. That is the stage-2 case from `docs/extending.md`, where a project is promised that
+         * this one class makes its own control look like the others.
+         *
+         * 2.5 rem is that same 39.7 px rounded up, so no existing control moves by more than a
+         * third of a pixel. This is NOT the case the `textarea` rule below rejects: there the
+         * floor would have been 7 rem, which would have made a one-line field seven rem tall.
+         */
+        min-height: 2.5rem;
     }
 
     /*
-     * A `textarea` NEEDS A FLOOR, scoped to the element because only a `textarea` has one —
-     * `min-height` on every control would make a one-line text field seven rem tall.
+     * A `textarea` NEEDS A TALLER FLOOR than the 2.5 rem above, scoped to the element because
+     * only a `textarea` wants one — seven rem on every control would make a one-line text field
+     * seven rem tall.
      */
     textarea.admin-form__control {
         min-height: 7rem;

@@ -30,6 +30,63 @@ Two additions to what the README says:
   the names you use exist is checked against the schema on the first render, and the message
   names the unknown entity or field.
 
+## The design contract — classes and tokens
+
+Stages 2 and 3a ship markup, and that markup has to look like the rest of the admin. You get
+there with the package's own classes and custom properties. **No stylesheet of your own, no build
+step, no npm** — the two examples below use nothing but what is listed here.
+
+What follows is the whole promise. It is short on purpose: the smaller the contract, the longer it
+holds, exactly as with stage 3's five guarantees.
+
+### Promised — use these freely
+
+**The 60 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
+`TOKENS` in `src/Asset/TokenStyle.php`, which is also the whitelist of the
+[`tokens` option](../README.md#configuration-options). Read them with `var(--admin-…)`; set them through that
+option, never in markup.
+
+**These 20 classes and one partial**, grouped by what you build with them:
+
+| Purpose | Classes |
+|---|---|
+| Wrapper for your content inside `{% block content %}` | `admin__main` |
+| Heading line with its actions | `admin-page-head`, `admin-page-head__actions` |
+| A table that looks like the record list | `admin-list__surface`, `admin-list`, `admin-list__head`, `admin-list__row`, `admin-list__cell` |
+| Buttons and links that act | `admin-button`, `admin-button--primary`, `admin-button--danger` |
+| A message above the content | `admin-message` plus `admin-message--success`, `--problem` or `--notice` |
+| A hint inside the content | `admin-notice` |
+| A named empty state | `admin-empty`, `admin-empty__title`, `admin-empty__hint` |
+| A form control in a widget | `admin-form__control`, and `{% include 'widget/_label.html.twig' %}` for the label |
+
+### Internal — do not rely on these
+
+**Everything else in `admin.css`**, and that is the larger part: 216 class names live there. In
+particular the inner classes of the record list, the file manager, the tree and the picker
+overlay, the `@layer` structure, and the shape of any selector. They changed repeatedly while the
+views were built and they will change again.
+
+The rule of thumb: a class is promised if it is in the table above. Not "if it exists", not "if it
+looks stable", and not "if it worked once".
+
+### Four things not to do
+
+1. **Do not write a colour, a spacing or a radius into your markup.** No `style="…"`, no hex
+   value. Everything visual comes from a class, and everything variable from a token — otherwise
+   a project that recolours the admin finds your page unchanged in the middle of it.
+2. **Do not invent a class inside the package's blocks.** Names starting `admin-` or `login` belong
+   to the package. A name like `admin-form__slider` does nothing today and silently changes your
+   markup the day the package defines it. Your own classes carry your own prefix.
+3. **Do not copy `admin.css`.** A copy stops receiving fixes on the day you make it, and it
+   doubles every token declaration, so the `tokens` option then reaches one of the two files.
+4. **Do not override package internals.** If a promised class does not do what you need, that is
+   worth reporting; a rule of your own aimed at `.admin-list__cell` is a bet on a name you were
+   told not to bet on.
+
+Needing something genuinely different is legitimate — a chart, a calendar, a map. Then write your
+own class with your own prefix in your own stylesheet, and build it out of the tokens so it
+recolours with everything else. That is one file in your project, not a change to the package.
+
 ## Stage 2 — Your own field widget
 
 When an element itself has to be different: a colour picker, a map, a slider. Which type becomes
@@ -56,7 +113,8 @@ Your key must carry the prefix `custom-`. The fragment then goes to
 {# custom/widgets/custom-colour-picker.html.twig #}
 {% include 'widget/_label.html.twig' %}
 
-<input type="color"
+<input class="admin-form__control"
+       type="color"
        id="field-{{ field.property }}"
        name="{{ field.property }}"
        value="{{ field.value is empty ? '#000000' : field.value }}"
@@ -65,10 +123,22 @@ Your key must carry the prefix `custom-`. The fragment then goes to
        {%- if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
 ```
 
-Including the package's `widget/_label.html.twig` beats rebuilding the label: `widget/…` stays
-Twig's main namespace, so your fragment can pull in the package's parts. The fragment receives
-`field` and `described` and nothing else — the key list is in
+That is the complete widget, and it needs no CSS of its own. Two of the promised names do the
+work:
+
+- **`admin-form__control`** gives your element the border, radius, height and focus ring of every
+  other field. Leave it off and the field sits in the form looking like nothing else in it. Put it
+  on whatever the editor actually operates — the `input`, `select` or `textarea`, not a wrapper.
+- **`widget/_label.html.twig`** beats rebuilding the label: `widget/…` stays Twig's main
+  namespace, so your fragment can pull in the package's parts, and you get the required marker
+  with it. Omitting it means omitting the `for`/`id` pairing too.
+
+The fragment receives `field` and `described` and nothing else — the key list is in
 [docs/field-types.md](field-types.md).
+
+Need an element the package has no class for — a slider's value read-out, a colour swatch grid?
+Then wrap it in a class of **your own** prefix and style that in your own stylesheet, out of the
+tokens. What you must not do is name it `admin-form__something`: see *Four things not to do*.
 
 If it needs behaviour, add a Stimulus controller beside it, named after the key:
 
@@ -130,6 +200,88 @@ final class NewsletterPage extends AbstractAdminPage
 },
 ```
 
+And the other half, the template. It extends the admin layout and fills one block; everything
+visible comes from the promised classes, so it needs no stylesheet of its own:
+
+```twig
+{# custom/widgets/admin/newsletter.html.twig #}
+{% extends "layout.html.twig" %}
+
+{% block content %}
+<main class="admin__main">
+    <div class="admin-page-head">
+        <h1>Newsletter</h1>
+        <p class="admin-page-head__actions">
+            <button type="submit" form="newsletter-send"
+                    class="admin-button admin-button--primary">Send now</button>
+        </p>
+    </div>
+
+{% if sent %}
+    <p class="admin-message admin-message--success" role="status">The newsletter has been sent.</p>
+{% endif %}
+
+{% if rows is empty %}
+    <div class="admin-list__surface">
+        <div class="admin-empty">
+            <p class="admin-empty__title">No offers to announce.</p>
+            <p class="admin-empty__hint">Create an offer first; it will appear here.</p>
+        </div>
+    </div>
+{% else %}
+    <div class="admin-list__surface">
+        <table class="admin-list">
+            <thead>
+                <tr>
+                    <th scope="col" class="admin-list__head">Title</th>
+                    <th scope="col" class="admin-list__head">Valid until</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                <tr class="admin-list__row">
+                    <td class="admin-list__cell">{{ row.title }}</td>
+                    <td class="admin-list__cell">{{ row.validUntil }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+    <form id="newsletter-send" method="post" action="{{ homeUrl }}newsletter/send">
+        <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
+    </form>
+</main>
+{% endblock %}
+```
+
+Six things that example is showing on purpose:
+
+- **`<h1>` carries no class.** `.admin-page-head > h1` styles it from the frame, and the frame is
+  also what puts the main action on the same line, pushed right by `admin-page-head__actions`.
+- **`admin__main` is a width brake, not the sheet.** It carries `min-width: 0` and nothing else —
+  that is what keeps a wide table from pushing the whole column sideways. The padding and the
+  frame around your content come from the shell above it, so a page that fills
+  `{% block content %}` without this wrapper still sits in the right place; it just loses the
+  brake.
+- **The table sits inside `admin-list__surface`.** That wrapper is what makes it a white sheet
+  that scrolls sideways on a narrow screen instead of stretching the page. The `table` alone
+  looks almost right and overflows.
+- **An empty result gets `admin-empty`, not an empty table** — inside the same
+  `admin-list__surface`. A table with a head and no rows tells the editor nothing. And
+  `admin-empty` carries only its padding and centring on purpose: the white sheet is the
+  wrapper's job, so an empty state without one is centred text on the bare work surface.
+- **The submit button lives in the heading line, its form at the bottom.** `form="…"` on the
+  button is how a button acts on a form it does not sit inside — HTML allows no nested forms, and
+  the admin's own list does the same thing.
+- **The form's address is built from `homeUrl`, not written out.** `homeUrl` is the admin's
+  prefix with a trailing slash, so `{{ homeUrl }}newsletter/send` is correct in a project that
+  mounted the admin somewhere other than `/admin`. Writing the prefix into the template is the
+  one way to make a page that only works in your own installation. In PHP there is no such
+  variable, so the `Location` of a redirect does carry the prefix — change it when you change
+  `prefix`.
+
 What the base class hands you: `$this->request` (the Symfony request), `$this->api` (the data
 layer), `render()` for a page inside the admin layout, and `write()` for one write against the
 core. `handle()` is final — it is the dispatcher's entry, not yours.
@@ -154,16 +306,9 @@ Six things that are easy to get wrong:
   extending the layout is all you do. `breadcrumb` arrives filled with your page's own label, so the path above
   the work surface names your page without you doing anything.
 - **A POST carries the form token.** You do not have to know the mechanism — render the hidden
-  field and you are done. The field name is deliberately not written out here:
-
-  ```twig
-  <form method="post" action="{{ resetUrl }}">
-      <input type="hidden" name="{{ csrfField }}" value="{{ csrfToken }}">
-      <button type="submit">Send</button>
-  </form>
-  ```
-
-  Only POST is checked; a GET action is a second view of the page and changes nothing.
+  field as the template above does and you are done. Write `{{ csrfField }}` rather than the name
+  it resolves to: a hand-written one has been wrong before. Only POST is checked; a GET action is
+  a second view of the page and changes nothing.
 
 `permission` is optional and takes the form `<Entity>:<read|write|delete>`. The order is
 permission first, then token: who the editor is does not depend on which form they arrived from.
