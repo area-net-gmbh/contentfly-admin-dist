@@ -27,10 +27,10 @@
  * das jemand entschieden haette. Mit `@layer` steht die Rangfolge einmal hier, und eine Regel
  * in `components` schlaegt eine in `base`, egal wo im File sie steht.
  *
- * `utilities` IST HEUTE LEER und steht trotzdem schon in der Reihe. Ihre Position ist die
- * Aussage; sie spaeter einzuschieben hiesse, die Rangfolge aller bestehenden Regeln zu
- * verschieben. `layout` stand hier bis 000-000-0010 ebenfalls als leer — gefuellt wurde sie
- * mit 016-002 (Geruest), `components` mit 016-003.
+ * JEDE SCHICHT IST GEFUELLT, und `utilities` traegt genau eine Regel — `[hidden]` am Fuss
+ * dieser Datei (000-000-0005). Sie stand von Anfang an in der Reihe, weil ihre Position die
+ * Aussage ist: spaeter einzuschieben hiesse, die Rangfolge aller bestehenden Regeln zu
+ * verschieben. `layout` wurde mit 016-002 gefuellt (Geruest), `components` mit 016-003.
  *
  * ZU WISSEN FUER EIN PROJEKT: Regeln, die ein Projekt selbst schreibt, stehen in KEINER
  * Schicht — und ungeschichtete Regeln schlagen jede geschichtete. Ein Projekt gewinnt also
@@ -879,20 +879,6 @@
         cursor: pointer;
     }
 
-    /*
-     * THE `[hidden]` GUARD, AND IT IS NOT BELT AND BRACES. `display: inline-flex` above is an
-     * author declaration and therefore beats the browser's own `[hidden] { display: none }`
-     * whatever the layer — so the moment this class went onto a button that a controller hides,
-     * that button stopped disappearing. It did: `upload_controller.js:52` hides the submit button
-     * once the module has taken over the upload (otherwise it offers a second, duplicate send) and
-     * `file_picker_controller.js:170` hides the clear button while nothing is chosen. Both stood
-     * there again. The same trap is written out at `.admin-form__control` and `.admin-form__panel`;
-     * this is the third time in one story, which is why the guard is here rather than remembered.
-     */
-    .admin-button[hidden] {
-        display: none;
-    }
-
     .admin-button:hover {
         filter: brightness(var(--admin-hover-dim));
     }
@@ -1304,12 +1290,10 @@
     }
 
     /*
-     * NOTHING HERE MAY SET `display` ON A PANEL, and this is not a style note.
-     * `tabs_controller.js` hides the inactive group with `panel.hidden = …`, and any author
-     * declaration of `display` beats the browser's own `[hidden] { display: none }` regardless of
-     * layer — the group would then stay visible for ever. The identical trap is live one screen
-     * further down in this file at `.admin-list__bulk-bar`, which is why it is spelled out rather
-     * than assumed.
+     * `tabs_controller.js` hides the inactive group with `panel.hidden = …`. Setting `display`
+     * here is allowed since 000-000-0005 — `@layer utilities` at the foot of this file takes
+     * `[hidden]` back for every element, so a `display` declaration no longer leaves a hidden
+     * panel standing.
      */
     .admin-form__panel {
         padding: var(--admin-space-5);
@@ -1362,14 +1346,13 @@
      * as a 1600 px screen is a field nobody can read back; `--admin-field-max` is the cap, and it
      * is a token so a project can widen it without touching a rule.
      *
-     * AND THERE IS DELIBERATELY NO `display` HERE. Three controllers hide this very element with
-     * `hidden` — `search`, `rte` and `file-picker` all keep the raw value in an
-     * `admin-form__control` and replace it with their own interface on connect. Any author
-     * declaration of `display` beats the browser's `[hidden] { display: none }`, so a single
-     * `display: block` left the raw id field standing above the search box, the textarea above the
-     * rich-text area and the path field above the picker. It was written here once and all three
-     * broke at once; the control is inline-block by default, sits on its own line below the block
-     * label anyway, and `width` works on it either way — the line bought nothing.
+     * THERE IS STILL NO `display` HERE, now by preference rather than by necessity. Three
+     * controllers hide this very element with `hidden` — `search`, `rte` and `file-picker` keep
+     * the raw value in an `admin-form__control` and replace it with their own interface on
+     * connect. A `display: block` here once left all three raw fields standing; the guard in
+     * `@layer utilities` at the foot of this file now catches that. The line is still absent
+     * because it bought nothing: the control is inline-block by default, sits on its own line
+     * below the block label anyway, and `width` works on it either way.
      */
     .admin-form__control {
         /*
@@ -3533,4 +3516,32 @@
         opacity: 0.5;
     }
 
+}
+
+/*
+ * DIE EINE UTILITY-REGEL (000-000-0005). `utilities` steht seit 016-001-0002 in der
+ * Schichtordnung im Kopf und war bis hierher leer.
+ *
+ * WARUM SIE GEBRAUCHT WIRD: Die Controller des Pakets verstecken ueber `element.hidden = true`,
+ * also ueber das Attribut. Die Regel, die daraus `display: none` macht, gehoert dem Browser und
+ * liegt damit UNTER jeder Autorenregel — auch unter einer geschichteten, denn eine geschichtete
+ * Autorenregel bleibt Autorenregel. Jedes `display: flex` oder `display: block` auf demselben
+ * Element laesst es also stehen, und zwar lautlos: der Controller arbeitet, der Code sieht
+ * richtig aus, das Element ist trotzdem sichtbar. Story 016-003 ist dreimal hineingelaufen und
+ * hat dreimal einzeln repariert.
+ *
+ * WARUM HIER UND NICHT JE KLASSE: `utilities` ist die letzte Schicht, also schlaegt diese Regel
+ * jede aus `components` — ohne `!important` und unabhaengig von Spezifitaet und Position. Eine
+ * Zeile deckt damit auch die naechste `display`-Regel ab, die jemand schreibt. Die Einzelfall-
+ * Schranken an `.admin-button`, `.admin-form__control` und `.admin-form__panel` sind dafuer
+ * zurueckgebaut.
+ *
+ * ZUSAGE FUER EIN PROJEKT: Wer im Paket eine `display`-Regel schreibt, muss an `hidden` nicht
+ * mehr denken. Mehr kommt in diese Schicht nicht — sie ist diese eine Regel und nicht der
+ * Anfang eines Utility-Frameworks.
+ */
+@layer utilities {
+    [hidden] {
+        display: none;
+    }
 }
