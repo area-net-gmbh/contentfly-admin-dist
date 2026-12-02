@@ -1035,7 +1035,19 @@
         margin: 0;
     }
 
-    .admin-page-head__actions {
+    /*
+     * DER KINDSELEKTOR IST DIE KORREKTUR (000-000-0007). Mit `.admin-page-head__actions` allein
+     * hatte die Regel dieselbe Spezifitaet wie jede zweite Klasse am selben Element — und
+     * `.admin-list__new { margin: 0 }` stand weiter unten im File, nahm mit der Kurzform auch
+     * `margin-left` zurueck und stellte die Hauptaktion der Liste wieder direkt neben die
+     * Ueberschrift (gemessen bei 1280 px: Aktion ab x=393, Rahmen bis x=1248). Als Kindselektor
+     * schlaegt die Regel jede *einzelne* Klasse daneben, ohne `!important`.
+     *
+     * DIE VERSCHACHTELUNG IST DER VERTRAG, nicht nur eine Annahme: `docs/extending.md` zeigt die
+     * Aktionsgruppe als direktes Kind der Kopfzeile, und alle Ansichten des Pakets schreiben sie
+     * so. Wer sie tiefer haengt, bekommt die Flex-Zeile ohnehin nicht, um die es hier geht.
+     */
+    .admin-page-head > .admin-page-head__actions {
         display: flex;
         align-items: center;
         gap: var(--admin-space-2);
@@ -1502,15 +1514,6 @@
      * is the point: the main action of the form is now the same object as the main action of the
      * list.
      */
-
-    /*
-     * The entry points between list and form. Since 016-003-0001 this sits inside
-     * `.admin-page-head__actions` on the heading's line, so it carries no margin of its own.
-     */
-
-    .admin-list__new {
-        margin: 0;
-    }
 
     .admin-list__action-head,
     .admin-list__action {
@@ -3395,9 +3398,13 @@
 
     /*
      * `admin-tree__new` IS GONE SINCE 016-004-0002 — the action now sits in
-     * `admin-page-head__actions` on the heading's line, and it carries **no** class of its own there
-     * on purpose: a second class with a `margin` shorthand takes back the frame's `margin-left: auto`
-     * and drops the action next to the heading instead of at the right edge.
+     * `admin-page-head__actions` on the heading's line and needs no class of its own there.
+     *
+     * THE REASON THIS COMMENT USED TO GIVE NO LONGER HOLDS (000-000-0007). It said a second class
+     * must be avoided because a `margin` shorthand on it takes back the frame's
+     * `margin-left: auto` — which it did, and that is exactly what broke the list. The frame's
+     * rule is a child selector since 000-000-0007 and outranks any single class beside it, so a
+     * second class is no longer a hazard. Leaving none is now a preference, not a precaution.
      */
     .admin-tree__switch {
         margin: 0 0 var(--admin-space-2);
