@@ -7,8 +7,23 @@
     path segment — the list carries its own state the same way (ADR 0018).
 
     TURBO NEEDS NOTHING HERE. Importing it in the layout starts it, so every link below is already
-    a Turbo visit: the body is swapped, the page is not rebuilt. That is the whole wiring, and it
-    is why this template has no `controllers` map — there is no Stimulus controller on this page.
+    a Turbo visit: the body is swapped, the page is not rebuilt. Every link and the delete
+    confirmation ride on that alone.
+
+    THE THREE STIMULUS CONTROLLERS COME FROM `FileController::view()`, which hands the layout a
+    `controllers` map (`FileController.php:304`): `admin-upload` on the drop zone,
+    `admin-file-preview` on every preview image. This comment claimed the opposite until
+    016-004-0001 — that the page had no controller at all — which is the sentence a redesign reads
+    before it renames a class the modules hold on to. The names each module reads are listed at
+    the elements that carry them, and none of them changed here.
+
+    THE AREAS ARE WHITE, THE WORK SURFACE BEHIND THEM IS NOT (016-004-0001). Folder column, file
+    table and empty state each sit on a sheet, the heading stands above them in `admin-page-head`,
+    and the pager is the package's own `admin-pager` — the components story 016-003 set. The
+    table's wrapper is a plain `<div class="admin-files__surface">`; the classes the gates read
+    (`admin-files__tree`, `admin-files__cell--actions`, `admin-files__preview--badge`,
+    `admin-files__upload`) are untouched, which is the whole reason the frame is a new name
+    instead of a rename.
 
     NO ADDRESS IS BUILT IN THIS FILE. `FileController` hands every URL over ready-made, the rule
     the list view follows: a template that concatenates URLs is a second place that has to know
@@ -70,7 +85,9 @@
 {% block content %}
 {% import _self as macros %}
 <main class="admin__main admin-files">
-    <h1>Dateien</h1>
+    <div class="admin-page-head">
+        <h1>Dateien</h1>
+    </div>
 
 {% if report %}
     <p class="admin-files__report admin-message{{ report.ok ? ' admin-files__report--ok admin-message--success' : ' admin-files__report--problem admin-message--problem' }}"
@@ -148,6 +165,7 @@
             </form>
 {% endif %}
 {% if files is empty %}
+            <div class="admin-files__surface">
             <div class="admin-files__empty admin-empty">
 {% if isRoot %}
                 <p class="admin-empty__title">Ausserhalb der Ordner liegt keine Datei.</p>
@@ -158,16 +176,18 @@
                 <p class="admin-empty__hint">Dateien lassen sich oben über die Ablagefläche hinzufügen.</p>
 {% endif %}
             </div>
+            </div>
 {% else %}
+            <div class="admin-files__surface">
             <table class="admin-files__table">
                 <thead>
                     <tr>
-                        <th scope="col" class="admin-files__cell admin-files__cell--preview">Vorschau</th>
-                        <th scope="col" class="admin-files__cell">Name</th>
-                        <th scope="col" class="admin-files__cell">Typ</th>
-                        <th scope="col" class="admin-files__cell admin-files__cell--size">Größe</th>
+                        <th scope="col" class="admin-files__cell admin-files__cell--preview admin-files__head">Vorschau</th>
+                        <th scope="col" class="admin-files__cell admin-files__head">Name</th>
+                        <th scope="col" class="admin-files__cell admin-files__head">Typ</th>
+                        <th scope="col" class="admin-files__cell admin-files__cell--size admin-files__head">Größe</th>
 {% if mayWrite or mayDelete %}
-                        <th scope="col" class="admin-files__cell admin-files__cell--actions">Aktionen</th>
+                        <th scope="col" class="admin-files__cell admin-files__cell--actions admin-files__head">Aktionen</th>
 {% endif %}
                     </tr>
                 </thead>
@@ -241,16 +261,21 @@
 {% endfor %}
                 </tbody>
             </table>
+            </div>
 
 {% if pagination.pages > 1 %}
-            <nav class="admin-files__pagination" aria-label="Blättern">
+            <nav class="admin-pager" aria-label="Blättern">
 {% if pagination.prevUrl %}
-                <a class="admin-files__page-link" rel="prev" href="{{ pagination.prevUrl }}">Zurück</a>
+                <a class="admin-pager__step" rel="prev" href="{{ pagination.prevUrl }}">Zurück</a>
+{% else %}
+                <span class="admin-pager__step admin-pager__step--off" aria-disabled="true">Zurück</span>
 {% endif %}
-                <span class="admin-files__page-state">Seite {{ pagination.page }} von {{ pagination.pages }} ({{ pagination.total }} Dateien)</span>
 {% if pagination.nextUrl %}
-                <a class="admin-files__page-link" rel="next" href="{{ pagination.nextUrl }}">Weiter</a>
+                <a class="admin-pager__step" rel="next" href="{{ pagination.nextUrl }}">Weiter</a>
+{% else %}
+                <span class="admin-pager__step admin-pager__step--off" aria-disabled="true">Weiter</span>
 {% endif %}
+                <span class="admin-pager__state">Seite {{ pagination.page }} von {{ pagination.pages }} ({{ pagination.total }} Dateien)</span>
             </nav>
 {% endif %}
 {% endif %}

@@ -1363,6 +1363,16 @@
      * label anyway, and `width` works on it either way — the line bought nothing.
      */
     .admin-form__control {
+        /*
+         * `border-box`, OR `width: 100%` IS A LIE (016-004-0001, gemessen). Padding and border add
+         * 26 px on top of a content width, so the control hangs that far out of whatever holds it —
+         * invisible on the record mask, because there the panel is wider than `--admin-field-max`
+         * and the cap binds instead of the percentage. In the file's metadata panel, 32 rem wide,
+         * the percentage binds and the control stood 26 px past the sheet's right edge, clipped by
+         * its `overflow: hidden`. The stylesheet sets `box-sizing` nowhere globally, so it is set
+         * where the percentage is.
+         */
+        box-sizing: border-box;
         width: 100%;
         max-width: var(--admin-field-max);
         padding: var(--admin-space-2) var(--admin-space-3);
@@ -2514,6 +2524,24 @@
         color: var(--admin-muted);
     }
 
+    /*
+     * THE TREE COLUMN IS A WHITE AREA LIKE EVERY OTHER (016-004-0001). It stood on the bare grey
+     * work surface until here, which made the one page of the admin that has two columns the only
+     * one where content was not on a sheet. Same recipe as `admin-list__surface` and
+     * `admin-form__sheet`, written out here because each view names its own area — see the
+     * styleguide story 016-005, which is where the three get catalogued.
+     *
+     * NO `overflow` HERE. The column is as wide as its track and a long folder name wraps; a
+     * scroll container would hide the deeper levels of the tree behind a bar instead.
+     */
+    .admin-files__tree {
+        padding: var(--admin-space-4);
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
+    }
+
     .admin-files__tree-heading {
         margin: 0 0 var(--admin-space-2);
         font-size: var(--admin-size-sm);
@@ -2556,24 +2584,72 @@
         font-weight: var(--admin-weight-bold);
     }
 
+    /*
+     * THE WHITE AREA UNDER THE FILE TABLE (016-004-0001), the arrangement the list view got in
+     * 016-003-0001: the table scrolls inside the sheet instead of widening the page, the sheet is
+     * the sticky ancestor, so the head stays at its top edge. The empty state uses the same
+     * wrapper, so a folder with no file is this area with other content in it and not a hole.
+     *
+     * THE CAP ONLY CAPS — a folder of five files is five rows tall. Same token as the list,
+     * because it is the same design value and a project that changes one means both.
+     */
+    .admin-files__surface {
+        max-height: var(--admin-list-max-height);
+        overflow: auto;
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
+    }
+
     .admin-files__table {
         width: 100%;
-        border-collapse: collapse;
-        font-size: var(--admin-size-md);
+        /*
+         * `separate` AND NOT `collapse`, the list's reason in 016-003-0001: a collapsed border
+         * belongs to the table and a sticky `<th>` leaves it behind when it detaches, so the head
+         * would scroll away without its bottom line. `border-spacing: 0` keeps the layout identical.
+         */
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: var(--admin-size-base);
     }
 
     .admin-files__row:hover {
-        background: var(--admin-rule);
+        background: var(--admin-surface-sunken);
     }
 
     .admin-files__cell {
         max-width: 24rem;
-        padding: var(--admin-space-2) var(--admin-space-3);
+        padding: var(--admin-space-3) var(--admin-space-4);
         border-bottom: 1px solid var(--admin-rule);
         overflow: hidden;
         text-align: left;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /*
+     * THE HEAD CELLS STICK AT THE TOP OF THE SHEET. They keep `admin-files__cell` as well — the
+     * action column's modifier rides on it and `tools/harness-dateien-pruefen.php` reads that
+     * literal — so this class only adds what being a column title means. The tint and the line
+     * are what make a stuck cell opaque.
+     */
+    .admin-files__head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: var(--admin-space-3) var(--admin-space-4);
+        background: var(--admin-surface-sunken);
+        border-bottom: 1px solid var(--admin-rule);
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-bold);
+        color: var(--admin-text-soft);
+        white-space: nowrap;
+    }
+
+    /* The last row has no line; the sheet's own edge is already there. */
+    .admin-files__row:last-child > .admin-files__cell {
+        border-bottom: 0;
     }
 
     .admin-files__cell--size {
@@ -2628,18 +2704,6 @@
         margin: 0;
     }
 
-    .admin-files__pagination {
-        display: flex;
-        gap: var(--admin-space-3);
-        align-items: baseline;
-        margin: var(--admin-space-3) 0 0;
-        font-size: var(--admin-size-md);
-    }
-
-    .admin-files__page-state {
-        color: var(--admin-muted);
-    }
-
     /*
      * THE ROW ACTIONS (story 003-001-0005).
      *
@@ -2682,6 +2746,13 @@
         white-space: nowrap;
     }
 
+    /*
+     * THE SAME CONTROL AS EVERYWHERE, ONE SIZE SMALLER. Border, radius and type come from
+     * `admin-form__control`'s recipe; only the width cap and the padding are this view's, because
+     * a control in a table row cannot take `width: 100%` of a cell or the field's reading width.
+     * `background` and `color` stand here too — without them the control would be transparent on
+     * the row's hover tint and stop looking like a field at the one moment it is pointed at.
+     */
     .admin-files__action-input,
     .admin-files__action-select {
         max-width: 11rem;
@@ -2690,6 +2761,14 @@
         border-radius: var(--admin-radius-sm);
         font: inherit;
         font-size: var(--admin-size-base);
+        color: inherit;
+        background: var(--admin-surface);
+    }
+
+    .admin-files__action-input:focus-visible,
+    .admin-files__action-select:focus-visible {
+        outline: 2px solid var(--admin-focus);
+        outline-offset: 1px;
     }
 
     /*
@@ -2803,6 +2882,28 @@
     }
 
     /*
+     * THE OUTCOME OF A ROW SAYS ITSELF TWICE (016-004-0001), the rule `.admin-message` states for
+     * the page-wide messages: colour is the signal that fails first — on a bad screen, in
+     * sunlight, for the roughly eight percent of men who do not separate red from green. These two
+     * rows were the last place in the package where it was the only signal, and they are the place
+     * it matters most: the queue is where an editor looks for the one file out of twelve that did
+     * not go through. Same two glyphs as the messages, so one outcome has one sign.
+     */
+    .admin-files__upload-item--ok .admin-files__upload-state::before,
+    .admin-files__upload-item--problem .admin-files__upload-state::before {
+        margin-right: var(--admin-space-2);
+        font-weight: var(--admin-weight-bold);
+    }
+
+    .admin-files__upload-item--ok .admin-files__upload-state::before {
+        content: "\2713";
+    }
+
+    .admin-files__upload-item--problem .admin-files__upload-state::before {
+        content: "\2715";
+    }
+
+    /*
      * THE NOTE APPEARS ONLY WHEN SOMETHING FAILED. Then the module deliberately does not reload — the
      * rows are the only record of what went wrong — and this is what says that the table below is
      * older than the upload.
@@ -2844,6 +2945,17 @@
         gap: var(--admin-space-5);
         align-items: start;
         max-width: 48rem;
+        /*
+         * THE CARD UNDER PREVIEW AND FACTS (016-004-0001). The heading above it is the separator
+         * now, so the facts are no longer a column of text on the bare grey work surface — the
+         * same move the list and the form made in 016-003. The recipe is written out here because
+         * each view names its own area; story 016-005 catalogues the set.
+         */
+        padding: var(--admin-space-5);
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
     }
 
     @media (min-width: 48rem) {
@@ -2937,12 +3049,28 @@
         color: var(--admin-muted);
     }
 
+    /*
+     * THE CARD HOLDS EITHER THE TILES OR THE EMPTY SENTENCE (016-004-0001), which is why it is a
+     * frame of its own and not the list's own background: a file type that has no derivatives is
+     * then this same area with other content in it, exactly as a list with no records is. The
+     * heading stays outside it, the arrangement `<h1>` has above `admin-list__surface`.
+     *
+     * THE PADDING SITS ON THE FRAME, so the empty state brings its own (it is centred in the area)
+     * and the tile list does not need a margin anywhere.
+     */
+    .admin-file__variants-surface {
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
+    }
+
     .admin-file__variant-list {
         display: flex;
         flex-wrap: wrap;
         gap: var(--admin-space-4);
         margin: 0;
-        padding: 0;
+        padding: var(--admin-space-5);
         list-style: none;
     }
 
@@ -2983,8 +3111,15 @@
         font-size: var(--admin-size-sm);
     }
 
+    /*
+     * THE NOTE IS INSIDE THE CARD AND CARRIES ITS OWN INSET (016-004-0001). The frame has no
+     * padding of its own — the rule `admin-list__surface` follows, so that a table and an empty
+     * state can each bring the inset they need — and the tile list's bottom padding is this
+     * paragraph's distance from the tiles above it.
+     */
     .admin-file__variants-note {
-        margin: var(--admin-space-3) 0 0;
+        margin: 0;
+        padding: 0 var(--admin-space-5) var(--admin-space-5);
         color: var(--admin-muted);
         font-size: var(--admin-size-base);
     }
@@ -3014,8 +3149,14 @@
         color: var(--admin-muted);
     }
 
-    .admin-file__meta-form .admin-form__field {
-        margin: 0 0 var(--admin-space-4);
+    /*
+     * NO FIELD SPACING OF ITS OWN SINCE 016-004-0001. The fields now stand in an
+     * `admin-form__panel` on an `admin-form__sheet`, exactly as on the record mask, so the shared
+     * `admin-form__field` rule carries the distance — including its `:last-child` exception, which
+     * the local override here silently undid.
+     */
+    .admin-file__meta-submit {
+        margin-top: var(--admin-space-4);
     }
 
     /*

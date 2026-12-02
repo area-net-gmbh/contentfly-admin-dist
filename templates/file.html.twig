@@ -47,6 +47,21 @@
     is tidiness — `saveMetadata()` refuses the post as well, which is the part that closes the
     data.
 
+    THREE WHITE CARDS UNDER ONE HEADING (016-004-0001). Preview and facts, the metadata mask, the
+    derivatives — each on a sheet, with its heading above it on the grey work surface: the
+    arrangement the list and the record mask got in 016-003. The mask reuses `admin-form__sheet`
+    and `admin-form__panel` rather than naming a sheet of its own, which is the same decision it
+    already made about label, control, finding and hint — and it is why the field spacing is no
+    longer declared here at all.
+
+    THREE CLASSES ON THIS PAGE ARE READ LITERALLY BY `tools/harness-dateien-pruefen.php` and were
+    therefore not touched: `admin-file__address` (`:522`, matched with the closing quote and the
+    following `href`, so it can carry no second class and no reordered attribute),
+    `admin-file__variants` (`:553`, `:633`, `:641`) and `admin-file__variant-image` (`:557`,
+    `:561`, `:571`, `:573`, counted once per alias and matched up to the following `src`). The
+    report and the empty state could take the package components because no gate reads them;
+    `admin-form__error` still cannot, for the reason the record mask states.
+
     THE PUBLIC ADDRESS IS STATED, AND SO IS WHAT IT MEANS. The core serves every stored file
     under this route without asking for a login (Schema-Vertrag L23). An editor who hands the
     address on should know that, and a page that shows the address while staying silent about it
@@ -67,10 +82,12 @@
         <span class="admin-files__trail-link admin-files__trail-link--current" aria-current="true">{{ name }}</span>
     </nav>
 
-    <h1>{{ name }}</h1>
+    <div class="admin-page-head">
+        <h1>{{ name }}</h1>
+    </div>
 
 {% if report %}
-    <p class="admin-files__report{{ report.ok ? ' admin-files__report--ok' : ' admin-files__report--problem' }}"
+    <p class="admin-files__report admin-message{{ report.ok ? ' admin-files__report--ok admin-message--success' : ' admin-files__report--problem admin-message--problem' }}"
        role="status">{{ report.text }}</p>
 {% endif %}
 {% if error %}
@@ -130,6 +147,8 @@
         <form class="admin-file__meta-form" method="post" action="{{ formUrl }}">
             <input type="hidden" name="{{ tokenField }}" value="{{ token }}">
             <input type="hidden" name="{{ actionField }}" value="{{ metadata }}">
+            <div class="admin-form__sheet">
+            <div class="admin-form__panel">
 {% for field in fields %}
 {% set described = field.error ? 'error-' ~ field.property : '' %}
             <div class="admin-form__field{% if field.error %} admin-form__field--invalid{% endif %}">
@@ -148,27 +167,36 @@
 {% endif %}
             </div>
 {% endfor %}
-            <button class="admin-files__action-button" type="submit">Angaben speichern</button>
+            </div>
+            </div>
+            <button class="admin-file__meta-submit admin-button admin-button--primary" type="submit">Angaben speichern</button>
         </form>
 {% else %}
+        <p class="admin-form__hint admin-message admin-message--notice" role="status">Du darfst diese Angaben ansehen, aber nicht ändern.</p>
+        <div class="admin-form__sheet">
+        <div class="admin-form__panel">
         <dl class="admin-file__facts">
 {% for field in fields %}
             <dt class="admin-file__term">{{ field.label }}</dt>
             <dd class="admin-file__value">{{ field.value != '' ? field.value : '—' }}</dd>
 {% endfor %}
         </dl>
-        <p class="admin-form__hint" role="status">Du darfst diese Angaben ansehen, aber nicht ändern.</p>
+        </div>
+        </div>
 {% endif %}
     </section>
 
 {% if hasAliases %}
     <section class="admin-file__variants" aria-labelledby="admin-file-variants">
         <h2 class="admin-file__variants-heading" id="admin-file-variants">Verkleinerte Fassungen</h2>
+        <div class="admin-file__variants-surface">
 {% if not isThumbnailable %}
-        <p class="admin-files__empty">
-            Für diesen Dateityp entstehen keine verkleinerten Fassungen — die gibt es nur für
-            JPEG, GIF und PNG.
-        </p>
+        <div class="admin-empty">
+            <p class="admin-empty__title">
+                Für diesen Dateityp entstehen keine verkleinerten Fassungen — die gibt es nur für
+                JPEG, GIF und PNG.
+            </p>
+        </div>
 {% else %}
         <ul class="admin-file__variant-list">
 {% for variant in variants %}
@@ -191,6 +219,7 @@
             mehrere Verkleinerungen auf einmal.
         </p>
 {% endif %}
+        </div>
     </section>
 {% endif %}
 </main>
