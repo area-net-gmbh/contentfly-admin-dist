@@ -10,8 +10,8 @@
     from presence, the same way it does for a single checkbox: without that, unticking the last
     box could never be saved.
 #}
-{% include 'widget/_label.html.twig' %}
-            <div class="admin-form__checkboxes"{% if field.error %} role="group" aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
+{% include 'widget/_label.html.twig' with {gruppe: true} %}
+            <div class="admin-form__checkboxes" role="group" aria-labelledby="field-{{ field.property }}-label"{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
 {% for option in field.options %}
                 <label class="admin-form__label admin-form__label--inline" for="field-{{ field.property }}-{{ loop.index }}">
                     <input class="admin-form__checkbox" type="checkbox" id="field-{{ field.property }}-{{ loop.index }}" name="{{ field.property }}[]" value="{{ option.value }}"{% if option.value in field.values %} checked{% endif %}>

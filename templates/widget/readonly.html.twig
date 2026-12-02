@@ -24,7 +24,7 @@
     hint explains why there is nothing to type in, it does not replace the content.
 #}
 {% include 'widget/_label.html.twig' %}
-            <p class="admin-form__display" id="field-{{ field.property }}">{{ field.value ?: '—' }}</p>
+            <output class="admin-form__display" id="field-{{ field.property }}">{{ field.value ?: '—' }}</output>
 {% if field.unsupported|default(false) %}
             <p class="admin-form__unsupported" role="note">Für den Feldtyp
                 <code>{{ field.type|default('(ohne Typangabe)') }}</code> gibt es in dieser

@@ -132,6 +132,18 @@ work:
 - **`widget/_label.html.twig`** beats rebuilding the label: `widget/…` stays Twig's main
   namespace, so your fragment can pull in the package's parts, and you get the required marker
   with it. Omitting it means omitting the `for`/`id` pairing too.
+- **A widget with *several* controls includes it as a group.** Pass `gruppe: true` and the label
+  comes out as `<span id="field-<property>-label">` instead of a `<label for>`; put
+  `role="group"` and `aria-labelledby="field-<property>-label"` on the element that holds the
+  controls. A `<label for>` can only name one control, so on a set of checkboxes or radios it
+  names nothing — a screen reader then reads the label as loose text beside the field. The
+  package's own `checkboxgroup` and `radio` fragments are the worked example.
+
+  ```twig
+  {% include 'widget/_label.html.twig' with {gruppe: true} %}
+  <div class="admin-form__checkboxes" role="group"
+       aria-labelledby="field-{{ field.property }}-label">
+  ```
 
 The fragment receives `field` and `described` and nothing else — the key list is in
 [docs/field-types.md](field-types.md).

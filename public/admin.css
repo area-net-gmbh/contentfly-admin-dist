@@ -1449,8 +1449,14 @@
      * THE BORDER IS DASHED, and that is the whole statement: it occupies a control's place and a
      * dashed edge is the one that reads as "no control here" without going grey enough to look
      * broken.
+     *
+     * `display: block` BECAUSE THE ELEMENT IS AN `<output>` (000-000-0006). It used to be a `<p>`,
+     * which is block anyway — but a `<p>` is not a labelable element, so the `<label for>` above it
+     * named nothing and a screen reader read the label as loose text beside the value instead of as
+     * its name. `<output>` is labelable, and it is inline by default, hence the line.
      */
     .admin-form__display {
+        display: block;
         max-width: var(--admin-field-max);
         margin: 0;
         padding: var(--admin-space-2) var(--admin-space-3);

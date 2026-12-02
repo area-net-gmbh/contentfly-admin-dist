@@ -5,5 +5,24 @@
     `boolean`, where the box belongs inside its own label. The fragment owns this rather than the
     `field()` macro, so the macro has no per-key branch left at all: it opens the wrapper, pulls
     in the fragment and prints the finding. That is the whole point of ADR 0016 §1.
+
+    ZWEI FORMEN, UND DIE WAHL IST KEINE GESCHMACKSFRAGE (000-000-0006). Ein `<label for>` auf ein
+    Element, das es nicht gibt oder das gar nicht beschriftbar ist, verbindet **nichts** — der
+    Screenreader liest die Beschriftung dann als losen Text neben dem Feld statt als dessen Namen.
+    Genau das war bei den Gruppenfeldern der Fall: eine Kaestchen- oder Radiogruppe hat kein
+    einzelnes Bedienelement, auf das ein `for` zeigen koennte, denn ihre Teile heissen
+    `field-<property>-1`, `-2`, …
+
+      - `gruppe: false` (Standard) — `<label for="field-<property>">` fuer die Fragmente mit
+        **einem** Bedienelement.
+      - `gruppe: true` — `<span id="field-<property>-label">`. Die Gruppe selbst traegt dann
+        `role="group"` und `aria-labelledby` auf diese Id; das ist die Form, die eine Beschriftung
+        fuer eine Menge von Bedienelementen traegt. Kein `for`, also auch kein Klick, der einen
+        Wert aendert — im nicht-Pflichtfall einer Radiogruppe waehlte er bis hierher „nichts
+        gewaehlt" und leerte das Feld.
 #}
+{% if gruppe|default(false) %}
+            <span class="admin-form__label" id="field-{{ field.property }}-label">{{ field.label }}{% if field.required %} <span class="admin-form__required" aria-hidden="true">*</span>{% endif %}</span>
+{% else %}
             <label class="admin-form__label" for="field-{{ field.property }}">{{ field.label }}{% if field.required %} <span class="admin-form__required" aria-hidden="true">*</span>{% endif %}</label>
+{% endif %}
