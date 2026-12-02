@@ -112,9 +112,10 @@
 
 {% block content %}
 <main class="admin__main">
-    <h1>{{ entityLabel }}</h1>
-
-    <p class="admin-tree__new"><a class="admin-button admin-button--primary" href="{{ newUrl }}">Neuer Knoten auf oberster Ebene</a></p>
+    <div class="admin-page-head">
+        <h1>{{ entityLabel }}</h1>
+        <p class="admin-page-head__actions"><a class="admin-button admin-button--primary" href="{{ newUrl }}">Neuer Knoten auf oberster Ebene</a></p>
+    </div>
 
     <p class="admin-tree__switch"><a href="{{ listUrl }}">Als Liste anzeigen</a></p>
 

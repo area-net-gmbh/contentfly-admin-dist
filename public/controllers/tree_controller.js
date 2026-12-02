@@ -449,7 +449,16 @@ export default class extends Controller {
         return true;
     }
 
-    /* The report line the page already owns, reused so a drag and a reload say the same thing. */
+    /*
+     * The report line the page already owns, reused so a drag and a reload say the same thing.
+     *
+     * IT CARRIES THE MESSAGE COMPONENT, AND SINCE 016-004-0002 SO DOES THE ONE BUILT HERE. The
+     * server renders `admin-message` plus its grade beside the view's own class
+     * (`tree.html.twig`); this method wrote only `admin-tree__report`, which has carried nothing
+     * but a margin since 016-003-0003 — so a move that went through and a move the server refused
+     * both came out as plain text. The refusal is exactly the one a reader must not miss: it is
+     * the only sign that the order jumped back to where it was.
+     */
     say(text, ok) {
         if (text === undefined || text === '') {
             return;
@@ -459,12 +468,15 @@ export default class extends Controller {
 
         if (line === null) {
             line = document.createElement('p');
-            line.className = 'admin-tree__report';
+            line.className = 'admin-tree__report admin-message';
             line.setAttribute('role', 'status');
             this.element.before(line);
         }
 
+        line.classList.add('admin-message');
         line.classList.toggle('admin-tree__report--problem', !ok);
+        line.classList.toggle('admin-message--problem', !ok);
+        line.classList.toggle('admin-message--success', ok);
         line.textContent = text;
     }
 

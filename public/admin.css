@@ -1922,10 +1922,16 @@
     /*
      * The image field and its picker overlay (003-004, ADR 0023).
      *
-     * THE OVERLAY IS A NATIVE `<dialog>`, so its backdrop, its top layer and its focus trap come
-     * from the browser. Only size and inner layout are set here — a hand-built modal would need a
-     * z-index, a scroll lock and a focus trap, and without a bundler (ADR 0007) all three would be
-     * hand-written.
+     * THE OVERLAY IS A NATIVE `<dialog>`, so its backdrop, its top layer, its focus trap, `Esc` and
+     * the focus returned to the trigger come from the browser. Only size and inner layout are set
+     * here — a hand-built modal would need a z-index and all of the above hand-written, without a
+     * bundler (ADR 0007).
+     *
+     * THE ONE THING `showModal()` DOES NOT BRING IS THE SCROLL LOCK, and this comment claimed it did
+     * until 016-004-0002: the page behind the backdrop scrolled with the wheel the whole time. It is
+     * locked below, on `html` rather than on `body`, because that is the element that scrolls — and
+     * with `scrollbar-gutter: stable` in the same rule, so the page does not jump sideways by the
+     * width of the scrollbar at the moment the overlay opens.
      *
      * THE GRID IS SIZED IN `rem` AND NOT IN COLUMNS, so one row holds as many images as the dialog
      * is wide. An image field is used at every window size, and a fixed column count would either
@@ -1985,8 +1991,8 @@
     /* The remove button sits on the thumbnail so the list stays as narrow as its images. */
     .admin-form__file-drop {
         position: absolute;
-        top: 0.125rem;
-        right: 0.125rem;
+        top: var(--admin-space-1);
+        right: var(--admin-space-1);
         width: 1.25rem;
         height: 1.25rem;
         border: 1px solid var(--admin-rule);
@@ -2037,14 +2043,35 @@
         opacity: 0.5;
     }
 
+    /*
+     * THE PAGE BEHIND THE OVERLAY HOLDS STILL. `:has` rather than a class the module sets, so the
+     * lock cannot survive a dialog that was closed by a path the module does not run through —
+     * `Esc` and the backdrop are the browser's, not the module's.
+     */
+    html:has(dialog[open]) {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+    }
+
     .admin-picker {
         width: min(52rem, 92vw);
         max-height: 86vh;
         border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-sm);
-        padding: var(--admin-space-4);
+        border-radius: var(--admin-radius-lg);
+        padding: var(--admin-space-5);
         color: var(--admin-text);
         background: var(--admin-surface);
+        box-shadow: var(--admin-shadow-overlay);
+    }
+
+    /*
+     * The grid's cells are `li`, so they carry `@layer base`'s padding and bottom rule until it is
+     * taken back — a line under every tile of a grid, the same oversight the tree carried.
+     */
+    .admin-picker__item,
+    .admin-form__file-item {
+        padding: 0;
+        border-bottom: 0;
     }
 
     .admin-picker__head {
@@ -2069,7 +2096,7 @@
 
     .admin-picker__crumb {
         border: 0;
-        padding: 0.125rem var(--admin-space-1);
+        padding: var(--admin-space-1);
         font: inherit;
         font-size: var(--admin-size-base);
         color: var(--admin-accent);
@@ -3168,8 +3195,21 @@
      * THE INDENT HANGS ON THE NESTED CONTAINER, not on a depth class. The markup nests, so one rule
      * indents every level and a tree ten deep needs no tenth rule.
      */
-    .admin-tree {
+    /*
+     * THE TREE IS A WHITE AREA LIKE EVERY OTHER (016-004-0002), the last view that still stood on
+     * the bare grey work surface. Same recipe as `admin-list__surface` and `admin-form__sheet`.
+     */
+    .admin-tree,
+    .admin-tree__empty {
         margin: var(--admin-space-5) 0 0;
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
+    }
+
+    .admin-tree {
+        padding: var(--admin-space-4);
     }
 
     .admin-tree__list {
@@ -3178,9 +3218,26 @@
         list-style: none;
     }
 
+    /*
+     * `@layer base` GIVES EVERY `li` A PADDING AND A BOTTOM RULE, and nothing here took it back —
+     * so until 016-004-0002 a line ran under every node and under the last child of every branch,
+     * which read as a table with missing cells rather than as a tree. The file manager's own tree
+     * neutralised it from the start (`admin-files__tree-item`); this one never did.
+     */
+    .admin-tree__node {
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    /*
+     * THE INDENT IS ON THE LEFT AND NOWHERE ELSE. `padding: var(--admin-space-5)` set all four
+     * sides, so every level also cost 1.5 rem above and below itself — a tree four deep carried
+     * twelve rem of nothing. The border is the second cue beside the indent: a level is readable
+     * from its guide line even where the indent alone would be ambiguous.
+     */
     .admin-tree__childs {
         margin: 0;
-        padding: var(--admin-space-5);
+        padding: 0 0 0 var(--admin-space-5);
         border-left: 1px solid var(--admin-rule);
     }
 
@@ -3188,7 +3245,26 @@
         display: flex;
         align-items: center;
         gap: var(--admin-space-2);
-        padding: var(--admin-space-1) 0;
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border-radius: var(--admin-radius-sm);
+    }
+
+    /*
+     * WHERE YOU ARE IS THE WHOLE ROW, NOT ONLY THE FOCUS RING (016-004-0002). The toggle's rule
+     * below already says the ring is "the only thing that says where you are when tabbing through
+     * a deep tree" — in a tree of fifty nodes a ring around one word is not enough, and the add and
+     * delete links of the same row are two more stops that look the same. Tinting the row makes the
+     * active node readable at a glance, and it rests on focus rather than on a class, so it is
+     * right for the keyboard without the server having to know which node that is.
+     */
+    .admin-tree__row:hover {
+        background: var(--admin-surface-sunken);
+    }
+
+    .admin-tree__row:focus-within {
+        background: var(--admin-surface-sunken);
+        outline: 2px solid var(--admin-focus);
+        outline-offset: -2px;
     }
 
     /*
@@ -3248,23 +3324,44 @@
 
     /*
      * A LEAF LINES UP WITH ITS SIBLINGS THAT HAVE A TOGGLE. Without the spacer a branch and a leaf
-     * on the same level would start at two different offsets and the level would stop reading as one.
+     * on the same level start at two different offsets and the level stops reading as one.
+     *
+     * THE SLOT HANGS ON THE ROW, NOT ON THE LABEL BEING FIRST (016-004-0002). It was
+     * `.admin-tree__label:first-child`, and `tree_controller.js` prepends the drag handle to the
+     * row — so the moment an editor may sort, the label was no longer first and every leaf slid
+     * left out of its level. Asking the row whether it has a toggle holds whatever the module puts
+     * in front.
+     *
+     * THE WIDTH IS THE TOGGLE'S OWN PLUS THE ROW'S GAP, so the two line up exactly rather than
+     * approximately; `1.25rem` is the toggle's width from its rule above.
      */
-    .admin-tree__node .admin-tree__row > .admin-tree__label:first-child {
-        margin: var(--admin-space-5);
+    .admin-tree__row:not(:has(.admin-tree__toggle))::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 1.25rem;
     }
 
     .admin-tree__label {
         color: var(--admin-text);
     }
 
-    .admin-tree__new,
+    /*
+     * `admin-tree__new` IS GONE SINCE 016-004-0002 — the action now sits in
+     * `admin-page-head__actions` on the heading's line, and it carries **no** class of its own there
+     * on purpose: a second class with a `margin` shorthand takes back the frame's `margin-left: auto`
+     * and drops the action next to the heading instead of at the right edge.
+     */
     .admin-tree__switch {
         margin: 0 0 var(--admin-space-2);
     }
 
-    .admin-tree__empty {
-        margin: var(--admin-space-5) 0 0;
+    /*
+     * THE SWITCH IS THE ONE LINK THAT WAS STILL THE BROWSER'S OWN BLUE (016-004-0002). The class is
+     * written by both views — `tree.html.twig` points at the list, `list.html.twig` at the tree —
+     * so one rule covers the pair.
+     */
+    .admin-tree__switch a {
+        color: var(--admin-accent);
     }
 
     /*
@@ -3302,6 +3399,7 @@
         margin: var(--admin-space-5) 0 0;
         padding: var(--admin-space-4) var(--admin-space-5);
         border: 1px solid var(--admin-danger);
+        border-radius: var(--admin-radius-lg);
         background: var(--admin-danger-surface);
         color: var(--admin-danger-text);
     }
