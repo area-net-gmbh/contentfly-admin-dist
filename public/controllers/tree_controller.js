@@ -169,9 +169,22 @@ export default class extends Controller {
         });
     }
 
+    /*
+     * THE SNAPSHOT CARRIES NO HANDLES (000-000-0008). Until here `start()` simply took
+     * `this.element.innerHTML`, and by then the handles are long since in the tree: `connect()`
+     * put them there. So `innerHTML` serialised them along, and `revert()` put them back — as
+     * spans WITHOUT the `dragstart` and `dragend` listeners, because listeners are not
+     * serialised. `addHandles()` then skips every row that already has a handle, so it attached
+     * no new one either. The result: after a refused move the handles looked operable but only
+     * answered again after a reload — in exactly the moment somebody tries once more.
+     *
+     * The snapshot is meant to hold the tree as the server delivered it, not as this module
+     * extended it. That is the same line `disconnect()` draws above: a handle in a snapshot
+     * restored without the module is a grab affordance that does nothing.
+     */
     start(event, node) {
         this.dragging = node;
-        this.snapshot = this.element.innerHTML;
+        this.snapshot = this.markupWithoutHandles();
 
         if (event.dataTransfer !== null) {
             event.dataTransfer.effectAllowed = 'move';
@@ -386,6 +399,15 @@ export default class extends Controller {
         this.snapshot = null;
         this.say(answer.text, true);
         this.addHandles();
+    }
+
+    /* The tree's markup without this module's own handles — see `start()`. */
+    markupWithoutHandles() {
+        const copy = this.element.cloneNode(true);
+
+        copy.querySelectorAll('.admin-tree__handle').forEach((handle) => handle.remove());
+
+        return copy.innerHTML;
     }
 
     revert() {
