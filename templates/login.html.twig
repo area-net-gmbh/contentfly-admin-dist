@@ -17,12 +17,26 @@
     NO STIMULUS, for the same reason as before: the mask has no interactive widget, so it
     declares no `controllers` and the layout leaves the library unloaded. Loading it to do
     nothing is still loading it.
+
+    THE PROJECT'S LOGO APPEARS HERE WHEN THERE IS ONE (016-003-0004), from the same `brand.logo`
+    the sidebar uses — `Auth\LoginScreen` already hands `brand` to this template. Without the
+    option the mask looks exactly as it did: no placeholder, no empty frame, no line that takes
+    space. The sidebar's reasoning for the light plate does not apply, because the mask has no
+    dark surface to put a logo on.
+
+    THE SUBMIT CARRIES `admin-button--primary` BESIDE ITS OWN CLASS, and `login__submit` stays in
+    the stylesheet with it: `tools/harness-auth-pruefen.php:433` loads the linked stylesheet and
+    checks that the literal `.login__submit` occurs in it. That is the proof the mask really gets
+    its own stylesheet, so the rule may shrink to what is mask-specific but must not disappear.
 #}{% extends 'layout.html.twig' %}
 
 {% block bodyAttributes %} class="login-page"{% endblock %}
 
 {% block content %}
 <main class="login">
+{% if brand.logo %}
+    <p class="login__brand"><img class="login__logo" src="{{ brand.logo }}" alt="{{ title }}"></p>
+{% endif %}
     <h1 class="login__title">{{ title }}</h1>
 
     {% if error %}
@@ -51,7 +65,7 @@
                autocomplete="current-password"
                required>
 
-        <button class="login__submit" type="submit">Anmelden</button>
+        <button class="login__submit admin-button admin-button--primary" type="submit">Anmelden</button>
     </form>
 </main>
 {% endblock %}

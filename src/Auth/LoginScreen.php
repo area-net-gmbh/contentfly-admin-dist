@@ -129,8 +129,11 @@ final class LoginScreen
             'action'     => $prefix.'/login',
             'stylesheet' => $this->manager->assetUrl('admin.css'),
             /*
-             * NUR FUER DAS FAVICON IM `<head>`. Die Maske hat keine Seitenleiste, also kein
-             * Logo — aber einen Browser-Tab (016-002-0003).
+             * FUER DAS FAVICON IM `<head>` UND SEIT 016-003-0004 AUCH FUER DAS LOGO. Die Maske hat
+             * keine Seitenleiste, aber einen Browser-Tab (016-002-0003) — und sie ist die erste
+             * Seite, die jemand sieht, also steht das Zeichen des Projekts dort ueber dem
+             * Anmeldeformular. Gesetzt ist nichts, wenn `brand.logo` nichts ist: das Template
+             * rendert den Absatz dann gar nicht.
              */
             'brand'      => $this->manager->getBrand(),
             'importmap'  => Importmap::scriptTag($this->manager),
