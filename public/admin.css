@@ -27,9 +27,10 @@
  * das jemand entschieden haette. Mit `@layer` steht die Rangfolge einmal hier, und eine Regel
  * in `components` schlaegt eine in `base`, egal wo im File sie steht.
  *
- * `layout` UND `utilities` SIND HEUTE LEER und stehen trotzdem schon in der Reihe. Ihre
- * Position ist die Aussage; sie spaeter einzuschieben hiesse, die Rangfolge aller bestehenden
- * Regeln zu verschieben. Gefuellt werden sie in 016-002 (Gerüst) und 016-003 (Komponenten).
+ * `utilities` IST HEUTE LEER und steht trotzdem schon in der Reihe. Ihre Position ist die
+ * Aussage; sie spaeter einzuschieben hiesse, die Rangfolge aller bestehenden Regeln zu
+ * verschieben. `layout` stand hier bis 000-000-0010 ebenfalls als leer — gefuellt wurde sie
+ * mit 016-002 (Geruest), `components` mit 016-003.
  *
  * ZU WISSEN FUER EIN PROJEKT: Regeln, die ein Projekt selbst schreibt, stehen in KEINER
  * Schicht — und ungeschichtete Regeln schlagen jede geschichtete. Ein Projekt gewinnt also
@@ -128,7 +129,6 @@
         --admin-success-text: #11603A;
         --admin-notice-surface: #FDF0EC;
         --admin-notice-rule: #E43E16;
-        --admin-draft-text: #8A3A12;
 
         /*
          * ABSTAENDE ALS LEITER, nicht als freie Zahlen. Vier Pixel Grundschritt; wer einen
@@ -153,7 +153,7 @@
          * Verzeichnis mit Schriftdateien, das mitverwaltet werden muesste. Der Stack trifft
          * auf jeder Zielplattform eine Schrift, die der Leser ohnehin gewohnt ist.
          */
-        --admin-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --admin-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         --admin-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
         --admin-size-xs: 0.75rem;
@@ -208,7 +208,7 @@
         margin: 0;
         background: var(--admin-background);
         color: var(--admin-text);
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: var(--admin-font);
         line-height: var(--admin-leading-normal);
     }
 
@@ -3104,7 +3104,7 @@
     .admin-file__address {
         display: block;
         overflow-wrap: anywhere;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--admin-font-mono);
         font-size: var(--admin-size-base);
     }
 
@@ -3187,7 +3187,7 @@
 
     .admin-file__variant-alias {
         margin: var(--admin-space-2) 0 0;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-family: var(--admin-font-mono);
         font-size: var(--admin-size-sm);
     }
 

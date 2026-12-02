@@ -62,7 +62,6 @@ final class TokenStyle
         '--admin-success-text',
         '--admin-notice-surface',
         '--admin-notice-rule',
-        '--admin-draft-text',
         '--admin-space-1',
         '--admin-space-2',
         '--admin-space-3',
