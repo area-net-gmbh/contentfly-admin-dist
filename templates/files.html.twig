@@ -178,6 +178,12 @@
             </div>
             </div>
 {% else %}
+{% if mayWrite %}
+            <p class="admin-message admin-message--notice" id="hinweis-umbenennen" role="note">Umbenennen
+                ändert nur den Namen in dieser Übersicht — die öffentliche Adresse der Datei
+                funktioniert danach nicht mehr, bis die Datei wieder ihren alten Namen trägt.
+                Wer eine solche Adresse weitergegeben hat, benennt besser nicht um.</p>
+{% endif %}
             <div class="admin-files__surface">
             <table class="admin-files__table">
                 <thead>
@@ -224,7 +230,8 @@
                                 <input type="hidden" name="{{ folderField }}" value="{{ folder ?? '' }}">
                                 <label class="admin-files__action-label" for="name-{{ file.id }}">Name</label>
                                 <input class="admin-files__action-input" id="name-{{ file.id }}"
-                                       type="text" name="name" value="{{ file.name }}" required>
+                                       type="text" name="name" value="{{ file.name }}" required
+                                       aria-describedby="hinweis-umbenennen">
                                 <button class="admin-files__action-button admin-button" type="submit">Umbenennen</button>
                             </form>
 {% if moveTargets is not null %}
