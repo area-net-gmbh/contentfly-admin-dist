@@ -2511,18 +2511,43 @@
      * than a percentage, because a folder name does not get longer when the window does.
      *
      * THE TREE COLUMN MAY BE ABSENT. An editor who may read files but not folders gets no tree at all
-     * (ADR 0019), so the layout must not reserve space for it — `grid-template-columns` is therefore
-     * set on the container that has it and the single-column case is the default.
+     * (ADR 0019), so the layout must not reserve space for it — the two-track definition hangs on
+     * `:has(.admin-files__tree)` and the single track below covers every other case. Since
+     * 016-004-0003 that single track is declared rather than implied; the four combinations of
+     * width and tree are spelled out at the rule.
+     */
+    /*
+     * `minmax(0, 1fr)` AND NOT `1fr`, IN BOTH CASES (016-004-0003). A `1fr` track carries
+     * `min-width: auto`, so its content can push it wider than the grid — and here it did: at
+     * 480 px the file list's min-content was 575 px and the whole page scrolled sideways with it,
+     * the sticky sidebar included. The same consideration is already written twice in this file,
+     * for `.admin-shell` and `.admin-shell__column`; this view never got it.
+     *
+     * THE SINGLE-COLUMN CASE NEEDS IT TOO, and that is why the declaration stands here and not
+     * only in the media query. Below 48 rem there used to be no `grid-template-columns` at all, so
+     * the one implicit track was sized from content — which is exactly the narrow screen the
+     * overflow was measured on. Declaring the single column is what closes that case. The four
+     * combinations: below 48 rem with or without the tree, and 48 rem and up without it, all take
+     * the single track here; only 48 rem and up *with* the tree takes the two-track definition
+     * below, which is the one case that needs it.
+     *
+     * WHAT PUSHED IT IS THE UPLOAD ZONE'S FILE FIELD, not the table. `<input type="file">` cannot
+     * be made narrower than its own button, and `min-width: 0` does not lower the min-content it
+     * contributes to a track that asks for one. The table is out of the sum since 016-004-0001:
+     * it sits in `.admin-files__surface`, whose `overflow: auto` makes its min-content zero. So
+     * the table keeps scrolling sideways inside its own white area — that is the answer this task
+     * chose over reflowing the rows, for the reason the list view states at its own narrow rule.
      */
     .admin-files__layout {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--admin-space-5);
         align-items: start;
     }
 
     @media (min-width: 48rem) {
         .admin-files__layout:has(.admin-files__tree) {
-            grid-template-columns: 14rem 1fr;
+            grid-template-columns: 14rem minmax(0, 1fr);
         }
     }
 
@@ -2621,6 +2646,17 @@
      * because it is the same design value and a project that changes one means both.
      */
     .admin-files__surface {
+        /*
+         * `relative` SO THE SCROLL CONTAINER IS ALSO THE CONTAINING BLOCK (016-004-0003). An
+         * absolutely positioned descendant is clipped by an ancestor's `overflow` only when that
+         * ancestor is positioned — and the row actions' screen-reader label is
+         * `position: absolute` with no offsets (`admin-files__action-label`), so it kept its static
+         * position inside the scrolled table and reached past the viewport with it. One pixel wide,
+         * and it still stretched the page: measured at 320 px, `scrollWidth` 390 against
+         * `clientWidth` 320, with that label as the outermost element. It does not show at 480 px,
+         * which is why the first measurement of this task did not catch it.
+         */
+        position: relative;
         max-height: var(--admin-list-max-height);
         overflow: auto;
         background: var(--admin-surface);
