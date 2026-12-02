@@ -90,15 +90,27 @@
     THE REPORT OF A FINISHED ACTION STANDS ABOVE THE BAR. `BulkController` redirects back here
     with the action, two counts and at most a few ids, and `ListController::report()` composes the
     sentence — the URL never carries prose.
+
+    THE HEADING AND THE MAIN ACTION SHARE ONE LINE (016-003-0001). `admin-page-head` is the frame;
+    `<h1>` stays a bare tag without a class, because `tools/harness-admin-pruefen.php` looks for
+    the literal string `<h1>` and two other gates for `<h1>` plus the label.
+
+    THE TABLE SITS IN `admin-list__surface`, THE WHITE AREA. The wrapper is a plain `<div>` and
+    carries no name any gate reads — the table's own classes are untouched, which is what the three
+    warnings above are about. The empty state uses the same wrapper, so a list without records is
+    the same area with other content and not a hole in the page.
 #}{% extends 'layout.html.twig' %}
 
 {% block bodyAttributes %} class="admin"{% endblock %}
 
 {% block content %}
 <main class="admin__main">
-    <h1>{{ entityLabel }}</h1>
-
-    <p class="admin-list__new"><a href="{{ newUrl }}">Neuer Datensatz</a></p>
+    <div class="admin-page-head">
+        <h1>{{ entityLabel }}</h1>
+        <p class="admin-page-head__actions admin-list__new">
+            <a class="admin-button admin-button--primary" href="{{ newUrl }}">Neuer Datensatz</a>
+        </p>
+    </div>
 
 {% if treeUrl %}
     <p class="admin-tree__switch"><a href="{{ treeUrl }}">Als Baum anzeigen</a></p>
@@ -148,20 +160,36 @@
         </p>
 {% endfor %}
         <p class="admin-list__filter-actions">
-            <button type="submit">Anwenden</button>
 {% if queryForm.resetUrl %}
             <a class="admin-list__filter-reset" href="{{ queryForm.resetUrl }}">Zurücksetzen</a>
 {% endif %}
+            <button class="admin-button admin-button--primary" type="submit">Anwenden</button>
         </p>
     </form>
 {% endif %}
 
 {% if rows is empty %}
+{#
+    THE EMPTY STATE IS NAMED, AND ITS TWO SENTENCES ARE FIXED TEXT. `tools/harness-liste-pruefen.php`
+    reads both of them literally (`:357`, `:492`, `:559`) — they say *which* kind of empty this is,
+    and that is the whole reason the filter bar stays on the page above. Only the frame around them
+    changed in 016-003-0001.
+#}
+    <div class="admin-list__surface">
+        <div class="admin-empty">
 {% if queryForm and queryForm.active %}
-    <p class="admin__hint">Kein Datensatz passt zu dieser Einschränkung.</p>
-{% else %}
-    <p class="admin__hint">Für diese Entität gibt es noch keine Datensätze.</p>
+            <p class="admin-empty__title">Kein Datensatz passt zu dieser Einschränkung.</p>
+            <p class="admin-empty__hint">Die Einschränkung lässt sich oben ändern oder zurücknehmen.</p>
+{% if queryForm.resetUrl %}
+            <a class="admin-button" href="{{ queryForm.resetUrl }}">Einschränkung zurücknehmen</a>
 {% endif %}
+{% else %}
+            <p class="admin-empty__title">Für diese Entität gibt es noch keine Datensätze.</p>
+            <p class="admin-empty__hint">Der erste entsteht über „Neuer Datensatz“ oben rechts.</p>
+            <a class="admin-button admin-button--primary" href="{{ newUrl }}">Neuer Datensatz</a>
+{% endif %}
+        </div>
+    </div>
 {% else %}
 {% if selection %}
     <form class="admin-list__bulk" method="post" action="{{ selection.action }}"
@@ -169,6 +197,7 @@
         <input type="hidden" name="{{ selection.tokenField }}" value="{{ selection.token }}">
         <input type="hidden" name="query" value="{{ selection.query }}">
 {% endif %}
+    <div class="admin-list__surface">
     <table class="admin-list">
         <thead>
             <tr>
@@ -218,20 +247,21 @@
 {% endfor %}
         </tbody>
     </table>
+    </div>
 {% if selection %}
         <div class="admin-list__bulk-bar" data-admin-list-select-target="bar">
             <span class="admin-list__bulk-count" aria-live="polite"
                   data-admin-list-select-target="count">Keine Zeile markiert</span>
-            <button type="submit" class="admin-list__bulk-delete"
+            <button type="submit" class="admin-list__bulk-delete admin-button admin-button--danger"
                     name="{{ selection.actionField }}" value="{{ selection.delete }}">Löschen</button>
 {% for action in rowActions %}{% if action.bulk %}
-            <button type="submit" class="admin-list__bulk-action{% if action.icon %} admin-list__bulk-action--icon{% endif %}"
+            <button type="submit" class="admin-list__bulk-action admin-button{% if action.icon %} admin-list__bulk-action--icon{% endif %}"
                     formaction="{{ action.url }}" formmethod="post" data-turbo="false"
                     {% if action.icon %}data-icon="{{ action.icon }}" {% endif %}>{{ action.label }}</button>
 {% endif %}{% endfor %}
 {% if selection.fields is not empty %}
             <details class="admin-list__bulk-change">
-                <summary>Ein Feld ändern</summary>
+                <summary class="admin-button">Ein Feld ändern</summary>
 {% for field in selection.fields %}
                 <p class="admin-list__bulk-field">
                     <label for="bulk-{{ field.property }}">
@@ -258,7 +288,8 @@
                 </p>
 {% endfor %}
                 <p class="admin-list__bulk-apply">
-                    <button type="submit" name="{{ selection.actionField }}"
+                    <button class="admin-button admin-button--primary" type="submit"
+                            name="{{ selection.actionField }}"
                             value="{{ selection.change }}">Auf die Markierten anwenden</button>
                 </p>
             </details>
@@ -273,12 +304,12 @@
 {% else %}
         <span class="admin-pager__step admin-pager__step--off" aria-disabled="true">Zurück</span>
 {% endif %}
-        <span class="admin-pager__state">Seite {{ pagination.page }} von {{ pagination.pages }} · {{ pagination.total }} Datensätze</span>
 {% if pagination.nextUrl %}
         <a class="admin-pager__step" href="{{ pagination.nextUrl }}" rel="next">Weiter</a>
 {% else %}
         <span class="admin-pager__step admin-pager__step--off" aria-disabled="true">Weiter</span>
 {% endif %}
+        <span class="admin-pager__state">Seite {{ pagination.page }} von {{ pagination.pages }} · {{ pagination.total }} Datensätze</span>
     </nav>
 {% endif %}
 </main>

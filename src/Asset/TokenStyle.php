@@ -92,6 +92,7 @@ final class TokenStyle
         '--admin-shadow-overlay',
         '--admin-brand-logo-max-height',
         '--admin-layer-drawer',
+        '--admin-list-max-height',
         '--admin-field-max',
         '--admin-sidebar-width',
         '--admin-topbar-height',

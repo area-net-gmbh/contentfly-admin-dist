@@ -190,6 +190,13 @@
          * Top Layer liegt.
          */
         --admin-layer-drawer: 30;
+        /*
+         * HOW TALL A LIST MAY GET BEFORE IT SCROLLS INSIDE ITS OWN AREA (016-003-0001). It is the
+         * cap that makes the sticky table head work at all — `.admin-list__surface` says why in
+         * full. `dvh` for the reason the sidebar gives: `vh` on a mobile browser means the height
+         * without the collapsed address bar.
+         */
+        --admin-list-max-height: 70dvh;
         --admin-field-max: 38rem;
         --admin-sidebar-width: 15.5rem;
         --admin-topbar-height: 3.5rem;
@@ -787,6 +794,118 @@
     }
 
     /*
+     * THE ONE BUTTON (016-003-0001).
+     *
+     * SCOPED TO A CLASS, NOT TO `button`. A rule on the bare element would reach into every
+     * control of every view — the same reason the sign-in mask is scoped to `.login*` and the
+     * form to `.admin-form*`. A template opts in by writing the class, which is also why this
+     * block can be shared by a link, a `<button>` and a `<summary>` without any of them
+     * inheriting it by accident.
+     *
+     * `font: inherit` IS LOAD-BEARING on a `<button>`: a form control does not inherit the page's
+     * font family or size from `body`, so without this line the one button renders in the
+     * browser's own UI font next to a link that does not.
+     *
+     * THE DEFAULT IS THE OUTLINED ONE, not the filled one. A list page carries half a dozen
+     * controls; if each were filled with the brand red, none of them would be the main action
+     * any more. `--primary` is therefore the exception and appears once per view.
+     */
+    .admin-button {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--admin-space-2);
+        padding: var(--admin-space-2) var(--admin-space-4);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+        color: var(--admin-text);
+        font: inherit;
+        font-size: var(--admin-size-base);
+        font-weight: var(--admin-weight-medium);
+        line-height: var(--admin-leading-tight);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .admin-button:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-button:focus-visible {
+        outline: 2px solid var(--admin-focus);
+        outline-offset: 2px;
+    }
+
+    .admin-button--primary {
+        border-color: var(--admin-accent);
+        background: var(--admin-accent);
+        color: var(--admin-accent-contrast);
+    }
+
+    /*
+     * THE DESTRUCTIVE BUTTON IS NEVER FILLED, and that is half of the answer to the conflict the
+     * token layer names: with a red accent, a filled red "save" and a filled red "delete" would
+     * be the same picture with opposite consequences. Filled stays reserved for the main action,
+     * the destructive one is outlined — and it carries a mark that does not depend on colour at
+     * all, which is the other half.
+     */
+    .admin-button--danger {
+        border-color: var(--admin-danger);
+        background: var(--admin-danger-surface);
+        color: var(--admin-danger-text);
+    }
+
+    .admin-button--danger::before {
+        content: "\2715";
+        font-weight: var(--admin-weight-bold);
+    }
+
+    .admin-button[disabled] {
+        color: var(--admin-muted);
+        filter: none;
+        cursor: not-allowed;
+    }
+
+    /*
+     * HEADING AND MAIN ACTION ON ONE LINE (016-003-0001). Before this the action sat in a row of
+     * its own below the heading and cost a line height without adding anything.
+     *
+     * `margin-left: auto` ON THE ACTION GROUP AND NOT `justify-content: space-between` on the
+     * frame: anything that appears between heading and action — the record's state on the form
+     * page, story 016-003-0002 — then stays with the heading instead of travelling right with
+     * the buttons.
+     */
+    .admin-page-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--admin-space-3);
+        margin-bottom: var(--admin-space-5);
+    }
+
+    /*
+     * THE ACCENT UNDERLINE UNDER `h1` GOES, BUT ONLY HERE. The rule in `@layer base` comes from
+     * the proof page of 001-007; the target design carries the heading plain, because the white
+     * area below it is what separates the heading from the content now. It is neutralised in this
+     * frame instead of being deleted from `base`, which would restyle the home page, the files
+     * view and the tree in a task about the list. Those views get this frame as they are
+     * converted; the base rule is retired once the last one has it.
+     */
+    .admin-page-head > h1 {
+        margin: 0;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .admin-page-head__actions {
+        display: flex;
+        align-items: center;
+        gap: var(--admin-space-2);
+        margin: 0;
+        margin-left: auto;
+    }
+
+    /*
      * THE LIST VIEW (story 002-003).
      *
      * The table is allowed to be wider than the page and scrolls on its own rather than squeezing
@@ -797,32 +916,101 @@
      * `ListController::cell()` therefore hands the full value over — cutting it in PHP would lose
      * it for everyone. The cell caps its width and ends in an ellipsis instead, so one `textarea`
      * cannot push the remaining columns off the screen.
+     *
+     * THE TABLE SITS ON A WHITE AREA SINCE 016-003-0001. `--admin-background` is the grey work
+     * surface; the list is a sheet on it, and the sheet is this wrapper, not the table — a table
+     * cannot be given a radius that actually clips its own corner cells.
      */
+    /*
+     * THE AREA IS THE SCROLL PANE, AND THAT IS ONE DECISION ANSWERING THREE THINGS AT ONCE —
+     * the area stays whole, the table scrolls sideways, and the head stays visible. Written out,
+     * because the obvious arrangement fails and looks like it works:
+     *
+     * `position: sticky` sticks inside the nearest scrolling ancestor. Leave this wrapper without
+     * `overflow` and the document is that ancestor, so the head follows the reader down the page —
+     * but then nothing catches a table wider than the page either: with six UUID columns it ran
+     * past the area's own right edge to the window edge and took the whole page into horizontal
+     * scrolling, sticky sidebar included. Give the wrapper `overflow-x` alone and the opposite
+     * happens: it becomes the sticky ancestor, never scrolls vertically, and the head sits at the
+     * top of the table for ever — implemented and doing nothing.
+     *
+     * `overflow: auto` plus a cap is the arrangement where both hold. The table scrolls inside the
+     * sheet in both directions, the sheet is the sticky ancestor and does scroll vertically, so
+     * the head stays at its top edge. The cap is a token because it is a design value and a
+     * project may want another one; `dvh` for the reason the sidebar gives.
+     *
+     * THE CAP ONLY CAPS. A list of five rows is five rows tall — `max-height` does not stretch
+     * anything, so a short list is still a short sheet.
+     */
+    .admin-list__surface {
+        max-height: var(--admin-list-max-height);
+        overflow: auto;
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
+    }
+
     .admin-list {
         width: 100%;
-        border-collapse: collapse;
-        font-size: var(--admin-size-md);
+        /*
+         * `separate` AND NOT `collapse`, which it was until 016-003-0001. A collapsed border
+         * belongs to the table, not to the cell, and a sticky `<th>` leaves its collapsed border
+         * behind when it detaches — the head would scroll down the page without its bottom line.
+         * `border-spacing: 0` keeps the layout identical to the collapsed one.
+         */
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: var(--admin-size-base);
+    }
+
+    /*
+     * ALL THREE HEAD CELLS STICK, NOT ONLY THE SORTABLE ONES. The selection and the action column
+     * carry classes of their own — the gate reasons for that are two paragraphs down — and when
+     * only `.admin-list__head` was sticky, those two cells scrolled away and left the rows
+     * underneath showing through at both ends of the stuck head. The tint and the line are what
+     * make a stuck cell opaque, so they belong to all three; only the typography below is about
+     * being a column title.
+     */
+    .admin-list__head,
+    .admin-list__select-head,
+    .admin-list__action-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--admin-surface-sunken);
+        border-bottom: 1px solid var(--admin-rule);
     }
 
     .admin-list__head {
-        padding: var(--admin-space-2) var(--admin-space-3);
-        border-bottom: 2px solid var(--admin-accent);
+        padding: var(--admin-space-3) var(--admin-space-4);
         text-align: left;
+        font-size: var(--admin-size-sm);
         font-weight: var(--admin-weight-bold);
+        color: var(--admin-text-soft);
         white-space: nowrap;
     }
 
     .admin-list__row:hover {
-        background: var(--admin-rule);
+        background: var(--admin-surface-sunken);
     }
 
     .admin-list__cell {
         max-width: 24rem;
-        padding: var(--admin-space-2) var(--admin-space-3);
+        padding: var(--admin-space-3) var(--admin-space-4);
         border-bottom: 1px solid var(--admin-rule);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /*
+     * THE LAST ROW HAS NO LINE, because the wrapper's own edge is already there. Written as
+     * `> *` so it reaches the selection and action cells too, which carry their own border rules
+     * further down for the reason stated there.
+     */
+    .admin-list__row:last-child > * {
+        border-bottom: 0;
     }
 
     /*
@@ -846,39 +1034,59 @@
         outline-offset: 2px;
     }
 
+    /*
+     * EVERY SORTABLE COLUMN CARRIES A MARKER, NOT ONLY THE SORTED ONE (016-003-0001). The marker
+     * is what says the head is a control at all; before this, an unsorted column looked like
+     * plain text and the reader had to try it. `aria-sort` on the `th` carries the same statement
+     * for anyone not looking at the screen — one source, two renderings.
+     *
+     * THE DISTANCE IS A MARGIN AND NOT A SPACE IN `content`. A space is as wide as the font draws
+     * it, which at this size is about four pixels, and it could not be changed in one place — the
+     * value would stand three times as an invisible character inside the rules.
+     *
+     * THE ACTIVE DIRECTION IS IN TEXT COLOUR, NOT THE ACCENT. With a red accent, a red arrow in
+     * the head would read as a warning; the head is already distinguished by being the only one
+     * whose arrow is not muted.
+     */
+    .admin-list__sort::after {
+        margin-left: var(--admin-space-2);
+        content: "\2195";
+        color: var(--admin-muted);
+    }
+
     .admin-list__sort--ascending::after {
-        content: " \2191";
-        color: var(--admin-accent);
+        content: "\2191";
+        color: var(--admin-text);
     }
 
     .admin-list__sort--descending::after {
-        content: " \2193";
-        color: var(--admin-accent);
+        content: "\2193";
+        color: var(--admin-text);
     }
 
     .admin-pager {
         display: flex;
-        gap: var(--admin-space-4);
+        gap: var(--admin-space-3);
         align-items: center;
-        margin: var(--admin-space-4);
-        font-size: var(--admin-size-md);
+        margin: var(--admin-space-4) 0 0;
+        font-size: var(--admin-size-base);
     }
 
     .admin-pager__step {
-        padding: var(--admin-space-1) var(--admin-space-3);
+        padding: var(--admin-space-2) var(--admin-space-3);
         border: 1px solid var(--admin-rule);
         border-radius: var(--admin-radius-sm);
-        color: var(--admin-accent);
+        background: var(--admin-surface);
+        color: var(--admin-text);
         text-decoration: none;
     }
 
     .admin-pager__step:hover {
         filter: brightness(var(--admin-hover-dim));
-        background: var(--admin-rule);
     }
 
     .admin-pager__step:focus-visible {
-        outline: 2px solid var(--admin-accent);
+        outline: 2px solid var(--admin-focus);
         outline-offset: 2px;
     }
 
@@ -887,14 +1095,22 @@
      * page; only the colour says that there is nothing to click.
      */
     .admin-pager__step--off {
-        padding: var(--admin-space-1) var(--admin-space-3);
+        padding: var(--admin-space-2) var(--admin-space-3);
         border: 1px solid var(--admin-rule);
         border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface-sunken);
         color: var(--admin-muted);
     }
 
+    /*
+     * THE PAGE COUNT SITS AT THE FAR END, not between the two steps. "Back" and "Next" belong
+     * together as one pair; a sentence wedged between them made the reader's eye cross it to get
+     * from one to the other.
+     */
     .admin-pager__state {
+        margin-left: auto;
         color: var(--admin-muted);
+        font-size: var(--admin-size-sm);
     }
 
     /*
@@ -1015,16 +1231,19 @@
         outline-offset: 2px;
     }
 
-    /* The entry points between list and form. */
+    /*
+     * The entry points between list and form. Since 016-003-0001 this sits inside
+     * `.admin-page-head__actions` on the heading's line, so it carries no margin of its own.
+     */
 
     .admin-list__new {
-        margin: 0 0 var(--admin-space-4);
+        margin: 0;
     }
 
     .admin-list__action-head,
     .admin-list__action {
         width: 1%;
-        padding: var(--admin-space-2) var(--admin-space-3);
+        padding: var(--admin-space-3) var(--admin-space-4);
         border-bottom: 1px solid var(--admin-rule);
         text-align: right;
         white-space: nowrap;
@@ -1603,15 +1822,26 @@
      * control reachable at any width without the layout knowing how many there are.
      */
 
+    /*
+     * IT IS ITS OWN WHITE AREA ABOVE THE TABLE (016-003-0001) — the second sheet on the grey work
+     * surface, so filter row, table and pager are three separable things rather than one block of
+     * controls.
+     *
+     * ALIGNED AT THE TOP, NOT AT THE BOTTOM. A field with a hint line is taller than one without;
+     * aligned at the bottom edge the controls then slide against each other. The labels sit on one
+     * line, and that is the line the reader sees.
+     */
     .admin-list__filter {
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-end;
+        align-items: flex-start;
         gap: var(--admin-space-3) var(--admin-space-4);
         margin: 0 0 var(--admin-space-4);
-        padding: var(--admin-space-3) var(--admin-space-4);
+        padding: var(--admin-space-4) var(--admin-space-5);
+        background: var(--admin-surface);
         border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-sm);
+        border-radius: var(--admin-radius-lg);
+        box-shadow: var(--admin-shadow-sm);
     }
 
     .admin-list__filter-field,
@@ -1622,15 +1852,47 @@
         margin: 0;
     }
 
+    /*
+     * THE ACTIONS LINE UP WITH THE CONTROLS, NOT WITH THEIR LABELS. The fields align at the top
+     * (otherwise the field with a hint line slips), so their controls start one label line lower —
+     * and that is the line this group is pushed down by.
+     *
+     * "APPLY" IS THE RIGHTMOST THING IN THE BAR, with "reset" to its left. The other way round
+     * put the undo exactly where the eye looks for the confirmation.
+     */
     .admin-list__filter-actions {
         flex-direction: row;
         align-items: center;
-        gap: var(--admin-space-4);
+        gap: var(--admin-space-3);
+        margin-left: auto;
+        padding-top: var(--admin-space-5);
     }
 
     .admin-list__filter-field > label {
-        color: var(--admin-muted);
+        color: var(--admin-text-soft);
+        font-size: var(--admin-size-sm);
+        font-weight: var(--admin-weight-medium);
+    }
+
+    /*
+     * THE CONTROLS OF THE BAR, scoped to it rather than written as a rule on `input`/`select` —
+     * the form view has its own `.admin-form__control` and must not be reached from here.
+     */
+    .admin-list__filter-field > input,
+    .admin-list__filter-field > select {
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+        color: inherit;
+        font: inherit;
         font-size: var(--admin-size-base);
+    }
+
+    .admin-list__filter-field > input:focus-visible,
+    .admin-list__filter-field > select:focus-visible {
+        outline: 2px solid var(--admin-focus);
+        outline-offset: 1px;
     }
 
     .admin-list__filter-hint {
@@ -1639,7 +1901,8 @@
     }
 
     .admin-list__filter-reset {
-        font-size: var(--admin-size-base);
+        color: var(--admin-muted);
+        font-size: var(--admin-size-sm);
     }
 
     /*
@@ -1648,12 +1911,19 @@
      * WIDER THAN A FILTER, because what goes in is a phrase and not a choice. It is the only control
      * in the bar whose content the reader types, so it is the only one that needs room; the growth is
      * capped so that an entity with several filters does not push them onto their own line.
+     *
+     * IT USED TO SAY `flex: 1 1 14rem` AND THAT SET THE HEIGHT, not the width — the box is a flex
+     * item of `.admin-list__filter-field`, which runs in the **column** direction, so the basis
+     * applied to the main axis and the search box stood fourteen rem tall. The fault predates
+     * 016-003-0001; it only became visible once the bar became a white area with an edge. The
+     * width now sits where a width belongs, and `max-width: 100%` is what keeps it inside the bar
+     * on a narrow screen without a second media query.
      */
 
     .admin-list__filter input[type="search"] {
-        flex: 1 1 14rem;
-        min-width: 12rem;
-        max-width: 22rem;
+        flex: none;
+        width: 18rem;
+        max-width: 100%;
     }
 
     /*
@@ -1668,7 +1938,7 @@
     .admin-list__select-head,
     .admin-list__select {
         width: 1%;
-        padding: var(--admin-space-2) var(--admin-space-3);
+        padding: var(--admin-space-3) var(--admin-space-4);
         border-bottom: 1px solid var(--admin-rule);
         text-align: center;
     }
@@ -1676,16 +1946,23 @@
     .admin-list__bulk-bar {
         display: flex;
         align-items: center;
-        gap: var(--admin-space-4);
-        margin: var(--admin-space-3) 0 0;
-        padding: var(--admin-space-2) var(--admin-space-3);
+        gap: var(--admin-space-3);
+        margin: var(--admin-space-4) 0 0;
+        padding: var(--admin-space-3) var(--admin-space-4);
+        background: var(--admin-surface);
         border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-sm);
+        border-radius: var(--admin-radius-md);
+        box-shadow: var(--admin-shadow-sm);
     }
 
+    /*
+     * THE COUNT PUSHES THE ACTIONS TO THE RIGHT. It is the statement the bar exists for — "two
+     * records selected" — and the buttons that act on it belong at the end of the line, in the
+     * same place the main action sits everywhere else.
+     */
     .admin-list__bulk-count {
-        color: var(--admin-muted);
-        font-size: var(--admin-size-base);
+        margin-right: auto;
+        font-weight: var(--admin-weight-medium);
     }
 
     /*
@@ -1695,9 +1972,10 @@
      * style of their own would make a project's action look more important than the admin's own
      * two, and nothing here knows whether it is.
      *
-     * THE ROW BUTTON ONLY NEEDS SPACING. Its cell is `white-space: nowrap` and already holds the
-     * edit link, so the gap is the whole job; the cell grows with the number of actions, which is
-     * the project's decision and not this file's to limit.
+     * THE ROW BUTTON IS A SMALL OUTLINED CONTROL since 016-003-0001, and still not `.admin-button`:
+     * its cell holds one or more of them beside the edit link, and the shared button's padding
+     * would make the action column the widest one in the table. The look is the outlined button's,
+     * one size down.
      *
      * NO RULE FOR `--icon` AND NO GLYPH ANYWHERE. This package ships no icon set — the same reason
      * the sort marker is a pseudo-element and the file type is centred text. `data-icon` and the
@@ -1706,7 +1984,24 @@
      */
 
     .admin-list__action-run {
-        margin: var(--admin-space-2);
+        margin-left: var(--admin-space-2);
+        padding: var(--admin-space-1) var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+        color: var(--admin-text);
+        font: inherit;
+        font-size: var(--admin-size-sm);
+        cursor: pointer;
+    }
+
+    .admin-list__action-run:hover {
+        filter: brightness(var(--admin-hover-dim));
+    }
+
+    .admin-list__action-run:focus-visible {
+        outline: 2px solid var(--admin-focus);
+        outline-offset: 1px;
     }
 
 
@@ -1715,13 +2010,20 @@
      *
      * THE PROBLEM VARIANT USES THE DANGER TOKENS THE FORM ALREADY DEFINES, rather than a second pair
      * of red values — one red in this stylesheet, two readers.
+     *
+     * A PLAIN STATEMENT STAYS GREY (016-003-0001). Only something that reports a *state* is
+     * tinted, and here that is the problem variant. "3 of 148 filtered" on a red or orange band
+     * would read as a fault, and a tinted area is worth exactly as much as it differs from the
+     * ones beside it.
      */
 
     .admin-list__report {
         margin: 0 0 var(--admin-space-4);
-        padding: var(--admin-space-2) var(--admin-space-3);
+        padding: var(--admin-space-3) var(--admin-space-4);
+        background: var(--admin-surface-sunken);
         border: 1px solid var(--admin-rule);
-        border-radius: var(--admin-radius-sm);
+        border-radius: var(--admin-radius-md);
+        color: var(--admin-text-soft);
     }
 
     .admin-list__report--problem {
@@ -1730,12 +2032,41 @@
         color: var(--admin-danger-text);
     }
 
+    /*
+     * THE SECOND, COLOUR-INDEPENDENT MARK on the problem variant — the other half of the answer to
+     * the red-on-red conflict the token layer states, and the one that still works for a reader
+     * who cannot tell this red from the accent.
+     */
+    .admin-list__report--problem::before {
+        margin-right: var(--admin-space-2);
+        content: "\2715";
+        font-weight: var(--admin-weight-bold);
+    }
+
     .admin-list__bulk-bar {
         flex-wrap: wrap;
     }
 
-    .admin-list__bulk-change {
+    /*
+     * CLOSED IT IS A BUTTON IN THE ROW, OPEN IT IS ITS OWN BLOCK (016-003-0001). It used to take a
+     * full row either way, which left a button-width control stretched across the bar whenever
+     * nothing was open. `[open]` is the browser's own state, so no JavaScript carries this.
+     */
+    .admin-list__bulk-change[open] {
         flex: 1 1 100%;
+    }
+
+    /*
+     * THE DISCLOSURE TRIANGLE IS SUPPRESSED so the `<summary>` looks like the buttons beside it,
+     * which is what it is — it opens the change controls and nothing else. Both spellings are
+     * needed: `list-style` bites in Firefox, `::-webkit-details-marker` in Safari.
+     */
+    .admin-list__bulk-change > summary {
+        list-style: none;
+    }
+
+    .admin-list__bulk-change > summary::-webkit-details-marker {
+        display: none;
     }
 
     .admin-list__bulk-field {
@@ -1746,8 +2077,71 @@
         margin: var(--admin-space-2) 0 0;
     }
 
+    .admin-list__bulk-field > input,
+    .admin-list__bulk-field > select {
+        padding: var(--admin-space-2) var(--admin-space-3);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        background: var(--admin-surface);
+        color: inherit;
+        font: inherit;
+        font-size: var(--admin-size-base);
+    }
+
     .admin-list__bulk-apply {
         margin: var(--admin-space-3) 0 0;
+    }
+
+    /*
+     * THE NAMED EMPTY STATE (016-003-0001). It lives inside `admin-list__surface`, so a list with
+     * no records is the same white area with other content in it rather than a hole in the page —
+     * which is what `<p class="admin__hint">` was: a sentence with no style at all.
+     *
+     * IT SAYS WHICH KIND OF EMPTY IT IS AND OFFERS THE WAY OUT. Which of the two sentences
+     * appears is the template's decision, and both of them are read literally by
+     * `tools/harness-liste-pruefen.php`.
+     */
+    .admin-empty {
+        padding: var(--admin-space-7) var(--admin-space-5);
+        text-align: center;
+    }
+
+    .admin-empty__title {
+        margin: 0 0 var(--admin-space-2);
+        font-weight: var(--admin-weight-bold);
+    }
+
+    .admin-empty__hint {
+        margin: 0 0 var(--admin-space-4);
+        color: var(--admin-muted);
+    }
+
+    /*
+     * THE LIST ON NARROW DEVICES (016-003-0001). THE TABLE SCROLLS SIDEWAYS, IT DOES NOT REFLOW,
+     * and that is a choice rather than the default:
+     *
+     * A reflowed table — every row a stack of label/value pairs — needs its column header inside
+     * every cell, and this table does not know its headers in CSS. They come from
+     * `View\ColumnBuilder` at runtime, so the usual `::before { content: attr(data-label) }` would
+     * mean the template writing every header a second time into every cell of every row. That is
+     * the same value in two places, and the gate that reads the values out
+     * (`<td class="admin-list__cell">`, with no markup inside) forbids it outright.
+     *
+     * The side-scrolling itself needs no rule here: the area is a scroll pane at every width.
+     */
+    @media (max-width: 60rem) {
+        /*
+         * Stacked fields: the actions are no longer at the end of a row, so neither the push to
+         * the right nor the label-line offset means anything.
+         */
+        .admin-list__filter-actions {
+            margin-left: 0;
+            padding-top: 0;
+        }
+
+        .admin-list__filter {
+            padding: var(--admin-space-4);
+        }
     }
 
     /*
