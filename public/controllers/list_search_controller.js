@@ -22,6 +22,14 @@
  * then show a search that is not in effect. The URL is the truth, so the box is set from it — but
  * never while the reader has the field, because then the keystroke that has not reached the URL
  * yet is the newer fact.
+ *
+ * BEING PERMANENT ALSO MEANS THE BOX CAN BE MISSING WHEN THIS CONTROLLER CONNECTS (000-002-0003).
+ * Turbo carries the permanent element across the page change, and Stimulus connects the
+ * controller to the new form in a moment when the box is not yet inside its scope. Reaching for
+ * `boxTarget` unconditionally throws there, which is what filled every list and tree page's
+ * console with `Missing target element "box"` — several times per visit. So both hooks ask
+ * first. The guard is not caution for its own sake and must not be tidied away: without it the
+ * error spray comes back and buries every real message with it.
  */
 
 import { Controller } from '@hotwired/stimulus';
@@ -30,6 +38,10 @@ export default class extends Controller {
     static targets = ['box'];
 
     connect() {
+        if (!this.hasBoxTarget) {
+            return;
+        }
+
         this.submit = () => this.element.requestSubmit();
         this.boxTarget.addEventListener('input', this.submit);
 
@@ -39,6 +51,10 @@ export default class extends Controller {
     }
 
     disconnect() {
+        if (!this.hasBoxTarget || this.submit === undefined) {
+            return;
+        }
+
         this.boxTarget.removeEventListener('input', this.submit);
     }
 }
