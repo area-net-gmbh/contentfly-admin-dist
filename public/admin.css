@@ -1845,10 +1845,34 @@
         margin: 0;
     }
 
+    /*
+     * DIE LISTENZEICHEN KOMMEN HIER ZURUECK (000-002-0009).
+     *
+     * Der globale Reset weiter oben nimmt jeder `ul` ihr `list-style`, weil die Oberflaeche
+     * ueberall sonst Listen als Navigation und als Tabellenersatz verwendet, wo ein Punkt vor
+     * jeder Zeile falsch waere. In der Rich-Text-Flaeche ist eine Liste aber genau das, was sie
+     * zu sein vorgibt: redaktioneller Text. Ohne diese Regel legte der Listen-Knopf eine Liste
+     * an, die wie untereinander stehende Zeilen aussah — am Pilot gibbs.de gemeldet.
+     *
+     * `li` BEKOMMT SEINEN ABSTAND AUS DEM RESET GENOMMEN, sonst stehen die Punkte so weit
+     * auseinander, dass die Liste wie mehrere Absaetze wirkt.
+     */
     .admin-form__rte-surface ul,
     .admin-form__rte-surface ol {
         margin: 0 0 var(--admin-space-3);
-        padding: var(--admin-space-5);
+        padding: 0 0 0 var(--admin-space-5);
+    }
+
+    .admin-form__rte-surface ul {
+        list-style: disc;
+    }
+
+    .admin-form__rte-surface ol {
+        list-style: decimal;
+    }
+
+    .admin-form__rte-surface li {
+        padding: 0;
     }
 
     .admin-form__field--invalid .admin-form__rte-surface {
