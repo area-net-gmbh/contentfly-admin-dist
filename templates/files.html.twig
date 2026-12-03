@@ -178,12 +178,6 @@
             </div>
             </div>
 {% else %}
-{% if mayWrite %}
-            <p class="admin-message admin-message--notice" id="hinweis-umbenennen" role="note">Umbenennen
-                ändert nur den Namen in dieser Übersicht — die öffentliche Adresse der Datei
-                funktioniert danach nicht mehr, bis die Datei wieder ihren alten Namen trägt.
-                Wer eine solche Adresse weitergegeben hat, benennt besser nicht um.</p>
-{% endif %}
             <div class="admin-files__surface">
             <table class="admin-files__table">
                 <thead>
@@ -269,6 +263,11 @@
                 </tbody>
             </table>
             </div>
+{% if mayWrite %}
+            <p class="admin-files__note" id="hinweis-umbenennen">Umbenennen ändert auch die
+                öffentliche Adresse der Datei. Eine Adresse, die schon jemand bekommen hat,
+                führt danach ins Leere.</p>
+{% endif %}
 
 {% if pagination.pages > 1 %}
             <nav class="admin-pager" aria-label="Blättern">

@@ -967,6 +967,26 @@
         color: var(--admin-success-text);
     }
 
+    /*
+     * EIN HINWEIS, KEINE MELDUNG (000-002-0012).
+     *
+     * Der Satz zum Umbenennen stand als `admin-message--notice` ueber der Dateiliste — und
+     * diese Variante ist rot und traegt ein Ausrufezeichen, weil sie fuer etwas gedacht ist,
+     * das gerade schiefgegangen ist. Beim Oeffnen der Seite ist aber nichts schiefgegangen:
+     * Der Satz betrifft einen Griff, den niemand angefasst hat. Am Pilot gibbs.de als
+     * „aus UX-Sicht Katastrophe“ gemeldet, und zu Recht — wer eine Seite oeffnet und Rot
+     * sieht, sucht einen Fehler.
+     *
+     * ER STEHT JETZT UNTER DER TABELLE, bei den Griffen, auf die er sich bezieht, und bleibt
+     * ueber `aria-describedby` mit jedem Umbenennen-Feld verbunden. Keine Flaeche, kein Rand,
+     * kein Zeichen davor.
+     */
+    .admin-files__note {
+        margin: var(--admin-space-3) 0 0;
+        color: var(--admin-text-soft);
+        font-size: var(--admin-size-sm);
+    }
+
     .admin-message--notice {
         border-color: var(--admin-notice-rule);
         background: var(--admin-notice-surface);
