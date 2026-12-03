@@ -1214,11 +1214,25 @@
         color: var(--admin-text);
     }
 
+    /*
+     * DIE BLAETTERLEISTE BLEIBT AUS DEMSELBEN GRUND STEHEN (000-002-0011). Sie ist der Weg zur
+     * naechsten Seite und stand hinter der ganzen Tabelle; bei einer vollen Seite musste man
+     * erst an allem vorbei, um weiterzublaettern. Der Schatten setzt sie vom Inhalt ab, damit
+     * erkennbar ist, dass sie stehen bleibt und nicht das Ende der Liste ist.
+     */
     .admin-pager {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
         display: flex;
         gap: var(--admin-space-3);
         align-items: center;
         margin: var(--admin-space-4) 0 0;
+        padding: var(--admin-space-3) var(--admin-space-4);
+        background: var(--admin-surface);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-md);
+        box-shadow: var(--admin-shadow-md);
         font-size: var(--admin-size-base);
     }
 
@@ -2347,7 +2361,19 @@
         text-align: center;
     }
 
+    /*
+     * SIE BLEIBT STEHEN, WIE DIE SPEICHERLEISTE DER BEARBEITUNGSSEITE (000-002-0011).
+     *
+     * Vorher stand sie unter der Tabelle und damit bei einer langen Liste unterhalb des
+     * sichtbaren Bereichs: Wer Zeilen ankreuzte, sah **keine** Moeglichkeiten und hielt die
+     * Mehrfachauswahl fuer funktionslos — am Pilot mit 25 markierten Zeilen gemeldet. Die
+     * Bearbeitungsseite loest das seit jeher mit `position: sticky`, und dasselbe Muster gilt
+     * hier: dieselbe Lage, dieselbe Flaeche, derselbe Schatten.
+     */
     .admin-list__bulk-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
         display: flex;
         align-items: center;
         gap: var(--admin-space-3);
@@ -2356,7 +2382,7 @@
         background: var(--admin-surface);
         border: 1px solid var(--admin-rule);
         border-radius: var(--admin-radius-md);
-        box-shadow: var(--admin-shadow-sm);
+        box-shadow: var(--admin-shadow-md);
     }
 
     /*
