@@ -69,10 +69,29 @@ final class FileController
     /** The form field that names the action a POST asks for. */
     public const ACTION_FIELD = 'action';
 
-    /** The write actions this view offers. Files only — folders are navigation (ADR 0020). */
+    /**
+     * The write actions this view offers.
+     *
+     * FOLDERS JOINED THE LIST WITH 000-002-0016. Until then this said "files only — folders are
+     * navigation (ADR 0020)", which read like a prohibition and was none: ADR 0020 decides how a
+     * folder is *addressed* (a query parameter, not a path segment), not whether it can be
+     * managed. The pilot needed to create one and had no way to.
+     */
     public const RENAME = 'rename';
     public const MOVE   = 'move';
     public const DELETE = 'delete';
+
+    /** Creating, renaming and deleting a folder (000-002-0016, ADR 0048). */
+    public const FOLDER_CREATE = 'folder-create';
+    public const FOLDER_RENAME = 'folder-rename';
+    public const FOLDER_DELETE = 'folder-delete';
+
+    /** Das Feld, mit dem eine Baum-Entitaet ihren uebergeordneten Eintrag nennt. */
+    public const TREE_PARENT = 'treeParent';
+
+    /** What the delete does with the files in the folder — the two answers of ADR 0048. */
+    public const FOLDER_FILES_MOVE   = 'verschieben';
+    public const FOLDER_FILES_DELETE = 'loeschen';
 
     /**
      * Uploading one file.
@@ -245,6 +264,10 @@ final class FileController
 
         $files = self::rows($records, $manager->getThumbnailAlias(), $base);
 
+        /* Der Knoten des geoeffneten Ordners — fuer Umbenennen und die Loesch-Rueckfrage. */
+        $pfad       = $folder === null || !is_array($tree) ? array() : self::pathTo($tree, $folder);
+        $folderNode = $pfad === array() ? null : $pfad[count($pfad) - 1];
+
         /*
          * THE FALLBACK IS THE BROWSER'S, AND IT HAS TO BE (Schema-Vertrag L25).
          *
@@ -311,6 +334,25 @@ final class FileController
                 'move'   => self::MOVE,
                 'delete' => self::DELETE,
                 'upload' => self::UPLOAD,
+                'folderCreate' => self::FOLDER_CREATE,
+                'folderRename' => self::FOLDER_RENAME,
+                'folderDelete' => self::FOLDER_DELETE,
+            ),
+            /*
+             * WAS DIE ORDNERVERWALTUNG ZU WISSEN BRAUCHT (000-002-0016, ADR 0048). `fileCount`
+             * ist die Zahl, die in der Rueckfrage vor dem Loeschen steht — sie kommt aus
+             * derselben Abfrage wie die Liste, nicht aus einer zweiten.
+             */
+            'folderAdmin' => array(
+                'mayWrite'    => $this->mayWrite(self::ENTITY_FOLDER),
+                'mayDelete'   => $this->mayDelete(self::ENTITY_FOLDER),
+                'title'       => $folderNode === null ? null : (string) ($folderNode['title'] ?? ''),
+                'fileCount'   => $total,
+                'hasChildren' => $folderNode !== null && ($folderNode['childs'] ?? array()) !== array(),
+            ),
+            'folderModes' => array(
+                'move'   => self::FOLDER_FILES_MOVE,
+                'delete' => self::FOLDER_FILES_DELETE,
             ),
             'folderField' => self::PARAM_FOLDER,
             /*
@@ -734,6 +776,14 @@ final class FileController
             return $this->upload($request, $base, $from);
         }
 
+        /*
+         * DAS ANLEGEN HAT KEINE `id`, wie der Upload: Es erzeugt einen Datensatz, statt einen
+         * anzusprechen. Deshalb steht es vor der Pruefung darauf.
+         */
+        if ($action === self::FOLDER_CREATE) {
+            return $this->createFolder($request, $base, $from);
+        }
+
         $id = $request->request->get('id');
 
         if (!is_string($id) || $id === '') {
@@ -833,7 +883,227 @@ final class FileController
             return self::answer($request, $base, $from, self::outcome($action, $envelope, $status));
         }
 
+        if ($action === self::FOLDER_RENAME) {
+            return $this->renameFolder($request, $base, $from, $id);
+        }
+
+        if ($action === self::FOLDER_DELETE) {
+            return $this->deleteFolder($request, $base, $from, $id);
+        }
+
         return self::answer($request, $base, $from, array('done' => 'unknown'));
+    }
+
+    /**
+     * Einen Ordner loeschen — nach der Rueckfrage aus ADR 0048.
+     *
+     * DIE DATEIEN WERDEN ZUERST BEHANDELT, DANN DER ORDNER. Andersherum waere der Ordner weg und
+     * seine Dateien zeigten auf einen Eintrag, den es nicht mehr gibt; was ein Abbruch
+     * hinterlaesst, waere dann nicht mehr zu reparieren. So ist der schlimmste Zwischenstand ein
+     * halb geraeumter Ordner, der noch da ist.
+     *
+     * EIN ORDNER MIT UNTERORDNERN WIRD NICHT GELOESCHT. Ein Ast loescht beliebig viel auf
+     * einmal, und „eine Ebene hoeher" waere dort nicht mehr eindeutig — die Dateien kaemen aus
+     * verschiedenen Tiefen. Begruendung in ADR 0048.
+     */
+    private function deleteFolder(Request $request, string $base, ?string $from, string $id): Response
+    {
+        if (!$this->mayDelete(self::ENTITY_FOLDER)) {
+            return self::answer($request, $base, $from, array('done' => 'forbidden'));
+        }
+
+        $modus = $request->request->get('modus');
+
+        if ($modus !== self::FOLDER_FILES_MOVE && $modus !== self::FOLDER_FILES_DELETE) {
+            return self::answer($request, $base, $from, array('done' => 'folder-mode'));
+        }
+
+        $api  = new Api($this->app, $request);
+        $tree = $api->getTree2(self::ENTITY_FOLDER);
+        $pfad = is_array($tree) ? self::pathTo($tree, $id) : array();
+
+        if ($pfad === array()) {
+            return self::answer($request, $base, $from, array('done' => 'missing'));
+        }
+
+        $knoten = $pfad[count($pfad) - 1];
+
+        if (($knoten['childs'] ?? array()) !== array()) {
+            return self::answer($request, $base, $from, array('done' => 'folder-has-children'));
+        }
+
+        if ($modus === self::FOLDER_FILES_DELETE && !$this->mayDelete(self::ENTITY_FILE)) {
+            return self::answer($request, $base, $from, array('done' => 'forbidden'));
+        }
+
+        if ($modus === self::FOLDER_FILES_MOVE && !$this->mayWrite(self::ENTITY_FILE)) {
+            return self::answer($request, $base, $from, array('done' => 'forbidden'));
+        }
+
+        $oben = count($pfad) > 1 ? (string) ($pfad[count($pfad) - 2]['id'] ?? '') : '';
+        $zahl = 0;
+
+        foreach (self::folderFileIds($api, $id) as $datei) {
+            $status   = null;
+            $envelope = $modus === self::FOLDER_FILES_DELETE
+                ? $this->callCore($request, '/api/delete', array(
+                    'entity' => self::ENTITY_FILE,
+                    'id'     => $datei,
+                ), array(), $status)
+                : $this->callCore($request, '/api/update', array(
+                    'entity' => self::ENTITY_FILE,
+                    'id'     => $datei,
+                    'data'   => array(self::PARAM_FOLDER => $oben === '' ? null : $oben),
+                ), array(), $status);
+
+            if (($envelope['ok'] ?? false) !== true) {
+                return self::answer($request, $base, $from, self::outcome(self::FOLDER_DELETE, $envelope, $status));
+            }
+
+            $zahl++;
+        }
+
+        $status   = null;
+        $envelope = $this->callCore($request, '/api/delete', array(
+            'entity' => self::ENTITY_FOLDER,
+            'id'     => $id,
+        ), array(), $status);
+
+        /*
+         * WELCHER DER BEIDEN WEGE GEGANGEN WURDE, STEHT IM ERGEBNIS-CODE und nicht in einem
+         * selbst gesetzten Text: Die Antwort ist ein Redirect, und der traegt nur `done=` —
+         * den Satz baut die naechste Seite daraus neu. Ein hier geschriebener Text kaeme nie an.
+         */
+        $erledigt = $envelope['ok'] ?? false;
+        $code     = $modus === self::FOLDER_FILES_DELETE ? 'folder-deleted-with-files' : 'folder-deleted-moved';
+
+        return self::answer(
+            $request,
+            $base,
+            $oben === '' ? null : $oben,
+            $erledigt === true && $zahl > 0
+                ? array('done' => $code)
+                : self::outcome(self::FOLDER_DELETE, $envelope, $status)
+        );
+    }
+
+    /**
+     * Die Ids aller Dateien eines Ordners.
+     *
+     * @return list<string>
+     */
+    private static function folderFileIds(Api $api, string $folder): array
+    {
+        /*
+         * SEITE 1 UND EINE GROSSE SEITENGROESSE, NICHT DIE VORGABEN. `getList()` zaehlt Seiten
+         * ab 1; mit der Vorgabe `0` kommt **nichts** zurueck, und ein Loeschvorgang haette dann
+         * stillschweigend keine einzige Datei behandelt — genau das ist beim ersten Lauf
+         * dieses Gates passiert. Geblaettert wird, bis eine Seite nicht mehr voll ist, damit
+         * ein Ordner mit vielen Dateien nicht halb geraeumt wird.
+         */
+        $proSeite = 200;
+        $seite    = 1;
+        $ids      = array();
+
+        do {
+            $result  = $api->getList(
+                self::ENTITY_FILE,
+                array(self::PARAM_FOLDER => $folder),
+                array('name' => 'ASC'),
+                null,
+                array('id', 'name', 'folder'),
+                null,
+                false,
+                $seite,
+                $proSeite
+            );
+            $records = is_array($result) ? ($result['objects'] ?? array()) : array();
+            $records = is_array($records) ? $records : array();
+
+            foreach ($records as $record) {
+                /*
+                 * DER CORE LIEFERT OBJEKTE, NICHT ARRAYS. Eine Entnahme ueber `$record['id']`
+                 * trifft nichts und wirft auch nicht — sie liefert still `null`. Der erste
+                 * Lauf dieses Loeschvorgangs hat deshalb **null Dateien** behandelt und den
+                 * Ordner trotzdem entfernt; die Dateien blieben zurueck. Beide Formen werden
+                 * gelesen, weil die Zusage des Cores dazu nirgends steht.
+                 */
+                $wert = is_object($record)
+                    ? ($record->id ?? null)
+                    : (is_array($record) ? ($record['id'] ?? null) : null);
+
+                if (is_string($wert) && $wert !== '') {
+                    $ids[] = $wert;
+                }
+            }
+
+            $seite++;
+        } while (count($records) === $proSeite);
+
+        return $ids;
+    }
+
+    /**
+     * Einen Ordner anlegen — unterhalb des gerade geoeffneten, sonst auf oberster Ebene.
+     */
+    private function createFolder(Request $request, string $base, ?string $from): Response
+    {
+        if (!$this->mayWrite(self::ENTITY_FOLDER)) {
+            return self::answer($request, $base, $from, array('done' => 'forbidden'));
+        }
+
+        $name = $request->request->get('name');
+
+        if (!is_string($name) || trim($name) === '') {
+            return self::answer($request, $base, $from, array('done' => 'name'));
+        }
+
+        $data = array('title' => trim($name));
+
+        /*
+         * DER NEUE ORDNER ENTSTEHT DORT, WO DER BEARBEITER STEHT. Alles andere waere eine
+         * Ueberraschung: Er hat sich in einen Ordner geklickt und legt dort an.
+         */
+        if (is_string($from) && $from !== '') {
+            $data[self::TREE_PARENT] = $from;
+        }
+
+        $status   = null;
+        $envelope = $this->callCore($request, '/api/insert', array(
+            'entity' => self::ENTITY_FOLDER,
+            'data'   => $data,
+        ), array(), $status);
+
+        return self::answer($request, $base, $from, self::outcome(self::FOLDER_CREATE, $envelope, $status));
+    }
+
+    /**
+     * Einen Ordner umbenennen.
+     */
+    private function renameFolder(Request $request, string $base, ?string $from, string $id): Response
+    {
+        if (!$this->mayWrite(self::ENTITY_FOLDER)) {
+            return self::answer($request, $base, $from, array('done' => 'forbidden'));
+        }
+
+        $name = $request->request->get('name');
+
+        if (!is_string($name) || trim($name) === '') {
+            return self::answer($request, $base, $from, array('done' => 'name'));
+        }
+
+        if (trim($name) === trim((string) $request->request->get('nameVorher'))) {
+            return self::answer($request, $base, $from, array('done' => 'unchanged'));
+        }
+
+        $status   = null;
+        $envelope = $this->callCore($request, '/api/update', array(
+            'entity' => self::ENTITY_FOLDER,
+            'id'     => $id,
+            'data'   => array('title' => trim($name)),
+        ), array(), $status);
+
+        return self::answer($request, $base, $from, self::outcome(self::FOLDER_RENAME, $envelope, $status));
     }
 
     /**
@@ -1031,6 +1301,8 @@ final class FileController
             'forbidden' => 'Für diese Aktion fehlt dir die Berechtigung — es wurde nichts geändert.',
             'name'      => 'Ohne Namen lässt sich die Datei nicht umbenennen — es wurde nichts geändert.',
             'unchanged' => 'Der Name war schon so — es wurde nichts geändert.',
+            'folder-mode' => 'Es war nicht angegeben, was mit den Dateien geschehen soll — es wurde nichts geändert.',
+            'folder-has-children' => 'Dieser Ordner enthält Unterordner. Löse sie zuerst auf — es wurde nichts geändert.',
             'unknown'   => 'Die Aktion ist unbekannt — es wurde nichts geändert.',
         );
 
@@ -1096,6 +1368,11 @@ final class FileController
             self::DELETE   => 'Die Datei ist gelöscht.',
             self::UPLOAD   => 'Die Datei ist hochgeladen.',
             self::METADATA => 'Die Angaben sind gespeichert.',
+            self::FOLDER_CREATE => 'Der Ordner ist angelegt.',
+            self::FOLDER_RENAME => 'Der Ordner ist umbenannt.',
+            self::FOLDER_DELETE => 'Der Ordner ist gelöscht.',
+            'folder-deleted-moved'      => 'Der Ordner ist gelöscht — seine Dateien liegen jetzt eine Ebene höher.',
+            'folder-deleted-with-files' => 'Der Ordner und die Dateien darin sind gelöscht.',
         );
 
         return isset($erfolge[$done]) ? array('ok' => true, 'text' => $erfolge[$done]) : null;

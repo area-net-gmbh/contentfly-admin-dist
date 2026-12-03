@@ -981,6 +981,50 @@
      * ueber `aria-describedby` mit jedem Umbenennen-Feld verbunden. Keine Flaeche, kein Rand,
      * kein Zeichen davor.
      */
+    /*
+     * DIE ORDNERVERWALTUNG IN DER SEITENLEISTE (000-002-0016, ADR 0048).
+     *
+     * Sie steht unter dem Baum und nicht an jedem Knoten: Ein Griff je Ordner waere in einem
+     * tiefen Baum mehr Bedienelement als Inhalt. Gearbeitet wird am Ordner, in dem man steht —
+     * dieselbe Logik, nach der auch die Datei-Aktionen zur geoeffneten Ansicht gehoeren.
+     */
+    .admin-files__folder-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--admin-space-2);
+        align-items: center;
+        margin-top: var(--admin-space-3);
+        padding-top: var(--admin-space-3);
+        border-top: 1px solid var(--admin-rule);
+    }
+
+    .admin-files__folder-label {
+        width: 100%;
+        color: var(--admin-text-soft);
+        font-size: var(--admin-size-sm);
+    }
+
+    .admin-files__folder-input {
+        flex: 1 1 8rem;
+        min-width: 0;
+        padding: var(--admin-space-2);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-sm);
+        font: inherit;
+    }
+
+    .admin-files__folder-delete {
+        margin-top: var(--admin-space-3);
+        padding-top: var(--admin-space-3);
+        border-top: 1px solid var(--admin-rule);
+    }
+
+    .admin-files__folder-summary {
+        cursor: pointer;
+        color: var(--admin-text-soft);
+        font-size: var(--admin-size-sm);
+    }
+
     .admin-files__note {
         margin: var(--admin-space-3) 0 0;
         color: var(--admin-text-soft);

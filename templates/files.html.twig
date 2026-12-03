@@ -116,6 +116,52 @@
 {% else %}
 {{ macros.folderList(tree) }}
 {% endif %}
+{% if folderAdmin.mayWrite %}
+            <form class="admin-files__folder-form" method="post" action="{{ rootUrl }}">
+                <input type="hidden" name="{{ tokenField }}" value="{{ token }}">
+                <input type="hidden" name="{{ actionField }}" value="{{ actions.folderCreate }}">
+                <input type="hidden" name="{{ folderField }}" value="{{ folder ?? '' }}">
+                <label class="admin-files__folder-label" for="ordner-neu">{% if isRoot %}Neuer Ordner{% else %}Neuer Ordner in „{{ folderAdmin.title }}"{% endif %}</label>
+                <input class="admin-files__folder-input" id="ordner-neu" type="text" name="name" required>
+                <button class="admin-files__folder-button admin-button" type="submit">Anlegen</button>
+            </form>
+{% endif %}
+{% if not isRoot and folderAdmin.mayWrite %}
+            <form class="admin-files__folder-form" method="post" action="{{ rootUrl }}">
+                <input type="hidden" name="{{ tokenField }}" value="{{ token }}">
+                <input type="hidden" name="{{ actionField }}" value="{{ actions.folderRename }}">
+                <input type="hidden" name="id" value="{{ folder }}">
+                <input type="hidden" name="{{ folderField }}" value="{{ folder }}">
+                <input type="hidden" name="nameVorher" value="{{ folderAdmin.title }}">
+                <label class="admin-files__folder-label" for="ordner-name">Name dieses Ordners</label>
+                <input class="admin-files__folder-input" id="ordner-name" type="text" name="name" value="{{ folderAdmin.title }}" required>
+                <button class="admin-files__folder-button admin-button" type="submit">Umbenennen</button>
+            </form>
+{% endif %}
+{% if not isRoot and folderAdmin.mayDelete %}
+{% if folderAdmin.hasChildren %}
+            <p class="admin-files__note">Dieser Ordner enthält Unterordner und lässt sich deshalb nicht löschen. Löse sie zuerst auf.</p>
+{% else %}
+            <details class="admin-files__folder-delete">
+                <summary class="admin-files__folder-summary">Diesen Ordner löschen</summary>
+{% if folderAdmin.fileCount > 0 %}
+                <p class="admin-files__note">Darin liegen <strong>{{ folderAdmin.fileCount }}</strong> Datei(en). Was soll damit geschehen?</p>
+{% else %}
+                <p class="admin-files__note">Der Ordner ist leer.</p>
+{% endif %}
+                <form class="admin-files__folder-form" method="post" action="{{ rootUrl }}">
+                    <input type="hidden" name="{{ tokenField }}" value="{{ token }}">
+                    <input type="hidden" name="{{ actionField }}" value="{{ actions.folderDelete }}">
+                    <input type="hidden" name="id" value="{{ folder }}">
+                    <input type="hidden" name="{{ folderField }}" value="{{ folder }}">
+                    <button class="admin-files__folder-button admin-button" type="submit"
+                            name="modus" value="{{ folderModes.move }}">Dateien eine Ebene höher{% if folderAdmin.fileCount == 0 %} — Ordner löschen{% endif %}</button>
+                    <button class="admin-files__folder-button admin-button admin-button--danger" type="submit"
+                            name="modus" value="{{ folderModes.delete }}">Dateien mitlöschen</button>
+                </form>
+            </details>
+{% endif %}
+{% endif %}
         </nav>
 {% endif %}
 
