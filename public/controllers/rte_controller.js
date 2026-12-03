@@ -25,6 +25,24 @@ export default class extends Controller {
     static values = { field: String, rules: String };
 
     connect() {
+    /*
+     * WAS EIN FRUEHERER LAUF ANGELEGT HAT, WIRD ZUERST WEGGERAEUMT (000-002-0005).
+     *
+     * Turbo nimmt seinen Schnappschuss der Seite, **bevor** `disconnect()` laeuft — in den
+     * zwischengespeicherten Stand wandern die hier erzeugten Elemente also mit hinein. Wird er
+     * danach wieder eingesetzt, etwa beim Neu-Rendern nach einer abgelehnten Speicherung,
+     * verbindet dieser Controller an einem Element, das sie schon traegt, und legt ein zweites
+     * Mal an: zwei Knoepfe, zwei Flaechen, zwei Beschriftungen. Am Pilot gibbs.de genau so
+     * gesehen.
+     *
+     * AUFGERAEUMT STATT UEBERNOMMEN, weil der Zustand ohnehin woanders steht: Das versteckte
+     * Feld ist die Quelle, und der neu aufgebaute Stand ist damit derselbe. Das Vorhandene zu
+     * uebernehmen waere der laengere Weg zum selben Ergebnis.
+     */
+        for (const uebrig of this.element.querySelectorAll('.admin-form__rte-surface')) {
+            uebrig.remove();
+        }
+
         this.surface = document.createElement('div');
         this.surface.className = 'admin-form__rte-surface';
         this.surface.contentEditable = 'true';
