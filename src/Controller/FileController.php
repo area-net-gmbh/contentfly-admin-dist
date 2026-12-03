@@ -766,6 +766,26 @@ final class FileController
                     return self::answer($request, $base, $from, array('done' => 'name'));
                 }
 
+                /*
+                 * EIN UNVERAENDERTER NAME LOEST NICHTS AUS (000-002-0013).
+                 *
+                 * Das Feld traegt den aktuellen Namen bereits als Wert, also ist der haeufigste
+                 * Druck auf „Umbenennen" der auf einen Namen, der schon so lautet — etwa weil
+                 * jemand ausprobiert, was der Knopf tut. Ohne diese Pruefung meldet die Seite
+                 * danach „Die Datei ist umbenannt", obwohl nichts passiert ist, und der Hinweis
+                 * zur oeffentlichen Adresse erscheint fuer eine Aenderung, die es nicht gab.
+                 *
+                 * DER ALTE NAME KOMMT AUS DEM FORMULAR, nicht aus einem zweiten Core-Aufruf. Wer
+                 * ihn faelscht, erreicht damit genau nichts: Das Schlimmste ist ein Umbenennen,
+                 * das als „unveraendert" gemeldet wird oder umgekehrt — kein Schreibvorgang, den
+                 * es sonst nicht gaebe.
+                 */
+                $vorher = $request->request->get('nameVorher');
+
+                if (is_string($vorher) && trim($name) === trim($vorher)) {
+                    return self::answer($request, $base, $from, array('done' => 'unchanged'));
+                }
+
                 $data = array('name' => trim($name));
             } else {
                 $target = $request->request->get('target');
@@ -1010,6 +1030,7 @@ final class FileController
             'missing'   => 'Es war keine Datei angegeben — es wurde nichts geändert.',
             'forbidden' => 'Für diese Aktion fehlt dir die Berechtigung — es wurde nichts geändert.',
             'name'      => 'Ohne Namen lässt sich die Datei nicht umbenennen — es wurde nichts geändert.',
+            'unchanged' => 'Der Name war schon so — es wurde nichts geändert.',
             'unknown'   => 'Die Aktion ist unbekannt — es wurde nichts geändert.',
         );
 

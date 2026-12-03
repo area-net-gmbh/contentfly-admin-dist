@@ -222,6 +222,7 @@
                                 <input type="hidden" name="{{ actionField }}" value="{{ actions.rename }}">
                                 <input type="hidden" name="id" value="{{ file.id }}">
                                 <input type="hidden" name="{{ folderField }}" value="{{ folder ?? '' }}">
+                                <input type="hidden" name="nameVorher" value="{{ file.name }}">
                                 <label class="admin-files__action-label" for="name-{{ file.id }}">Name</label>
                                 <input class="admin-files__action-input" id="name-{{ file.id }}"
                                        type="text" name="name" value="{{ file.name }}" required

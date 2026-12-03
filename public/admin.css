@@ -2870,12 +2870,31 @@
         white-space: normal;
     }
 
+    /*
+     * EINGABE UND IHR KNOPF SIND EINE EINHEIT, UND MAN SIEHT ES (000-002-0013).
+     *
+     * In der Zeile stehen zwei Formulare nebeneinander — Name plus „Umbenennen", Ordner plus
+     * „Verschieben" — und ihre Beschriftungen sind absichtlich nur fuer Screenreader da (siehe
+     * unten): drei sichtbare Label je Zeile waeren mehr Text als die Tabelle traegt. Fuer das
+     * Auge blieben damit vier gleich aussehende Bedienelemente ohne erkennbare Zuordnung; am
+     * Pilot als „nicht aussagekraeftig bzw. verwirrend" gemeldet.
+     *
+     * DER RAHMEN SAGT ES OHNE EIN WORT: Was zusammengehoert, steht in einer Umrandung. Das gilt
+     * fuer beide Formulare gleich, damit die Zeile **ein** Muster hat und nicht zwei.
+     */
     .admin-files__action {
         display: inline-flex;
         flex-wrap: wrap;
         gap: var(--admin-space-1);
         align-items: center;
         margin: 0 var(--admin-space-2) var(--admin-space-1) 0;
+        padding: var(--admin-space-1);
+        border: 1px solid var(--admin-rule);
+        border-radius: var(--admin-radius-md);
+    }
+
+    .admin-files__action:focus-within {
+        border-color: var(--admin-accent);
     }
 
     /*
