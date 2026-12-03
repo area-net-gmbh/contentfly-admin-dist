@@ -290,8 +290,8 @@ final class ColumnBuilder
      * Datenmodell, und `Base` und `BaseTree` gehoeren dem Core — ein deutschsprachiges Projekt
      * bekam deshalb ohne Zutun „Tree Parent" und „Sorting" in seine Maske, ohne jede
      * Moeglichkeit, das zu aendern (000-002-0008, am Pilot gibbs.de gefunden und im Harness an
-     * `Harness\FeldtypBaum` nachgestellt, dessen Entitaet nur `titel` und `interneNotiz`
-     * deklariert).
+     * `Harness\FeldtypBaum` nachgestellt, dessen Entitaet ausser `titel` und `interneNotiz`
+     * nur noch `kennung` deklariert — seit 000-004-0002).
      *
      * NUR EINE VORGABE, KEINE FESTLEGUNG. Eine projektseitige Angabe — `#[Admin(label: …)]`
      * oder `custom/admin.php` — wird vorher gelesen und gewinnt; hierher kommt nur, was sonst

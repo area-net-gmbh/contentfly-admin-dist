@@ -430,7 +430,30 @@ final class FormController
     private function load(Request $request, string $name, string $id, ?string $language): ?object
     {
         try {
-            $record = (new Api($this->app, $request))->getSingle($name, $id, null, $language);
+            /*
+             * `$clearEM` IST HIER KEIN LUXUS, SONDERN DER UNTERSCHIED ZWISCHEN WERT UND LEER
+             * (000-004-0002).
+             *
+             * Vor dieser Stelle hat `prepare()` die Auswahllisten der Relationen gelesen
+             * (`RelationOptions` → `Api::getList()`), und der Core beantwortet die mit einem
+             * PARTIELLEN Select — `partial a.{id, <labelProperty>}` plus
+             * `HINT_FORCE_PARTIAL_LOAD`. Zeigt eine Relation auf die **eigene** Entitaet, und bei
+             * `treeParent` tut sie das immer, dann liest diese Liste den gerade bearbeiteten
+             * Datensatz gleich mit — unvollstaendig. Er liegt danach so in Doctrines Identity Map,
+             * und bei einem Treffer dort liefert Doctrine die vorhandene Instanz zurueck, ohne die
+             * fehlenden Felder nachzuladen. Ohne dieses Argument zeigt das Formular also jedes
+             * Feld leer, das im partiellen Select nicht vorkam.
+             *
+             * NICHT `treeRows()`, OBWOHL ES NAHELIEGT: `Api::getTree2()` arbeitet mit rohem DBAL
+             * (`fetchAllAssociative`) und fasst den EntityManager gar nicht an. Die erste
+             * Zuschreibung war falsch und ist hier korrigiert, damit der naechste Leser nicht
+             * dort sucht.
+             *
+             * Der achte Parameter loest die betroffenen Objekte vorher; der Core hat ihn fuer
+             * genau diesen Fall. Damit braucht dieses Paket keinen eigenen Zugriff auf den
+             * EntityManager.
+             */
+            $record = (new Api($this->app, $request))->getSingle($name, $id, null, $language, false, null, null, true);
         } catch (ContentflyException $denied) {
             return null;
         }
@@ -527,6 +550,36 @@ final class FormController
                     'error'    => null,
                 ), $language, 'Der gewählte Elternknoten steht nicht zur Verfügung — es wurde nichts gespeichert. Bitte wähle einen Knoten aus der Liste.');
             }
+        }
+
+        /*
+         * EIN LESEVORGANG DARF DEN SCHREIBVORGANG NICHT VERGIFTEN (000-004-0002).
+         *
+         * Vor dem Speichern liest dieses Formular die Auswahllisten der Relationen
+         * (`RelationOptions` → `Api::getList()`), und der Core beantwortet die mit einem
+         * PARTIELLEN Select. Zeigt eine Relation auf die eigene Entitaet — bei `treeParent`
+         * immer —, liest diese Liste den gerade bearbeiteten Datensatz unvollstaendig mit. Er
+         * liegt danach so in Doctrines Identity Map, und `Api::doUpdate()` bekommt aus seinem
+         * eigenen, vollstaendigen `getSingle()` genau diese Instanz zurueck: Bei einem Treffer in
+         * der Identity Map liefert Doctrine das vorhandene Objekt und hydriert fehlende Felder
+         * nicht nach.
+         *
+         * Die Folge ist still und kostet Daten. `flush()` vergleicht gegen ein Abbild, in dem die
+         * ungelesenen Spalten gar nicht vorkommen, bildet fuer sie keine Aenderung und schreibt
+         * sie nie — waehrend der Core Erfolg meldet. Gemessen am Harness: Von
+         * `{titel, kennung}` kam nur `titel` an, weil `titel` die `labelProperty` ist und damit
+         * im partiellen Select steht. Gemeldet wurde es als „der Slug wird nicht gespeichert".
+         * Die Ursache selbst liegt im Core und ist als Luecke `L39` festgehalten
+         * (`an_project/docs/schema-vertrag.md`).
+         *
+         * Der Core kennt das Mittel dagegen: der Parameter `$clearEM` von `Api::getSingle()`
+         * loest genau diese Objekte. In seinem eigenen Update-Weg ruft er `getSingle()` aber
+         * ohne ihn auf — deshalb muss es hier geschehen, VOR der Uebergabe. `load()` setzt das
+         * Argument und laedt den Datensatz dabei vollstaendig neu; das Ergebnis braucht diese
+         * Stelle nicht, die Wirkung schon.
+         */
+        if ($id !== null) {
+            $this->load($request, $name, $id, $language);
         }
 
         $envelope = $this->callCore($request, $id === null ? '/api/insert' : '/api/update', $payload);
