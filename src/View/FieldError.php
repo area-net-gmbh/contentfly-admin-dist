@@ -66,10 +66,10 @@ final class FieldError
     );
 
     /** What an unknown key says. Never the key itself. */
-    private const FALLBACK = 'Das Grundsystem hat die Eingabe abgelehnt.';
+    private const FALLBACK = 'Das Grundsystem hat die Eingabe abgelehnt, ohne zu sagen, welches Feld es betrifft. Sieh die Pflichtfelder durch und speichere erneut.';
 
     /** What a rejection without any readable envelope says. */
-    private const UNREADABLE = 'Das Speichern wurde abgelehnt, und die Antwort des Grundsystems war nicht auswertbar.';
+    private const UNREADABLE = 'Das Speichern wurde abgelehnt, und das Grundsystem hat keinen Grund genannt, der sich einem Feld zuordnen laesst. Sieh die Pflichtfelder durch und speichere erneut; bleibt es dabei, liegt es nicht an deiner Eingabe.';
 
     /**
      * Message keys that are never about one field, whatever their context looks like.
@@ -138,6 +138,15 @@ final class FieldError
      * @param array<string,mixed>|null $error    One entry of the envelope's `errors`
      * @param bool                     $readable Whether an envelope could be read at all
      */
+    /**
+     * Der Hinweis, dass der Core immer nur einen Punkt auf einmal meldet (Luecke L20).
+     *
+     * ER STEHT HIER UND NICHT IN DER VORLAGE, weil er zu denselben Texten gehoert wie die
+     * Meldungen darueber. Zwei Orte fuer dieselbe Sache gehen auseinander, sobald einer von
+     * beiden umformuliert wird — und gesehen haette das niemand.
+     */
+    public const PARTIAL_HINT = 'Das Grundsystem meldet immer nur einen Punkt auf einmal — nach dem Beheben kann beim naechsten Speichern ein weiterer dazukommen.';
+
     public static function message(?array $error, bool $readable): string
     {
         if (!$readable) {

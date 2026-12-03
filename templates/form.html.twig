@@ -94,7 +94,7 @@
     <p class="admin-form__error" role="alert">{{ error }}</p>
 {% endif %}
 {% if partial %}
-    <p class="admin-form__hint admin-message admin-message--notice">Das Grundsystem meldet immer nur einen Punkt auf einmal — nach dem Beheben kann beim nächsten Speichern ein weiterer dazukommen.</p>
+    <p class="admin-form__hint admin-message admin-message--notice">{{ partialHint }}</p>
 {% endif %}
 {% if not mayWrite %}
     <p class="admin-form__hint admin-message admin-message--notice" role="status">Du darfst diesen Datensatz ansehen, aber nicht ändern — die Felder stehen nur zum Lesen.</p>

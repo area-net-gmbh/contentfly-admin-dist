@@ -698,8 +698,15 @@ final class FormController
             /*
              * The editor is told that one finding is all the core reports (gap L20), so the
              * absence of further messages is not read as "everything else is fine".
+             *
+             * ONLY WHERE A FIELD WAS NAMED (000-002-0005 fand es am Pilot): Ist kein Feld
+             * benannt, gibt es auch keinen "ersten Punkt", nach dessen Beheben ein zweiter
+             * kaeme — der Hinweis stand dann als zweiter roter Kasten unter einer Meldung, die
+             * selbst schon sagte, dass nichts zuzuordnen war. Zwei Kaesten lesen sich als zwei
+             * Fehler.
              */
-            'partial'    => $fieldErrors !== array() || $error !== null,
+            'partial'     => $fieldErrors !== array(),
+            'partialHint' => FieldError::PARTIAL_HINT,
             /*
              * THE LAYOUT LOADS STIMULUS ONLY WHERE A VIEW ASKS FOR IT, and this view only needs
              * it when there is something to switch between. Deciding that here rather than in
