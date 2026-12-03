@@ -259,7 +259,15 @@
     .admin-shell {
         display: grid;
         grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
+        /*
+         * DIESELBE EINHEIT WIE DIE LEISTE (000-004-0003). Stand hier `100vh` und an der Leiste
+         * `100dvh`, dann scrollte die leere Seite auf jedem Browser mit einklappbarer
+         * Adresszeile weiter — um genau deren Hoehe. Das Gate laeuft auf dem Desktop, wo beide
+         * Einheiten gleich sind, und kann diesen Unterschied nicht sehen; deshalb steht er hier.
+         * `100vh` bleibt als Rueckfall fuer Browser ohne `dvh` stehen.
+         */
         min-height: 100vh;
+        min-height: 100dvh;
     }
 
     /*
@@ -342,6 +350,21 @@
         position: sticky;
         top: 0;
         align-self: start;
+        /*
+         * OHNE DIESE ZEILE IST DIE LEISTE 32 PX HOEHER ALS DAS FENSTER (000-004-0003).
+         *
+         * Dieses Stylesheet setzt `box-sizing` nirgends global — jede Stelle, die es braucht,
+         * setzt es selbst. Hier fehlte es: Das unveraenderte `padding: var(--admin-space-4) 0`
+         * dieser Regel kommt bei `content-box` zur Hoehe HINZU — `height: 100dvh` wird so zu
+         * 100dvh + 2 × 16 px. Gemessen: Fenster 800 → Leiste 832, Fenster 420 → Leiste 452.
+         * Geaendert wurde nur `box-sizing`; die Polsterung steht unveraendert darunter.
+         *
+         * Zwei Folgen, beide im Pilotbetrieb gemeldet: Die Seite bekommt eine Bildlaufleiste,
+         * auch wenn die Arbeitsflaeche leer ist, und „Abmelden" steht 16 px unter der
+         * Fensterkante — erreichbar nur durch Scrollen, und wer nicht scrollt, haelt es fuer
+         * nicht vorhanden. Genau das, was der Kommentar unten als geloest beschreibt.
+         */
+        box-sizing: border-box;
         height: 100vh;
         height: 100dvh;
         display: flex;
