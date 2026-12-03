@@ -124,6 +124,17 @@ export default class extends Controller {
      * needs no markup, no focus trap and no escape handling — all three of which a hand-built
      * dialogue has to get right to be no worse than this.
      */
+    /*
+     * WO EIN LINK OEFFNET, ENTSCHEIDET DER BEARBEITER (000-002-0014).
+     *
+     * ZWEI RUECKFRAGEN STATT EINES EIGENEN DIALOGS, weil die Adresse schon ueber `prompt`
+     * abgefragt wird: Ein selbstgebauter Dialog waere das einzige seiner Art in dieser
+     * Oberflaeche und muesste Tastaturbedienung, Fokusfalle und Schliessen selbst mitbringen.
+     * ADR 0007 schliesst eine Bibliothek dafuer aus.
+     *
+     * DIE VORGABE IST DAS SELBE FENSTER: Abbrechen bei der zweiten Frage fuehrt dorthin, und das
+     * ist die Antwort, die ein redaktioneller Link in aller Regel braucht.
+     */
     link() {
         const href = window.prompt('Adresse des Links');
 
@@ -131,7 +142,32 @@ export default class extends Controller {
             return;
         }
 
+        const neuesTab = window.confirm('Soll der Link in einem neuen Tab oeffnen?\n\nAbbrechen: im selben Fenster.');
+
         this.command('createLink', href.trim());
+        this.applyTarget(href.trim(), neuesTab);
+    }
+
+    /*
+     * `createLink` KENNT KEIN ZIEL, deshalb wird es danach gesetzt. Gesucht wird ueber die
+     * Adresse, weil die Auswahl nach dem Befehl nicht mehr verlaesslich auf dem Link steht.
+     */
+    applyTarget(href, neuesTab) {
+        for (const anker of this.surface.querySelectorAll('a')) {
+            if (anker.getAttribute('href') !== href) {
+                continue;
+            }
+
+            if (neuesTab) {
+                anker.setAttribute('target', '_blank');
+                anker.setAttribute('rel', 'noopener');
+            } else {
+                anker.removeAttribute('target');
+                anker.removeAttribute('rel');
+            }
+        }
+
+        this.sync();
     }
 
     unlink() {
@@ -255,8 +291,30 @@ export default class extends Controller {
                 }
             }
 
+            this.applyLinkRule(element, rules);
             this.reduce(element, rules, document_);
         }
+    }
+
+    /*
+     * DIESELBE PAARUNG WIE AUF DEM SERVER, aus derselben Quelle gelesen (`rules.link`). Ohne sie
+     * bliebe ein eingefuegtes `target` stehen, das der Server danach wegnimmt oder um `rel`
+     * ergaenzt — und was der Bearbeiter nach dem Einfuegen sieht, waere nicht mehr das, was
+     * gespeichert wird.
+     */
+    applyLinkRule(element, rules) {
+        if (element.tagName.toLowerCase() !== 'a' || rules.link === undefined) {
+            return;
+        }
+
+        if (element.getAttribute('target') !== rules.link.target) {
+            element.removeAttribute('target');
+            element.removeAttribute('rel');
+
+            return;
+        }
+
+        element.setAttribute('rel', rules.link.rel);
     }
 
     rename(node, name, document_) {

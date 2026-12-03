@@ -49,7 +49,7 @@ final class RichText
         'ul'     => array(),
         'ol'     => array(),
         'li'     => array(),
-        'a'      => array('href'),
+        'a'      => array('href', 'target', 'rel'),
     );
 
     /**
@@ -100,6 +100,12 @@ final class RichText
             'allowed' => self::ALLOWED,
             'renamed' => self::RENAMED,
             'dropped' => self::DROPPED,
+            /*
+             * Die Paarung aus `normaliseTarget()` geht mit (000-002-0014). Ohne sie liesse der
+             * Paste-Filter ein `target` stehen, das der Server danach entfernt oder um `rel`
+             * ergaenzt — und genau diese Abweichung soll es nicht geben.
+             */
+            'link'    => array('target' => '_blank', 'rel' => 'noopener'),
         ));
     }
 
@@ -259,6 +265,35 @@ final class RichText
             }
         }
 
-        /* A link that survives opens in the same tab; `target` was just stripped on purpose. */
+        self::normaliseTarget($element);
+    }
+
+    /**
+     * A link opens in the same window unless it says `_blank`, and then it says `noopener` too.
+     *
+     * THE PAIR IS ENFORCED HERE AND NOWHERE ELSE (000-002-0014). `target` became an allowed
+     * attribute so an editor can decide where a link opens — but an allowlist only decides which
+     * attributes survive, never what they say. Without this, a pasted `target="_parent"` would
+     * come through untouched, and a `_blank` would arrive without the `rel` that keeps the opened
+     * page from reaching back into this one.
+     *
+     * NOT A TRUST DECISION ABOUT THE EDITOR, a decision about what this field promises: the only
+     * two answers it offers are "same window" and "new tab", so those are the only two that may
+     * come out of it.
+     */
+    private static function normaliseTarget(DOMElement $element): void
+    {
+        if (strtolower($element->nodeName) !== 'a') {
+            return;
+        }
+
+        if ($element->getAttribute('target') !== '_blank') {
+            $element->removeAttribute('target');
+            $element->removeAttribute('rel');
+
+            return;
+        }
+
+        $element->setAttribute('rel', 'noopener');
     }
 }
