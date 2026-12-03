@@ -22,7 +22,7 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
     static targets = ['source', 'bar'];
 
-    static values = { field: String };
+    static values = { field: String, rules: String };
 
     connect() {
         this.surface = document.createElement('div');
@@ -56,8 +56,11 @@ export default class extends Controller {
             this.sourceTarget.value = this.surface.innerHTML;
         };
 
+        this.paste = (event) => this.onPaste(event);
+
         this.surface.addEventListener('input', this.sync);
         this.surface.addEventListener('blur', this.sync);
+        this.surface.addEventListener('paste', this.paste);
 
         this.element.insertBefore(this.surface, this.sourceTarget);
         this.sourceTarget.hidden = true;
@@ -77,6 +80,7 @@ export default class extends Controller {
         this.sync();
         this.surface.removeEventListener('input', this.sync);
         this.surface.removeEventListener('blur', this.sync);
+        this.surface.removeEventListener('paste', this.paste);
         this.surface.remove();
         this.sourceTarget.hidden = false;
     }
@@ -114,6 +118,143 @@ export default class extends Controller {
 
     unlink() {
         this.command('unlink');
+    }
+
+    /*
+     * WHAT IS PASTED IS REDUCED TO WHAT THE SERVER WOULD KEEP, before it lands in the surface.
+     *
+     * THIS IS CONVENIENCE, NOT A SAFETY MEASURE — the guarantee is and stays `View\RichText`
+     * on the server, which runs over every submitted value whatever the browser sent. What this
+     * closes is an expectation gap: without it a pasted Word paragraph sits in the surface with
+     * its tables and font sizes, looks accepted, and loses them on save with no word about why.
+     *
+     * THE RULES COME FROM THE SERVER (`rulesValue`, filled by `RichText::clientRules()`), so the
+     * element list is not maintained a second time here. Missing rules, unreadable rules and a
+     * reduction that throws all mean the same thing: the browser pastes as it always did. A
+     * field that cannot filter is better than a field that silently eats what was pasted.
+     *
+     * PLAIN TEXT IS NOT TOUCHED. Ctrl+Shift+V puts only `text/plain` on the clipboard, so the
+     * `text/html` branch never runs and the browser inserts the text itself.
+     */
+    onPaste(event) {
+        const rules = this.rules();
+
+        if (rules === null || event.clipboardData === null) {
+            return;
+        }
+
+        const html = event.clipboardData.getData('text/html');
+
+        if (html === '') {
+            return;
+        }
+
+        /*
+         * REDUZIERT WIRD VOR `preventDefault()`, und das ist der Punkt dieser Reihenfolge.
+         *
+         * Andersherum waere das Eingefuegte restlos verloren, sobald hier irgendetwas wirft —
+         * der Browser haette nicht eingefuegt, und dieser Code auch nicht. Erst wenn ein
+         * Ergebnis vorliegt, wird das native Einfuegen abgebestellt; faellt die Reduktion aus,
+         * fuegt der Browser ungefiltert ein. Ungefiltert ist unschoen, leer waere Datenverlust.
+         */
+        let reduziert;
+
+        try {
+            const document_ = new DOMParser().parseFromString(html, 'text/html');
+
+            this.reduce(document_.body, rules, document_);
+            reduziert = document_.body.innerHTML;
+        } catch (error) {
+            return;
+        }
+
+        event.preventDefault();
+        this.command('insertHTML', reduziert);
+    }
+
+    /*
+     * THE RULES, PARSED ONCE PER PASTE AND NEVER CACHED ACROSS ONE.
+     *
+     * Turbo can replace the element under this controller, and a cached object would then belong
+     * to the previous page. Parsing a few hundred bytes on a paste costs nothing.
+     */
+    rules() {
+        if (this.rulesValue === '') {
+            return null;
+        }
+
+        try {
+            const parsed = JSON.parse(this.rulesValue);
+
+            /* `typeof null` ist ebenfalls 'object' — ohne die zweite Haelfte kaeme `allowed: null` durch. */
+            return parsed !== null && typeof parsed.allowed === 'object' && parsed.allowed !== null
+                ? parsed
+                : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    /*
+     * THE SAME THREE OUTCOMES THE SERVER HAS, in the same order: an element whose content is not
+     * prose goes with its content, `b` and `i` become `strong` and `em`, an allowed element keeps
+     * only its listed attributes, and everything else is unwrapped so its text survives.
+     *
+     * ITERATED OVER A SNAPSHOT of the children, because unwrapping moves nodes into the list
+     * that is being walked.
+     */
+    reduce(parent, rules, document_) {
+        for (const node of Array.from(parent.childNodes)) {
+            if (node.nodeType === Node.COMMENT_NODE) {
+                node.remove();
+                continue;
+            }
+
+            if (node.nodeType !== Node.ELEMENT_NODE) {
+                continue;
+            }
+
+            const name = node.tagName.toLowerCase();
+
+            if ((rules.dropped || []).indexOf(name) !== -1) {
+                node.remove();
+                continue;
+            }
+
+            const renamed = (rules.renamed || {})[name];
+            const element = renamed === undefined ? node : this.rename(node, renamed, document_);
+            const kept = rules.allowed[renamed === undefined ? name : renamed];
+
+            if (kept === undefined) {
+                this.reduce(element, rules, document_);
+                this.unwrap(element);
+                continue;
+            }
+
+            for (const attribute of Array.from(element.attributes)) {
+                if (kept.indexOf(attribute.name.toLowerCase()) === -1) {
+                    element.removeAttribute(attribute.name);
+                }
+            }
+
+            this.reduce(element, rules, document_);
+        }
+    }
+
+    rename(node, name, document_) {
+        const replacement = document_.createElement(name);
+
+        while (node.firstChild !== null) {
+            replacement.appendChild(node.firstChild);
+        }
+
+        node.replaceWith(replacement);
+
+        return replacement;
+    }
+
+    unwrap(element) {
+        element.replaceWith(...Array.from(element.childNodes));
     }
 
     /*

@@ -81,6 +81,29 @@ final class RichText
     private const SAFE_HREF = '#^(?:https?://|mailto:|tel:|/|\#)#i';
 
     /**
+     * The same contract, in the shape the paste filter in the browser needs.
+     *
+     * THERE IS EXACTLY ONE LIST and it is this class's. The controller gets it from here through
+     * a data attribute, so a change to `ALLOWED`, `RENAMED` or `DROPPED` reaches the editor with
+     * the next request and cannot drift — a second list in JavaScript would claim the same thing
+     * and nobody would notice when the two stopped agreeing.
+     *
+     * WHAT IT DELIBERATELY LEAVES OUT is `SAFE_HREF`. The scheme check stays on the server,
+     * because it is the one part of this contract that is a safety measure rather than a
+     * convenience; see `clean()`. A pasted `javascript:` link therefore still looks like a link
+     * in the editor and comes back without its `href` after saving. That is the only case where
+     * the surface and the stored value disagree, and it disagrees in the safe direction.
+     */
+    public static function clientRules(): string
+    {
+        return (string) json_encode(array(
+            'allowed' => self::ALLOWED,
+            'renamed' => self::RENAMED,
+            'dropped' => self::DROPPED,
+        ));
+    }
+
+    /**
      * One submitted rich text value, reduced to what is allowed.
      *
      * An empty result comes back as the empty string rather than as empty markup, so that

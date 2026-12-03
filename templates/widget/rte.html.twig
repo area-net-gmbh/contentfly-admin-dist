@@ -17,7 +17,7 @@
     the field falls back to being a textarea, which is why the textarea stays the field.
 #}
 {% include 'widget/_label.html.twig' %}
-            <div class="admin-form__rte" data-controller="admin-rte" data-admin-rte-field-value="field-{{ field.property }}">
+            <div class="admin-form__rte" data-controller="admin-rte" data-admin-rte-field-value="field-{{ field.property }}" data-admin-rte-rules-value="{{ field.rteRules }}">
                 <div class="admin-form__rte-bar" role="toolbar" aria-label="Textformatierung" data-admin-rte-target="bar" hidden>
                     <button class="admin-form__rte-button" type="button" data-action="admin-rte#bold" title="Fett"><strong>B</strong></button>
                     <button class="admin-form__rte-button" type="button" data-action="admin-rte#italic" title="Kursiv"><em>I</em></button>

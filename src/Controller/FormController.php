@@ -1099,6 +1099,15 @@ final class FormController
                 'searchUrl' => $prepared[$property]['search'] ?? null,
                 /* Only the image fragments read this; for every other one the template ignores it. */
                 'pickerUrl' => $prepared[$property]['picker'] ?? null,
+                /*
+                 * Only the rich text fragment reads this, and only it gets it — the value is the
+                 * paste filter's copy of `RichText`'s contract (`RichText::clientRules()`).
+                 *
+                 * A PROJECT WIDGET THAT TAKES OVER THE `rte` KEY (ADR 0027 §4) renders its own
+                 * fragment and therefore does not carry the attribute. That is correct: its
+                 * editing surface is its own, and this package cannot promise what it filters.
+                 */
+                'rteRules'  => $fragment === RichText::WIDGET ? RichText::clientRules() : null,
                 'alias'     => $prepared[$property]['alias'] ?? null,
                 /*
                  * READ OFF THE WIDGET AND NOT THE FRAGMENT, because this is a fact about the
