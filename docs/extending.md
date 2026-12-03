@@ -302,6 +302,13 @@ Six things that are easy to get wrong:
 
 - **`route` is relative to the admin's prefix** and has a leading slash: `/newsletter` answers
   at `/<prefix>/newsletter`.
+- **A page answers at exactly one spelling, and it is the one *with* a trailing slash**:
+  `/<prefix>/newsletter/`. Without it the address matches no route at all. This is not a choice
+  the admin makes — the router underneath matches the path literally, and a page is mounted
+  under an empty route name, which is what puts the slash there. The same rule explains why
+  `/<prefix>/files/` wants the slash and `/<prefix>/login` does not. Link to a page the way the
+  menu does and you always get the right form; a hand-typed or copied address may not.
+  Tolerating both spellings belongs to the core and is tracked there, not here.
 - **No placeholders in a route.** The dispatcher looks an address up rather than matching a
   pattern, so parameters travel in the query string. No dot either.
 - **`index()` is required.** Any other method that should be reachable needs `#[AdminAction]`;
