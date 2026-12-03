@@ -248,6 +248,15 @@
         </tbody>
     </table>
     </div>
+
+{#
+    EINE FUSSREGION, NICHT ZWEI (000-004-0001). Aktionsleiste und Blaetterleiste klebten je fuer
+    sich an der unteren Fensterkante und lagen damit uebereinander — die Blaetterleiste steht im
+    DOM spaeter und verdeckte die Aktionsleiste vollstaendig. Beide liegen jetzt in einem
+    gemeinsamen Fuss, der klebt; sie selbst tun es nicht mehr. Die Blaetterleiste steht deshalb
+    innerhalb des `<form>` — ihre Links loesen kein Absenden aus.
+#}
+    <div class="admin-list__footer">
 {% if selection %}
         <div class="admin-list__bulk-bar" data-admin-list-select-target="bar">
             <span class="admin-list__bulk-count" aria-live="polite"
@@ -295,7 +304,6 @@
             </details>
 {% endif %}
         </div>
-    </form>
 {% endif %}
 
     <nav class="admin-pager" aria-label="Seitennavigation">
@@ -311,6 +319,10 @@
 {% endif %}
         <span class="admin-pager__state">Seite {{ pagination.page }} von {{ pagination.pages }} · {{ pagination.total }} Datensätze</span>
     </nav>
+    </div>
+{% if selection %}
+    </form>
+{% endif %}
 {% endif %}
 </main>
 {% endblock %}

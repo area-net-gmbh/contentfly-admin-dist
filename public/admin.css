@@ -2438,18 +2438,44 @@
     }
 
     /*
-     * SIE BLEIBT STEHEN, WIE DIE SPEICHERLEISTE DER BEARBEITUNGSSEITE (000-002-0011).
-     *
-     * Vorher stand sie unter der Tabelle und damit bei einer langen Liste unterhalb des
-     * sichtbaren Bereichs: Wer Zeilen ankreuzte, sah **keine** Moeglichkeiten und hielt die
-     * Mehrfachauswahl fuer funktionslos — am Pilot mit 25 markierten Zeilen gemeldet. Die
-     * Bearbeitungsseite loest das seit jeher mit `position: sticky`, und dasselbe Muster gilt
-     * hier: dieselbe Lage, dieselbe Flaeche, derselbe Schatten.
+     * WARUM SIE UEBERHAUPT STEHEN BLEIBT (000-002-0011): Vorher stand sie unter der Tabelle und
+     * damit bei einer langen Liste unterhalb des sichtbaren Bereichs — wer Zeilen ankreuzte, sah
+     * **keine** Moeglichkeiten und hielt die Mehrfachauswahl fuer funktionslos. WIE sie es tut,
+     * steht eine Regel weiter oben: Seit 000-004-0001 klebt der gemeinsame Fuss, nicht sie
+     * selbst. Hier bleibt nur noch ihr Aussehen.
      */
-    .admin-list__bulk-bar {
+    /*
+     * EINE SEITE HAT EINE UNTERE KANTE, ALSO GEHOERT SIE EINEM ELEMENT (000-004-0001).
+     *
+     * 000-002-0011 hat Aktionsleiste und Blaetterleiste je einzeln an `bottom: 0` geklebt. Beide
+     * beanspruchten damit dieselbe Kante, und weil die Blaetterleiste im DOM spaeter steht, lag
+     * sie bei gleichem `z-index` obenauf: Die Aktionsleiste war vollstaendig verdeckt. Im
+     * Pilotbetrieb gemeldet als „das Bedienfeld ist nicht zu sehen"; belegt mit
+     * `document.elementFromPoint` in der Mitte der Aktionsleiste, das `.admin-pager` zurueckgab.
+     *
+     * Das alte Gate hat das nicht gefunden, weil es „schneidet den sichtbaren Bereich" geprueft
+     * hat — verdeckt ist auch im Bereich. Es misst jetzt Verdeckung mit.
+     *
+     * Der Hintergrund ist undurchsichtig: Durch die Fuge zwischen beiden Leisten wandert sonst
+     * Tabelleninhalt.
+     */
+    .admin-list__footer {
         position: sticky;
         bottom: 0;
         z-index: 1;
+        background: var(--admin-background);
+    }
+
+    /*
+     * Die Blaetterleiste klebt weiterhin fuer sich — die Dateiansicht nutzt sie ohne Fuss
+     * (`templates/files.html.twig`). Im Fuss der Liste gibt sie das Kleben ab, sonst waere die
+     * Ueberdeckung nur eine Ebene tiefer gewandert.
+     */
+    .admin-list__footer .admin-pager {
+        position: static;
+    }
+
+    .admin-list__bulk-bar {
         display: flex;
         align-items: center;
         gap: var(--admin-space-3);
