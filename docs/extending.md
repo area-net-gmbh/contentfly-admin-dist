@@ -30,6 +30,28 @@ Two additions to what the README says:
   the names you use exist is checked against the schema on the first render, and the message
   names the unknown entity or field.
 
+### Fields that come from the core
+
+`Base` and `BaseTree` bring fields of their own, and `#[Admin]` cannot reach them — the model is
+the core's, not yours. Those fields therefore carry a German default label instead of one derived
+from the property name, which is where `Tree Parent` and `Sorting` used to come from in an
+otherwise German form:
+
+| Property | Label | Property | Label |
+|---|---|---|---|
+| `id` | ID | `isIntern` | Intern |
+| `treeParent` | Übergeordnet | `created` | Erstellt |
+| `treeChilds` | Untergeordnet | `modified` | Geändert |
+| `sorting` | Reihenfolge | `user` | Bearbeiter |
+| `isActive` | Aktiv | `userCreated` | Angelegt von |
+| `users` | Benutzer | `groups` | Gruppen |
+| `views` | Aufrufe | | |
+
+These are defaults, not fixtures: a label you set — through `#[Admin(label: …)]` on your own
+field or through the `ui` option for an entity you cannot annotate — is read first and wins. A
+field of your own that happens to carry one of these names gets the default too, and overriding
+it works the same way.
+
 ## The design contract — classes and tokens
 
 Stages 2 and 3a ship markup, and that markup has to look like the rest of the admin. You get

@@ -283,8 +283,44 @@ final class ColumnBuilder
      * `Seo U R L`. Underscores are word breaks too, so `is_intern` and `isIntern` give the
      * same label — a property name should not read differently because of how it was spelled.
      */
+    /**
+     * Deutsche Beschriftungen fuer die Felder, die der Core selbst mitbringt.
+     *
+     * SIE STEHEN HIER, WEIL EIN PROJEKT SIE NICHT SETZEN KANN. `#[Admin(label: …)]` haengt am
+     * Datenmodell, und `Base` und `BaseTree` gehoeren dem Core — ein deutschsprachiges Projekt
+     * bekam deshalb ohne Zutun „Tree Parent" und „Sorting" in seine Maske, ohne jede
+     * Moeglichkeit, das zu aendern (000-002-0008, am Pilot gibbs.de gefunden und im Harness an
+     * `Harness\FeldtypBaum` nachgestellt, dessen Entitaet nur `titel` und `interneNotiz`
+     * deklariert).
+     *
+     * NUR EINE VORGABE, KEINE FESTLEGUNG. Eine projektseitige Angabe — `#[Admin(label: …)]`
+     * oder `custom/admin.php` — wird vorher gelesen und gewinnt; hierher kommt nur, was sonst
+     * durch `humanise()` liefe. Traegt ein Projekt ein eigenes Feld mit einem dieser Namen, gilt
+     * die Vorgabe ebenfalls — sie ist dann immer noch richtiges Deutsch, und ueberschreiben
+     * laesst sie sich wie jede andere.
+     */
+    private const CORE_LABELS = array(
+        'id'          => 'ID',
+        'treeParent'  => 'Übergeordnet',
+        'treeChilds'  => 'Untergeordnet',
+        'sorting'     => 'Reihenfolge',
+        'isActive'    => 'Aktiv',
+        'isIntern'    => 'Intern',
+        'created'     => 'Erstellt',
+        'modified'    => 'Geändert',
+        'user'        => 'Bearbeiter',
+        'userCreated' => 'Angelegt von',
+        'users'       => 'Benutzer',
+        'groups'      => 'Gruppen',
+        'views'       => 'Aufrufe',
+    );
+
     public static function humanise(string $property): string
     {
+        if (isset(self::CORE_LABELS[$property])) {
+            return self::CORE_LABELS[$property];
+        }
+
         $spaced = preg_replace(
             array('/([a-z\d])([A-Z])/', '/([A-Z]+)([A-Z][a-z])/'),
             '$1 $2',
