@@ -15,7 +15,7 @@
     but never removed.
 #}
 {% include 'widget/_label.html.twig' with {gruppe: true} %}
-            <div class="admin-form__radios" role="group" aria-labelledby="field-{{ field.property }}-label"{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
+            <div class="admin-form__radios" role="group" aria-labelledby="field-{{ field.property }}-label"{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
 {% if not field.required %}
                 <label class="admin-form__label admin-form__label--inline" for="field-{{ field.property }}">
                     <input class="admin-form__radio" type="radio" id="field-{{ field.property }}" name="{{ field.property }}" value=""{% if field.value == '' %} checked{% endif %}>

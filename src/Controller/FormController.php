@@ -1070,6 +1070,8 @@ final class FormController
             $controls[] = array(
                 'property'  => $property,
                 'label'     => $field['label'],
+                /* Der Satz unter der Beschriftung — `#[Admin(description:)]` oder `ui[…]['hints']`. */
+                'description' => $field['description'] ?? null,
                 'widget'    => $fragment,
                 'templates' => self::templates($fragment),
                 /*

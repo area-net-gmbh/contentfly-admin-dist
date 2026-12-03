@@ -79,6 +79,22 @@ final class Shaping
     }
 
     /**
+     * Die hinterlegte Feldbeschreibung, oder null.
+     *
+     * SIE IST EIN SATZ FUER DEN BEARBEITER, kein zweites Label: Sie steht unter der
+     * Beschriftung und erklaert, was in das Feld gehoert. Leer bedeutet „keine" — ein leerer
+     * Hinweis unter einem Feld ist nur eine Luecke, die wie ein Fehler aussieht.
+     *
+     * @param array<string,mixed>|mixed $meta The field's schema entry
+     */
+    public static function description($meta): ?string
+    {
+        $text = self::of($meta)['description'] ?? null;
+
+        return is_string($text) && trim($text) !== '' ? trim($text) : null;
+    }
+
+    /**
      * The stated position, or null when the entity stated none.
      *
      * @param array<string,mixed>|mixed $meta The field's schema entry

@@ -87,6 +87,7 @@ final class Admin
         public readonly ?bool $hide = null,
         public readonly ?bool $required = null,
         public readonly ?bool $rte = null,
+        public readonly ?string $description = null,
     ) {
     }
 }

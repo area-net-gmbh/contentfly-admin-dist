@@ -26,3 +26,6 @@
 {% else %}
             <label class="admin-form__label" for="field-{{ field.property }}">{{ field.label }}{% if field.required %} <span class="admin-form__required" aria-hidden="true">*</span>{% endif %}</label>
 {% endif %}
+{% if field.description is defined and field.description %}
+            <p class="admin-form__hint admin-form__hint--field" id="hint-{{ field.property }}">{{ field.description }}</p>
+{% endif %}

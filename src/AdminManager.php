@@ -109,7 +109,7 @@ final class AdminManager
      * included: this `widgets` shares its name with the option `widgets`, because the option
      * *provides* an element while this setting *chooses* one (ADR 0031).
      */
-    private const UI_KEYS = ['label', 'list', 'tabs', 'widgets'];
+    private const UI_KEYS = ['label', 'list', 'tabs', 'widgets', 'hints'];
 
     /**
      * Path segments the project's `.htaccess` answers with 403.
@@ -1357,6 +1357,27 @@ final class AdminManager
 
             if (array_key_exists('list', $settings)) {
                 $entry['list'] = self::validateUiFieldNames($settings['list'], $entity, 'list');
+            }
+
+            /*
+             * `hints` IST DER WEG FUER FELDER, DIE EIN PROJEKT NICHT ANNOTIEREN KANN
+             * (000-002-0015). `#[Admin(description: …)]` haengt am Datenmodell; die Felder des
+             * Cores und die seiner eigenen Datenbereiche gehoeren dem Projekt nicht. Ohne
+             * diesen Schluessel waere die Beschreibung genau dort nicht zu setzen, wo sie am
+             * haeufigsten gebraucht wird.
+             */
+            if (array_key_exists('hints', $settings)) {
+                if (!is_array($settings['hints']) || $settings['hints'] === []) {
+                    throw new \InvalidArgumentException(sprintf('The setting "hints" of entity "%s" in the option "ui" must be a non-empty array, keyed by field name.', $entity));
+                }
+
+                foreach ($settings['hints'] as $field => $text) {
+                    if (!is_string($field) || $field === '' || !is_string($text) || trim($text) === '') {
+                        throw new \InvalidArgumentException(sprintf('The setting "hints" of entity "%s" in the option "ui" must map non-empty field names to non-empty strings.', $entity));
+                    }
+                }
+
+                $entry['hints'] = $settings['hints'];
             }
 
             if (array_key_exists('tabs', $settings)) {

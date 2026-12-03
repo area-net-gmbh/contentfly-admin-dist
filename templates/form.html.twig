@@ -72,7 +72,7 @@
 #}{% extends 'layout.html.twig' %}
 
 {% macro field(field) %}
-{% set described = field.error ? 'error-' ~ field.property : '' %}
+{% set described = [field.description ? 'hint-' ~ field.property : null, field.error ? 'error-' ~ field.property : null]|filter(v => v)|join(' ') %}
         <div class="admin-form__field{% if field.error %} admin-form__field--invalid{% endif %}">
 {% include field.templates with {'field': field, 'described': described} only %}
 {% if field.error %}

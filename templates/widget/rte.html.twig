@@ -26,5 +26,5 @@
                     <button class="admin-form__rte-button" type="button" data-action="admin-rte#link" title="Link">&#128279;</button>
                     <button class="admin-form__rte-button" type="button" data-action="admin-rte#unlink" title="Link entfernen">&#9003;</button>
                 </div>
-                <textarea class="admin-form__control" id="field-{{ field.property }}" name="{{ field.property }}" rows="10" data-admin-rte-target="source"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>{{ field.value }}</textarea>
+                <textarea class="admin-form__control" id="field-{{ field.property }}" name="{{ field.property }}" rows="10" data-admin-rte-target="source"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ field.value }}</textarea>
             </div>

@@ -20,6 +20,6 @@
 #}
 {% include 'widget/_label.html.twig' %}
             <div class="admin-form__search" data-controller="admin-search" data-admin-search-url-value="{{ field.searchUrl }}" data-admin-search-multiple-value="{{ field.list ? 'true' : 'false' }}" data-admin-search-field-value="field-{{ field.property }}">
-                <input class="admin-form__control" type="text" id="field-{{ field.property }}" name="{{ field.property }}" value="{{ field.list ? field.values|join(',') : field.value }}" data-admin-search-target="source" autocomplete="off"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
+                <input class="admin-form__control" type="text" id="field-{{ field.property }}" name="{{ field.property }}" value="{{ field.list ? field.values|join(',') : field.value }}" data-admin-search-target="source" autocomplete="off"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
                 <p class="admin-form__hint" data-admin-search-target="note">Diese Datenart hat zu viele Datensätze für eine Auswahlliste — tippen Sie, um zu suchen.</p>
             </div>

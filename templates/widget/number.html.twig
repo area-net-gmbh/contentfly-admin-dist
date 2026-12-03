@@ -8,4 +8,4 @@
     changes behaviour, and it changes it towards the column.
 #}
 {% include 'widget/_label.html.twig' %}
-            <input class="admin-form__control" type="number" id="field-{{ field.property }}" name="{{ field.property }}" value="{{ field.value }}"{% if field.type in ['decimal', 'float'] %} step="any"{% endif %}{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
+            <input class="admin-form__control" type="number" id="field-{{ field.property }}" name="{{ field.property }}" value="{{ field.value }}"{% if field.type in ['decimal', 'float'] %} step="any"{% endif %}{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>

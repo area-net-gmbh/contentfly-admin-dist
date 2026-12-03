@@ -24,6 +24,14 @@ Two additions to what the README says:
 - **`rte: true`** turns a `textarea` into a rich-text editor. It is the one argument that selects
   an input element rather than describing the field, and a widget you register in stage 2 beats
   it.
+- **`description: '…'`** puts one sentence under the field's label, saying what belongs in it.
+  It is read out with the field, not as loose text beside it. Leave it off and nothing is
+  rendered — an empty hint is a gap that looks like a fault.
+- **A description for a field you cannot annotate** goes in the `ui` option under `hints`,
+  keyed by field name: `'PIM\\Kategorie' => ['hints' => ['treeParent' => 'Leer lassen für die
+  oberste Ebene.']]`. This is the only route for the core's own fields — `treeParent`,
+  `sorting`, `isActive` and their siblings live in the core's model, where `#[Admin]` cannot
+  reach. Where both are set, the `ui` option wins, like every other stage-3 setting.
 - **For entities you cannot annotate** — the core's own `File`, `Group`, `Tag` and `Folder`, or
   anything from a third-party package — use the `ui` option instead. It carries the same
   shaping per entity, keyed by entity name, with `label`, `list`, `tabs` and `widgets`. Whether

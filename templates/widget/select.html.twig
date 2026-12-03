@@ -10,7 +10,7 @@
     again.
 #}
 {% include 'widget/_label.html.twig' %}
-            <select class="admin-form__control" id="field-{{ field.property }}" name="{{ field.property }}"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
+            <select class="admin-form__control" id="field-{{ field.property }}" name="{{ field.property }}"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
 {% if not field.required %}
                 <option value=""></option>
 {% endif %}

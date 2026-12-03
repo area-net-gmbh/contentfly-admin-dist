@@ -241,6 +241,19 @@ final class SchemaClient
                 }
             }
 
+            if (array_key_exists('hints', $stated)) {
+                foreach ($stated['hints'] as $field => $text) {
+                    self::assertField($properties, $entity, $field, 'hints');
+
+                    /*
+                     * SPAETER GESCHRIEBEN ALS DAS ATTRIBUT, also gewinnt es — dieselbe
+                     * Reihenfolge wie bei `list` und `tabs`. Das ist die Kaskade der Stufe 3:
+                     * Was im Projekt steht, schlaegt, was am Datenmodell steht.
+                     */
+                    $properties[$field] = self::stateShaping($properties[$field], array('description' => $text));
+                }
+            }
+
             if (array_key_exists('tabs', $stated)) {
                 foreach ($stated['tabs'] as $tab => $fields) {
                     foreach ($fields as $field) {

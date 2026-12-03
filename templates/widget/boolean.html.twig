@@ -11,6 +11,6 @@
     the ticked case.
 #}
             <label class="admin-form__label admin-form__label--inline" for="field-{{ field.property }}">
-                <input class="admin-form__checkbox" type="checkbox" id="field-{{ field.property }}" name="{{ field.property }}" value="1"{% if field.checked %} checked{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>
+                <input class="admin-form__checkbox" type="checkbox" id="field-{{ field.property }}" name="{{ field.property }}" value="1"{% if field.checked %} checked{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
                 {{ field.label }}
             </label>

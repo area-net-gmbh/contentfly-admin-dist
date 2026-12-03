@@ -7,4 +7,4 @@
     because whatever better editor this field eventually gets belongs here and not under prose.
 #}
 {% include 'widget/_label.html.twig' %}
-            <textarea class="admin-form__control" id="field-{{ field.property }}" name="{{ field.property }}" rows="6" spellcheck="false"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="{{ described }}"{% endif %}>{{ field.value }}</textarea>
+            <textarea class="admin-form__control" id="field-{{ field.property }}" name="{{ field.property }}" rows="6" spellcheck="false"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>{{ field.value }}</textarea>

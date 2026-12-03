@@ -99,6 +99,7 @@ final class ShapingListener
             'hide'       => $annotation->hide,
             'required'   => $annotation->required,
             'rte'        => $annotation->rte,
+            'description' => $annotation->description,
         ];
 
         return array_filter($alle, static fn ($wert): bool => $wert !== null);

@@ -1738,6 +1738,18 @@
     }
 
     /*
+     * DER SATZ UNTER DER BESCHRIFTUNG (000-002-0015) steht enger am Feld als ein freier
+     * Hinweis: Er gehoert zu diesem einen Bedienelement, nicht zum Abschnitt. Der grosse
+     * Abstand von `.admin-form__hint` wuerde ihn davon loesen und wie eine eigene Aussage
+     * aussehen lassen.
+     */
+    .admin-form__hint--field {
+        margin: calc(-1 * var(--admin-space-1)) 0 var(--admin-space-2);
+        color: var(--admin-text-soft);
+        font-size: var(--admin-size-sm);
+    }
+
+    /*
      * THE SAME CLASS HAS TWO JOBS, and the margin above is right for only one of them. Above the
      * form it is a notice with its own space below; inside `search`, `file` and `filelist` it is
      * the field's own note, and there that space lands on top of the field's margin and opens a

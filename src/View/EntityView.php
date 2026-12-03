@@ -215,6 +215,7 @@ final class EntityView
             $filters[] = array(
                 'property' => $property,
                 'label'    => Shaping::label($meta) ?? ColumnBuilder::humanise($property),
+                'description' => Shaping::description($meta),
                 'type'     => $type,
                 'target'   => is_string($target) ? $target : null,
                 'group'    => is_string($group) ? $group : null,
@@ -547,6 +548,7 @@ final class EntityView
                 'field'    => array(
                     'property' => $property,
                     'label'    => Shaping::label($meta) ?? ColumnBuilder::humanise($property),
+                'description' => Shaping::description($meta),
                     'tab'      => is_string($tab) && $tab !== '' ? $tab : null,
                     'widget'   => $widget,
                 ),
