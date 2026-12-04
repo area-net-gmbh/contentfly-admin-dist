@@ -68,8 +68,26 @@ final class FieldError
     /** What an unknown key says. Never the key itself. */
     private const FALLBACK = 'Das Grundsystem hat die Eingabe abgelehnt, ohne zu sagen, welches Feld es betrifft. Sieh die Pflichtfelder durch und speichere erneut.';
 
-    /** What a rejection without any readable envelope says. */
-    private const UNREADABLE = 'Das Speichern wurde abgelehnt, und das Grundsystem hat keinen Grund genannt, der sich einem Feld zuordnen laesst. Sieh die Pflichtfelder durch und speichere erneut; bleibt es dabei, liegt es nicht an deiner Eingabe.';
+    /**
+     * What a rejection without any readable envelope says.
+     *
+     * IT NAMES THE LIMIT OF ITS OWN KNOWLEDGE AND OFFERS THE LIKELY CAUSE OF *THAT LIMIT*, never
+     * a cause for the rejection -- ADR 0041, whose last consequence recorded this very wording as
+     * deliberately left behind. The distinction is the whole point: why no reason arrived is
+     * measured (the core answers an HTML error page instead of an envelope while `APP_DEBUG` is
+     * on -- gap `L37`), while why the save was refused is exactly what got lost. Naming the
+     * second would be the invention ADR 0041 was written against; naming the first is the one
+     * thing that makes the message actionable, because it tells whoever receives the report what
+     * to change (000-005-0004, where the pilot saw this sentence for a plain unique conflict).
+     *
+     * AND IT NO LONGER SAYS "THEN IT IS NOT YOUR INPUT". That sentence stood here for a year and
+     * is an unproven claim -- in the very case that prompted this rewrite it was false: the empty
+     * slug *was* the input, and filling the field makes the save go through, which this task's
+     * gate measures. With `readable = false` the reason is unknown, so a genuine field error is
+     * just as possible, and the old wording talked the editor out of the one thing that helps.
+     * Found by the counter-check of 000-005-0004.
+     */
+    private const UNREADABLE = 'Das Speichern wurde abgelehnt, aber die Antwort des Grundsystems war nicht auswertbar — einen Grund, der sich einem Feld zuordnen lässt, nennt sie nicht. Sieh die Pflichtfelder durch und auch die Felder, die einen eindeutigen Wert brauchen, und speichere erneut. Möglich ist auch, dass der Debug-Modus des Grundsystems eingeschaltet ist, denn dann antwortet es eine Fehlerseite statt einer auswertbaren Meldung; belegt ist das hier nicht — gib den Hinweis dann an die Administration weiter.';
 
     /**
      * Message keys that are never about one field, whatever their context looks like.
@@ -93,6 +111,58 @@ final class FieldError
     );
 
     /**
+     * Message keys whose context names the PROPERTY first, not the entity.
+     *
+     * THE CORE WRITES TWO SHAPES INTO ONE FIELD, and no pattern tells them apart. Its types write
+     * `Entity::property` -- that is what `property()` below is built on. The `unique` refusal of
+     * `Api::doInsert()` writes `"$property::$value"`, the other way round; with an empty value
+     * that is `"slug::"`. Read by the general rule, `Entity::property` would make `slug` the
+     * entity and the value the property, and a refusal would land at whatever field happens to
+     * share its name with the submitted text.
+     *
+     * SO THIS DECIDES BY CODE, like `NEVER_AT_A_FIELD` above and for the same reason: a code is
+     * a stable identifier, a shape is a guess. Core gap `L42`
+     * (`an_project/docs/schema-vertrag.md`, section 13.4); measured at the harness on 04.12.2026
+     * against `v2.5.0`.
+     *
+     * BUT THE CODE ALONE IS NOT ENOUGH, AND THAT IS WHY `$insert` EXISTS. The core throws this
+     * one code from four places, and only one of them names the colliding field:
+     *
+     * - `Api::doInsert()`, the pre-check -- inside the per-property loop, so `$property` IS the
+     *   field that collided. The only trustworthy one.
+     * - `Api::doInsert()`, the catch of the database index -- the entity's short name alone, no
+     *   `::`. Harmless: the pattern finds nothing and the message stays at the form, which is the
+     *   correct answer, because which key collided is only in MySQL's text and that never leaves
+     *   the core's log (13.1).
+     * - `Api::doUpdate()`, the catch of the database index -- `"$property::$value"` built from
+     *   **leftovers of two different loops**: `$property` is whatever the schema loop ended on,
+     *   `$value` whatever the data loop ended on. Neither has anything to do with the collision,
+     *   and `doUpdate()` has no pre-check at all, so *every* update collision comes through here.
+     *   The shape is identical to the first one, so no pattern can tell them apart.
+     * - `Api::doUpdate()`, the `PIM\File` branch -- a record id, no `::`. Harmless like the
+     *   second.
+     *
+     * THE THIRD ONE IS LATENT, NOT ACTIVE, AND THE DIFFERENCE IS WORTH WRITING DOWN because it
+     * decides what the gate can prove. Measured on 04.12.2026: the schema loop of
+     * `Harness\FeldtypBaum` ends on `groups` -- the last of the base entity's own fields, which
+     * come after the configured ones. No form offers it, so `property()` finds no match and the
+     * message stays at the form even without the `$insert` guard. That holds for every entity
+     * whose schema ends in a base field, which is all of them here. So the guard fixes nothing
+     * that is broken today; it removes the bet that the base class keeps appending last. That is
+     * the same reasoning `NEVER_AT_A_FIELD` above is built on, and the same reason it decides by
+     * code rather than by shape. Found by the counter-check of 000-005-0004.
+     *
+     * WHAT SEPARATES THEM IS NOT IN THE ANSWER BUT IN THE QUESTION: the caller knows whether it
+     * called `insert` or `update`. So the reversed shape is read **only for an insert**, and the
+     * default is not to read it. `FileController` only ever updates and therefore keeps the
+     * default; `FormController::reject()` passes `$id === null`, the same discriminator
+     * `save()` uses to tell the two sentences apart.
+     */
+    private const PROPERTY_FIRST = array(
+        'contentfly_general_ressource_already_exists',
+    );
+
+    /**
      * The property one error belongs to, or `null` when it cannot be told.
      *
      * The core's types write `Entity::property — explanation` into `context.value`; the example
@@ -105,8 +175,12 @@ final class FieldError
      *
      * @param array<string,mixed>|null $error      One entry of the envelope's `errors`
      * @param list<string>             $properties The properties this form actually shows
+     * @param bool                     $insert     Whether the call that was refused was an
+     *                                             `insert`. Only then is the reversed context
+     *                                             shape of `PROPERTY_FIRST` trustworthy; see
+     *                                             there. Defaults to the safe answer.
      */
-    public static function property(?array $error, array $properties): ?string
+    public static function property(?array $error, array $properties, bool $insert = false): ?string
     {
         if ($error === null) {
             return null;
@@ -123,6 +197,20 @@ final class FieldError
 
         if (!is_string($value) || $value === '') {
             return null;
+        }
+
+        /*
+         * THE REVERSED SHAPE IS READ FIRST, AND ONLY FOR ITS OWN CODES. The property name is
+         * unqualified, so `[A-Za-z0-9_]+` without a backslash is deliberate: a namespaced
+         * `Harness\FeldtypBaum` cannot match it, which is what keeps the entity-only second path
+         * of the same code (see `PROPERTY_FIRST`) from being read as a property.
+         */
+        if ($insert && is_string($code) && in_array($code, self::PROPERTY_FIRST, true)) {
+            if (preg_match('/^([A-Za-z0-9_]+)::/', $value, $match) !== 1) {
+                return null;
+            }
+
+            return in_array($match[1], $properties, true) ? $match[1] : null;
         }
 
         if (preg_match('/^[A-Za-z0-9_\\\\]+::([A-Za-z0-9_]+)/', $value, $match) !== 1) {

@@ -668,7 +668,12 @@ final class FormController
 
         $message  = $override ?? FieldError::message($envelope['error'], $envelope['readable']);
         $property = $override === null
-            ? FieldError::property($envelope['error'], array_column($fields, 'property'))
+            /*
+             * `$id === null` IS WHAT MAKES THE REVERSED CONTEXT SHAPE READABLE, and it is the
+             * same discriminator `save()` uses for its two sentences. The core builds that shape
+             * from loop leftovers on the update path -- see `FieldError::PROPERTY_FIRST`.
+             */
+            ? FieldError::property($envelope['error'], array_column($fields, 'property'), $id === null)
             : null;
 
         return $this->render(
