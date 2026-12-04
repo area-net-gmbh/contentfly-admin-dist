@@ -15,6 +15,7 @@ use Areanet\ContentflyAdmin\View\FieldError;
 use Areanet\ContentflyAdmin\View\MenuBuilder;
 use Areanet\ContentflyAdmin\View\RelationOptions;
 use Areanet\ContentflyAdmin\View\RichText;
+use Areanet\ContentflyAdmin\View\SaveReport;
 use Areanet\ContentflyAdmin\View\TemplateRenderer;
 use Areanet\ContentflyAdmin\View\WidgetRegistry;
 use Areanet\ContentflyAdmin\View\WidgetResolver;
@@ -597,18 +598,28 @@ final class FormController
         $saved = $id ?? Envelope::id($envelope['data']);
         $base  = $this->app[AdminManager::CONTAINER_KEY]->getPrefix().'/form/'.MenuBuilder::entityToUrl($name);
 
+        /*
+         * WHICH OF THE TWO SENTENCES, decided here and not at the destination: only this method
+         * knows whether a record was created or changed. `$id` is null exactly for an insert.
+         */
+        $kind = $id === null ? SaveReport::CREATED : SaveReport::UPDATED;
+
         if ($saved === null) {
             /*
              * The core answered success without an id. Nothing is wrong with the record, so this
              * must not look like a failure — but there is no record page to go to either, and
              * the list is the honest destination.
              */
+            $list = $this->app[AdminManager::CONTAINER_KEY]->getPrefix().'/list/'.MenuBuilder::entityToUrl($name);
+
             return new Response('', 303, array(
-                'Location' => $this->app[AdminManager::CONTAINER_KEY]->getPrefix().'/list/'.MenuBuilder::entityToUrl($name),
+                'Location' => SaveReport::appendTo($list, $kind),
             ));
         }
 
-        return new Response('', 303, array('Location' => $base.'/'.rawurlencode($saved)));
+        return new Response('', 303, array(
+            'Location' => SaveReport::appendTo($base.'/'.rawurlencode($saved), $kind),
+        ));
     }
 
     /**
@@ -746,6 +757,11 @@ final class FormController
             'tokenField' => FormToken::FIELD,
             'token'      => $token,
             'error'      => $error,
+            /*
+             * Only a GET ever carries it: `save()` answers a redirect on success and re-renders
+             * without the parameter on refusal, so a report and an `error` cannot collide.
+             */
+            'report'     => SaveReport::from($request),
             'mayWrite'   => $mayWrite,
             'tabs'       => $tabs,
             /*

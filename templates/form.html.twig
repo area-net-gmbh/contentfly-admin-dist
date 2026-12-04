@@ -90,6 +90,9 @@
         <h1>{{ entityLabel }}{% if isNew %} — neuer Datensatz{% endif %}</h1>
     </div>
 
+{% if report %}
+    <p class="admin-form__report admin-message{% if report.ok %} admin-message--success{% else %} admin-message--problem{% endif %}" role="status">{{ report.text }}</p>
+{% endif %}
 {% if error %}
     <p class="admin-form__error" role="alert">{{ error }}</p>
 {% endif %}

@@ -16,6 +16,7 @@ use Areanet\ContentflyAdmin\View\ColumnBuilder;
 use Areanet\ContentflyAdmin\View\EntityView;
 use Areanet\ContentflyAdmin\View\MenuBuilder;
 use Areanet\ContentflyAdmin\View\RelationOptions;
+use Areanet\ContentflyAdmin\View\SaveReport;
 use Areanet\ContentflyAdmin\View\TemplateRenderer;
 use Areanet\PIM\Classes\Api;
 use Areanet\PIM\Classes\Language;
@@ -696,6 +697,17 @@ final class ListController
      */
     private static function report(Request $request): ?array
     {
+        /*
+         * A SAVE CAN LAND HERE TOO: `FormController::save()` sends the editor to the list when
+         * the core answers success without an id. The sentence is the same one the form shows,
+         * so it comes from the same place (000-005-0001) instead of being repeated here.
+         */
+        $saved = SaveReport::from($request);
+
+        if ($saved !== null) {
+            return $saved;
+        }
+
         $bulk = $request->query->get('bulk');
 
         if (!is_string($bulk) || $bulk === '') {
