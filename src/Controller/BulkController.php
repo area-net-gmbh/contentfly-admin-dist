@@ -261,7 +261,15 @@ final class BulkController
         }
 
         if ($chosen === null) {
-            return array('bulk' => 'field');
+            /*
+             * TWO REFUSALS, NOT ONE. "Nothing picked" is what an editor actually produces — they
+             * opened the panel, filled a value and pressed apply; "no such field" is a request
+             * that did not come from this form at all. Until 000-005-0002 both answered the same
+             * sentence, and the one an editor saw was the one about a field that does not exist.
+             */
+            $missing = !is_string($field) || $field === '';
+
+            return array('bulk' => $missing ? 'field-missing' : 'field');
         }
 
         $submitted = $request->request->all()['value'] ?? array();

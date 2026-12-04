@@ -719,6 +719,7 @@ final class ListController
             'expired' => 'Die Aktion ist abgelaufen oder wurde nicht von dieser Seite abgeschickt. Bitte erneut markieren.',
             'none'    => 'Es war kein Datensatz markiert — es wurde nichts geändert.',
             'field'   => 'Das zu ändernde Feld gibt es an dieser Entität nicht oder es ist schreibgeschützt.',
+            'field-missing' => 'Es war kein Feld gewählt — es wurde nichts geändert. Wähle das Feld, das geändert werden soll, und wende die Änderung erneut an.',
             'value'   => 'Zu dem gewählten Feld war kein Wert angegeben.',
             'unknown' => 'Die Aktion ist unbekannt — es wurde nichts geändert.',
             'forbidden' => 'Für diese Aktion fehlt dir die Berechtigung — es wurde nichts geändert.',

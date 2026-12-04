@@ -2629,6 +2629,16 @@
     }
 
     /*
+     * THE WARNING SITS AT THE TOP OF THE OPEN PANEL (000-005-0002), where the editor is looking
+     * when they press apply. It is the same `.admin-message--problem` as everywhere else; only
+     * the spacing is its own, because inside the panel the message has the panel's rhythm and
+     * not the page's.
+     */
+    .admin-list__bulk-warn {
+        margin: var(--admin-space-2) 0 0;
+    }
+
+    /*
      * THE NAMED EMPTY STATE (016-003-0001). It lives inside `admin-list__surface`, so a list with
      * no records is the same white area with other content in it rather than a hole in the page —
      * which is what `<p class="admin__hint">` was: a sentence with no style at all.

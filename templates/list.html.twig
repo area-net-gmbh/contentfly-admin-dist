@@ -263,36 +263,58 @@
                   data-admin-list-select-target="count">Keine Zeile markiert</span>
             <button type="submit" class="admin-list__bulk-delete admin-button admin-button--danger"
                     name="{{ selection.actionField }}" value="{{ selection.delete }}">Löschen</button>
+{% if selection.fields is not empty %}
+            {#
+                ABBRECHEN STEHT IN DER LEISTE UND NICHT IM PANEL, weil ein `<summary>` sein
+                `<details>` nicht verlassen kann — und genau dort stand bis 000-005-0002 ein
+                zweites „Ein Feld ändern", das sich wie ein Auslöser las statt wie eine
+                Kopfzeile. Es ist `hidden`, bis der Controller es aufdeckt: Ohne das Modul
+                bleibt das `<summary>` sichtbar und schliesst das Panel wie bisher, statt dass
+                ein toter Knopf danebensteht.
+            #}
+            <button type="button" class="admin-list__bulk-cancel admin-button" hidden
+                    data-admin-list-select-target="cancel">Abbrechen</button>
+{% endif %}
 {% for action in rowActions %}{% if action.bulk %}
             <button type="submit" class="admin-list__bulk-action admin-button{% if action.icon %} admin-list__bulk-action--icon{% endif %}"
                     formaction="{{ action.url }}" formmethod="post" data-turbo="false"
                     {% if action.icon %}data-icon="{{ action.icon }}" {% endif %}>{{ action.label }}</button>
 {% endif %}{% endfor %}
 {% if selection.fields is not empty %}
-            <details class="admin-list__bulk-change">
-                <summary class="admin-button">Ein Feld ändern</summary>
+            <details class="admin-list__bulk-change" data-admin-list-select-target="change">
+                <summary class="admin-button" data-admin-list-select-target="open">Ein Feld ändern</summary>
+                <p class="admin-list__bulk-warn admin-message admin-message--problem" role="alert" hidden
+                   data-admin-list-select-target="warn">Wähle zuerst das Feld, das geändert werden soll.</p>
 {% for field in selection.fields %}
                 <p class="admin-list__bulk-field">
-                    <label for="bulk-{{ field.property }}">
-                        <input type="radio" name="field" value="{{ field.property }}"> {{ field.label }}
+                    {#
+                        DAS `for` ZEIGT AUF DAS RADIO, NICHT AUF DAS WERTFELD. Bis 000-005-0002
+                        zeigte es auf `bulk-<property>`, also auf die Eingabe daneben — ein
+                        explizites `for` ueberschreibt das umschliessende Label, und ein Klick
+                        auf die Beschriftung waehlte deshalb das Feld nicht aus, sondern
+                        fokussierte den Wert. Das Wertfeld traegt seine Beschriftung seither
+                        selbst, damit es nicht unbenannt zurueckbleibt.
+                    #}
+                    <label for="bulk-field-{{ field.property }}">
+                        <input type="radio" id="bulk-field-{{ field.property }}" name="field" value="{{ field.property }}"> {{ field.label }}
                     </label>
 {% if field.type == 'boolean' %}
-                    <select id="bulk-{{ field.property }}" name="value[{{ field.property }}]">
+                    <select id="bulk-{{ field.property }}" aria-label="Neuer Wert für {{ field.label }}" name="value[{{ field.property }}]">
                         <option value="true">Ja</option>
                         <option value="false">Nein</option>
                     </select>
 {% elseif field.type == 'select' %}
-                    <select id="bulk-{{ field.property }}" name="value[{{ field.property }}]">
+                    <select id="bulk-{{ field.property }}" aria-label="Neuer Wert für {{ field.label }}" name="value[{{ field.property }}]">
 {% for option in field.options %}
                         <option value="{{ option.value }}">{{ option.label }}</option>
 {% endfor %}
                     </select>
 {% elseif field.type == 'integer' %}
-                    <input type="number" step="1" id="bulk-{{ field.property }}" name="value[{{ field.property }}]">
+                    <input type="number" step="1" id="bulk-{{ field.property }}" aria-label="Neuer Wert für {{ field.label }}" name="value[{{ field.property }}]">
 {% elseif field.type == 'decimal' or field.type == 'float' %}
-                    <input type="number" step="any" id="bulk-{{ field.property }}" name="value[{{ field.property }}]">
+                    <input type="number" step="any" id="bulk-{{ field.property }}" aria-label="Neuer Wert für {{ field.label }}" name="value[{{ field.property }}]">
 {% else %}
-                    <input type="text" id="bulk-{{ field.property }}" name="value[{{ field.property }}]"{% if field.maxlength %} maxlength="{{ field.maxlength }}"{% endif %}>
+                    <input type="text" id="bulk-{{ field.property }}" aria-label="Neuer Wert für {{ field.label }}" name="value[{{ field.property }}]"{% if field.maxlength %} maxlength="{{ field.maxlength }}"{% endif %}>
 {% endif %}
                 </p>
 {% endfor %}

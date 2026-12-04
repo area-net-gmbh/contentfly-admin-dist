@@ -9,6 +9,10 @@
  * WITHOUT THE MODULE THE SELECTION STILL WORKS. The row boxes are plain form fields and the
  * browser submits what is ticked; what is missing is the select-all box, which has no `name` and
  * therefore does nothing on its own, and the live count, which then keeps its initial wording.
+ * Since 000-005-0002 two more things are missing: the bar's "Abbrechen" stays `hidden`, and a
+ * submit without a chosen field is refused by the server instead of being caught in the panel —
+ * which is why that refusal has a sentence of its own (`ListController::report()`). The
+ * `<summary>` then keeps its own label and closes the panel, exactly as it did before.
  * Unlovely and working, as elsewhere in this package.
  *
  * THE BAR IS HIDDEN WITH THE `hidden` ATTRIBUTE, not with a class of the stylesheet — the same
@@ -19,15 +23,42 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['all', 'row', 'bar', 'count'];
+    static targets = ['all', 'row', 'bar', 'count', 'change', 'open', 'cancel', 'warn'];
 
     connect() {
         this.onRow = () => this.update();
         this.onAll = () => this.toggleAll();
-        this.onSubmit = (event) => this.guardDelete(event);
+        this.onSubmit = (event) => {
+            this.guardDelete(event);
+            this.guardField(event);
+        };
+        this.onToggle = () => this.showPanelState();
+        this.onCancel = () => this.closePanel();
+        /*
+         * `toggle` KOMMT ZU SPAET, UM DEN FOKUS ZU LESEN: Bis es feuert, steht
+         * `document.activeElement` schon auf `<body>` — gemessen, nicht vermutet. Deshalb wird
+         * hier vermerkt, dass das Oeffnen von einer Bedienung am `<summary>` ausging; nur dann
+         * nimmt das Panel den Fokus mit. Ein Panel, das beim Laden offen ist, zieht ihn damit
+         * nicht an sich.
+         */
+        this.onOpenIntent = () => { this.vomSummary = true; };
 
         this.rowTargets.forEach((row) => row.addEventListener('change', this.onRow));
         this.element.addEventListener('submit', this.onSubmit);
+
+        if (this.hasChangeTarget) {
+            this.changeTarget.addEventListener('toggle', this.onToggle);
+            this.showPanelState();
+        }
+
+        if (this.hasCancelTarget) {
+            this.cancelTarget.addEventListener('click', this.onCancel);
+        }
+
+        if (this.hasOpenTarget) {
+            this.openTarget.addEventListener('click', this.onOpenIntent);
+            this.openTarget.addEventListener('keydown', this.onOpenIntent);
+        }
 
         if (this.hasAllTarget) {
             this.allTarget.addEventListener('change', this.onAll);
@@ -39,6 +70,25 @@ export default class extends Controller {
     disconnect() {
         this.rowTargets.forEach((row) => row.removeEventListener('change', this.onRow));
         this.element.removeEventListener('submit', this.onSubmit);
+
+        if (this.hasChangeTarget) {
+            this.changeTarget.removeEventListener('toggle', this.onToggle);
+        }
+
+        if (this.hasCancelTarget) {
+            this.cancelTarget.removeEventListener('click', this.onCancel);
+            this.cancelTarget.hidden = true;
+        }
+
+        /*
+         * THE SUMMARY COMES BACK. Without this module it is the only way to close the panel, so
+         * leaving it hidden after a disconnect would lock the panel open.
+         */
+        if (this.hasOpenTarget) {
+            this.openTarget.removeEventListener('click', this.onOpenIntent);
+            this.openTarget.removeEventListener('keydown', this.onOpenIntent);
+            this.openTarget.hidden = false;
+        }
 
         if (this.hasAllTarget) {
             this.allTarget.removeEventListener('change', this.onAll);
@@ -78,6 +128,111 @@ export default class extends Controller {
         if (!window.confirm(`${what} gelöscht. Das kann nicht zurückgenommen werden.`)) {
             event.preventDefault();
         }
+    }
+
+    /*
+     * WHICH FIELD IS PICKED, or null. The radios are the state, exactly as the row boxes are —
+     * this reads them and keeps no copy.
+     */
+    get pickedField() {
+        const picked = this.element.querySelector('input[type="radio"][name="field"]:checked');
+
+        return picked === null ? null : picked.value;
+    }
+
+    /*
+     * ASKING FOR A FIELD BEFORE THE SUBMIT, not after the round trip. The server still refuses a
+     * missing field — this is not the guard, it is the part the editor can act on: the panel
+     * stays open, the selection survives and the sentence stands where they are looking. Before
+     * 000-005-0002 the whole thing closed silently and the refusal appeared above the list,
+     * while the bar sits at the bottom of the window.
+     */
+    guardField(event) {
+        if (event.defaultPrevented || !this.hasChangeTarget) {
+            return;
+        }
+
+        const pressed = event.submitter;
+
+        if (pressed === null || pressed === undefined || pressed.value !== 'change') {
+            return;
+        }
+
+        if (this.pickedField !== null) {
+            this.hideWarning();
+
+            return;
+        }
+
+        event.preventDefault();
+        this.changeTarget.open = true;
+        this.showPanelState();
+
+        if (this.hasWarnTarget) {
+            this.warnTarget.hidden = false;
+        }
+    }
+
+    hideWarning() {
+        if (this.hasWarnTarget) {
+            this.warnTarget.hidden = true;
+        }
+    }
+
+    /*
+     * OPEN AND CLOSED LOOK DIFFERENT, and that is the whole point of the swap. Closed, the
+     * `<summary>` is the way in and says so. Open, it used to repeat "Ein Feld ändern" as a
+     * heading that read like a second trigger (the pilot said so); it steps aside and the
+     * bar's "Abbrechen" takes over, where the other actions are.
+     */
+    showPanelState() {
+        const open = this.changeTarget.open;
+
+        /*
+         * DER FOKUS WANDERT MIT. Wer das Panel mit der Tastatur oeffnet, steht auf dem
+         * `<summary>` — es einfach zu verstecken wuerde den Fokus auf `<body>` werfen, und der
+         * naechste Tab finge wieder oben auf der Seite an statt im Panel. Verschoben wird nur,
+         * wenn das verschwindende Element den Fokus wirklich hat: Beim `connect()` laeuft diese
+         * Methode auch, und dort darf sie niemandem den Fokus wegnehmen.
+         */
+        const kamVomSummary = this.vomSummary === true;
+        this.vomSummary = false;
+
+        if (this.hasOpenTarget) {
+            this.openTarget.hidden = open;
+        }
+
+        if (this.hasCancelTarget) {
+            /*
+             * Beim Schliessen steht der Fokus noch auf „Abbrechen" — dieser Zweig laeuft
+             * synchron aus dessen eigenem Klick, anders als der Oeffnen-Fall oben.
+             */
+            const gibtFokusZurueck = !open && this.hasOpenTarget && document.activeElement === this.cancelTarget;
+
+            this.cancelTarget.hidden = !open;
+
+            if (open && kamVomSummary) {
+                this.cancelTarget.focus();
+            } else if (gibtFokusZurueck) {
+                this.openTarget.focus();
+            }
+        }
+
+        if (!open) {
+            this.hideWarning();
+        }
+    }
+
+    /*
+     * CANCEL DROPS THE FIELD, NOT THE SELECTION. The ticked rows are what the editor built up
+     * before opening the panel; throwing them away here would punish a wrong turn.
+     */
+    closePanel() {
+        this.element.querySelectorAll('input[type="radio"][name="field"]:checked')
+            .forEach((radio) => { radio.checked = false; });
+
+        this.changeTarget.open = false;
+        this.showPanelState();
     }
 
     toggleAll() {
