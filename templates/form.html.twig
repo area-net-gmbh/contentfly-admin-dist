@@ -32,7 +32,9 @@
     `type="button"`: inside a form a bare button submits it.
 
     NO ADDRESS IS BUILT HERE. `action`, `listUrl` and the prefix behind them come from the
-    controller, as in the list view.
+    controller, as in the list view. `listLabel` travels with `listUrl` for the same reason:
+    only the controller knows whether the way back leads into the list or into the tree
+    (000-005-0003), so the wording is not decided here either.
 
     THE TOKEN FIELD IS NOT OPTIONAL. `FormController::save()` verifies it before it speaks to
     the core at all, so a form rendered without it cannot be saved. It is a hidden field plus a
@@ -108,7 +110,7 @@
         <div class="admin-empty">
             <p class="admin-empty__title">Diese Entität hat keine bearbeitbaren Felder.</p>
             <p class="admin-empty__hint">Alle Felder dieser Datenart werden berechnet oder sind schreibgeschützt.</p>
-            <a class="admin-button" href="{{ listUrl }}">Zurück zur Liste</a>
+            <a class="admin-button" href="{{ listUrl }}">{{ listLabel }}</a>
         </div>
     </div>
 {% else %}
@@ -141,7 +143,7 @@
 
 {% if mayWrite %}
         <div class="admin-form__actions">
-            <a class="admin-button" href="{{ listUrl }}">Zurück zur Liste</a>
+            <a class="admin-button" href="{{ listUrl }}">{{ listLabel }}</a>
             <button class="admin-form__submit admin-button admin-button--primary" type="submit">{% if isNew %}Anlegen{% else %}Speichern{% endif %}</button>
         </div>
 {% endif %}

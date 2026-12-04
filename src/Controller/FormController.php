@@ -607,10 +607,14 @@ final class FormController
         if ($saved === null) {
             /*
              * The core answered success without an id. Nothing is wrong with the record, so this
-             * must not look like a failure — but there is no record page to go to either, and
-             * the list is the honest destination.
+             * must not look like a failure -- but there is no record page to go to either, and
+             * the overview is the honest destination. WHICH overview is the same question the
+             * back button answers below (000-005-0003), and both overviews show the sentence:
+             * `ListController::report()` and `TreeController::report()` read it from
+             * `SaveReport`.
              */
-            $list = $this->app[AdminManager::CONTAINER_KEY]->getPrefix().'/list/'.MenuBuilder::entityToUrl($name);
+            $area = $this->app[EntityView::CONTAINER_KEY]->isTree($name) ? '/tree/' : '/list/';
+            $list = $this->app[AdminManager::CONTAINER_KEY]->getPrefix().$area.MenuBuilder::entityToUrl($name);
 
             return new Response('', 303, array(
                 'Location' => SaveReport::appendTo($list, $kind),
@@ -722,7 +726,30 @@ final class FormController
          * derselben Ableitung sind zwei Stellen, die auseinanderlaufen koennen.
          */
         $entityLabel = $this->app[EntityView::CONTAINER_KEY]->label($name);
-        $listUrl     = $manager->getPrefix().'/list/'.MenuBuilder::entityToUrl($name);
+
+        /*
+         * BACK LEADS TO WHERE THE ENTITY IS AT HOME. For a tree entity that is the tree and not
+         * the list -- ADR 0025 decided that, and `MenuBuilder` has always followed it with the
+         * very same question. Only this view did not: it set `/list/` unconditionally, so an
+         * editor who created a child node from the tree ended up in the list afterwards
+         * (000-005-0003, reported from the pilot).
+         *
+         * NO ORIGIN ON THE LINK IS NEEDED FOR IT. The alternative would have been to carry the
+         * chosen view along; that additionally covers the editor who deliberately opened the
+         * list for a tree entity. It would take a state the whole switch does not have -- two
+         * bare links, no session, no cookie -- and that case is the rarer one. The list stays
+         * one click away from here, which is what ADR 0025 promises anyway.
+         */
+        $isTree  = $this->app[EntityView::CONTAINER_KEY]->isTree($name);
+        $area    = $isTree ? '/tree/' : '/list/';
+        $listUrl = $manager->getPrefix().$area.MenuBuilder::entityToUrl($name);
+
+        /*
+         * THE LABEL TRAVELS WITH THE TARGET. A button that says "Zurueck zur Liste" and leads
+         * into the tree would be half the fix -- and the more unpleasant half, because it hides
+         * the destination instead of merely missing it.
+         */
+        $listLabel = $isTree ? 'Zurück zur Baumansicht' : 'Zurück zur Liste';
 
         $html = $this->app[TemplateRenderer::CONTAINER_KEY]->render('form.html.twig', array(
             'title'      => $name.' — '.$manager->getTitle(),
@@ -753,6 +780,7 @@ final class FormController
             'entityLabel' => $entityLabel,
             'isNew'      => $id === null,
             'listUrl'    => $listUrl,
+            'listLabel'  => $listLabel,
             'action'     => $id === null ? $base : $base.'/'.rawurlencode($id),
             'tokenField' => FormToken::FIELD,
             'token'      => $token,

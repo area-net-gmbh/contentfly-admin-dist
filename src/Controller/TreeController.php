@@ -11,6 +11,7 @@ use Areanet\ContentflyAdmin\Auth\FormToken;
 use Areanet\ContentflyAdmin\Schema\SchemaClient;
 use Areanet\ContentflyAdmin\View\EntityView;
 use Areanet\ContentflyAdmin\View\MenuBuilder;
+use Areanet\ContentflyAdmin\View\SaveReport;
 use Areanet\ContentflyAdmin\View\TemplateRenderer;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -584,6 +585,19 @@ final class TreeController
      */
     private static function report(Request $request): ?array
     {
+        /*
+         * A SAVE CAN LAND HERE TOO, since 000-005-0003: `FormController::save()` sends the editor
+         * back to where the entity is at home, and for a tree entity that is this view. The
+         * sentence is the same one the form shows, so it comes from the same place
+         * (000-005-0001) instead of being repeated here -- exactly as `ListController::report()`
+         * takes it.
+         */
+        $saved = SaveReport::from($request);
+
+        if ($saved !== null) {
+            return $saved;
+        }
+
         $done  = $request->query->get('done');
         $count = (int) $request->query->get('count', '0');
         $total = (int) $request->query->get('total', '0');
