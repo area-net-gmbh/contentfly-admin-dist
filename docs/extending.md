@@ -350,7 +350,11 @@ Six things that are easy to get wrong:
   `{% extends "layout.html.twig" %}` then `{% block content %}…{% endblock %}`. `title`,
   `stylesheet`, `importmap`, `tokenStyle`, `menu`, `logoutUrl`, `homeUrl`, `breadcrumb` and
   `brand` are already set for you — `tokenStyle`, `homeUrl`, `breadcrumb` and `brand` since
-  story 016-002, which gave the admin its sidebar, its top bar and the `tokens` option.
+  story 016-002, which gave the admin its sidebar, its top bar and the `tokens` option. `brand`
+  carries three keys, each an empty string where the project set none: `logo` (light surfaces —
+  the sign-in mask and, on a light plate, the sidebar), `logoInverse` (the version the project
+  drew for a dark surface; the sidebar then drops the plate, and the sign-in mask never reads it)
+  and `favicon`.
   `tokenStyle` is why your own page is recoloured along with the rest: the layout prints it, so
   extending the layout is all you do. `breadcrumb` arrives filled with your page's own label, so the path above
   the work surface names your page without you doing anything.

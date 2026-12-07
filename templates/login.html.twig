@@ -24,6 +24,11 @@
     space. The sidebar's reasoning for the light plate does not apply, because the mask has no
     dark surface to put a logo on.
 
+    AND FOR THE SAME REASON IT NEVER READS `brand.logoInverse` (017-001-0001). That key is the
+    version a project draws for a dark surface; on this white page it would be invisible. A
+    project that sets only `logoInverse` therefore gets a sidebar with a mark and a mask without
+    one — deliberately, because the alternative is showing a mark where it cannot be read.
+
     THE SUBMIT CARRIES `admin-button--primary` BESIDE ITS OWN CLASS, and `login__submit` stays in
     the stylesheet with it: `tools/harness-auth-pruefen.php:433` loads the linked stylesheet and
     checks that the literal `.login__submit` occurs in it. That is the proof the mask really gets

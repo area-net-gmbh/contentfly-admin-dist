@@ -98,8 +98,15 @@ final class AdminManager
      * NO COLOUR BELONGS HERE. Colours come from the token layer of `admin.css`, which a project
      * redeclares; a second way to the same effect would be the second answer to one question
      * (ADR 0043).
+     *
+     * `logoInverse` IS THE VERSION FOR THE DARK SIDEBAR (017-001-0001). The package puts
+     * `logo` on a light plate there, because a brand mark is usually drawn for light surfaces
+     * and inventing an inverted version would mean altering a foreign mark. That reasoning
+     * holds — it simply does not apply once the project brings the inverted version itself.
+     * Set, the sidebar takes it and drops the plate; unset, the sidebar looks exactly as it did.
+     * The sign-in mask never reads it: it has no dark surface to put a logo on.
      */
-    private const BRAND_KEYS = ['logo', 'favicon'];
+    private const BRAND_KEYS = ['logo', 'logoInverse', 'favicon'];
 
     /**
      * The settings one entity may state in the `ui` option — stage 3 of the shaping cascade.
@@ -171,7 +178,7 @@ final class AdminManager
      */
     private array $ui;
 
-    /** @var array{logo: string, favicon: string} */
+    /** @var array{logo: string, logoInverse: string, favicon: string} */
     private array $brand;
 
     /** @var array<string,string> */
@@ -1060,9 +1067,10 @@ final class AdminManager
     }
 
     /**
-     * The project's logo and favicon, each an empty string where it is not set.
+     * The project's logo, its version for dark surfaces and the favicon, each an empty string
+     * where it is not set.
      *
-     * @return array{logo: string, favicon: string}
+     * @return array{logo: string, logoInverse: string, favicon: string}
      */
     public function getBrand(): array
     {
@@ -1696,13 +1704,17 @@ final class AdminManager
     /**
      * The project's own logo and favicon — the `brand` option (story 016-002).
      *
-     * UNSET MEANS UNCHANGED. Both keys default to an empty string, and the templates render
+     * UNSET MEANS UNCHANGED. Every key defaults to an empty string, and the templates render
      * neither element for an empty one: no placeholder, no empty frame, no gap in the layout. A
      * project that passes nothing sees exactly what it saw before the option existed.
      *
+     * `logoInverse` WITHOUT `logo` IS NOT AN ERROR. The two are read in different places — the
+     * sidebar and the sign-in mask — so a project may well have a mark for only one of them.
+     * Each place decides on its own value, and neither stands in for the other.
+     *
      * @param mixed $brand
      *
-     * @return array{logo: string, favicon: string}
+     * @return array{logo: string, logoInverse: string, favicon: string}
      */
     private static function validateBrand($brand): array
     {
@@ -1719,7 +1731,7 @@ final class AdminManager
             ));
         }
 
-        $result = ['logo' => '', 'favicon' => ''];
+        $result = ['logo' => '', 'logoInverse' => '', 'favicon' => ''];
 
         foreach (self::BRAND_KEYS as $key) {
             if (!array_key_exists($key, $brand)) {

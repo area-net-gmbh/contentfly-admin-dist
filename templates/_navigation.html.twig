@@ -51,12 +51,26 @@
     gezeichnet und auf der fast schwarzen Leiste sonst unsichtbar; eine helle Fassung zu
     erfinden hiesse, ein fremdes Zeichen zu veraendern.
 
+    ES SEI DENN, DAS PROJEKT BRINGT SIE MIT (017-001-0001). `brand.logoInverse` ist genau diese
+    Fassung — vom Projekt gezeichnet, nicht von uns erfunden. Ist sie gesetzt, faellt das
+    Plaettchen weg und das Zeichen steht direkt auf der Leiste; die Begruendung darueber bleibt
+    richtig, sie trifft nur nicht mehr zu. Der Fall wird HIER entschieden und nicht im
+    Stylesheet: ob ein Plaettchen gebraucht wird, haengt an der Datei und nicht an der Breite.
+
+    EINE DER BEIDEN GENUEGT. `logoInverse` allein ist ein gueltiger Zustand — die Leiste zeigt
+    es, die Anmeldemaske zeigt dann kein Logo, weil sie `logoInverse` nie liest (sie hat keine
+    dunkle Flaeche). Darum fragt die Bedingung nach beiden.
+
     DER ALTERNATIVTEXT IST `title`. Das Logo sagt, welches Werkzeug das ist — der Titel ist die
     Auskunft, die ein Screenreader an derselben Stelle braucht.
 #}
-{% if brand.logo %}
+{% if brand.logo or brand.logoInverse %}
     <a class="admin-nav__brand" href="{{ homeUrl }}">
+{% if brand.logoInverse %}
+        <img class="admin-nav__logo" src="{{ brand.logoInverse }}" alt="{{ title }}">
+{% else %}
         <span class="admin-nav__logo-plate"><img class="admin-nav__logo" src="{{ brand.logo }}" alt="{{ title }}"></span>
+{% endif %}
         <span class="admin-nav__project">{{ title }}</span>
     </a>
 {% endif %}

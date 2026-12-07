@@ -393,6 +393,11 @@
      * gezeichnet und auf der fast schwarzen Leiste sonst nicht zu sehen. Eine invertierte
      * Fassung zu erfinden hiesse, ein fremdes Zeichen zu veraendern — das ist nicht unsere
      * Entscheidung.
+     *
+     * SIE ENTSTEHT NICHT, WENN DAS PROJEKT `brand.logoInverse` SETZT (017-001-0001): dann hat
+     * es die invertierte Fassung selbst gezeichnet, und ein Plaettchen darunter waere ein
+     * weisser Kasten in einem dunklen Menue. Entschieden wird das in `_navigation.html.twig` —
+     * dieses Element ist dann gar nicht im Markup, es gibt hier also nichts abzuschalten.
      */
     .admin-nav__logo-plate {
         display: inline-block;
