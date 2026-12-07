@@ -60,9 +60,10 @@
         --admin-text: #1A171B;
         /*
          * DER SEITENHINTERGRUND IST DIE GRAUE ARBEITSFLAECHE (016-002-0001), gegen die sich
-         * die dunkle Seitenleiste absetzt. Bedienelemente und Overlays nehmen deshalb
-         * `--admin-surface` und nicht diesen Wert — ein Eingabefeld ist eine Flaeche auf der
-         * Arbeitsflaeche, nicht die Arbeitsflaeche selbst.
+         * die dunkle Seitenleiste absetzt. Overlays nehmen deshalb `--admin-surface` und
+         * Bedienelemente `--admin-control-surface` (017-001-0004, Vorgabe derselbe Wert), nicht
+         * diesen — ein Eingabefeld ist eine Flaeche auf der Arbeitsflaeche, nicht die
+         * Arbeitsflaeche selbst.
          *
          * DIE EIGENEN WEISSEN FLAECHEN VON LISTE UND FORMULAR BAUT 016-003. Bis dahin liegen
          * beide direkt auf dem Grau; das ist der abgestimmte Zwischenstand und kein Versehen.
@@ -87,6 +88,30 @@
          */
         --admin-accent-on-dark: var(--admin-accent);
         --admin-rule: #E4E0DC;
+        /*
+         * DER FELDRAHMEN IST EINE EIGENE ROLLE (017-001-0004), auch wenn er hier denselben Wert
+         * hat. `--admin-rule` traegt Trennlinien, Karten- und Tabellenrahmen; ein Eingabefeld
+         * teilte sich das mit ihnen und war damit nicht getrennt faerbbar. Eine CI, die am Feld
+         * einen deutlich dunkleren Rahmen zeichnet als an der Karte, war mit einem Token nicht
+         * umsetzbar — und ein Feld, das sich vom Papier abheben muss, hat andere Gruende fuer
+         * seinen Rahmen als eine Trennlinie zwischen zwei Tabellenzeilen.
+         *
+         * DIE VORGABE IST `var(--admin-rule)`, also exakt der Zustand von vorher: ein Projekt,
+         * das nur `--admin-rule` setzt, faerbt Felder weiter mit um und sieht keinen Unterschied.
+         *
+         * WER IHN LIEST, IST EINE ENGE LISTE: was einen Wert tragt. Eingabefeld, Textarea,
+         * Select, der contenteditable-Bereich des Rich-Text-Felds, die Felder der Anmeldemaske,
+         * die Filter- und Bulk-Felder der Liste, die Felder der Dateizeile — und der Rahmen um
+         * eine Gruppe von Checkboxen oder Radios, weil die Gruppe dort das Bedienelement ist
+         * (`aria-invalid` sitzt an ihr, nicht an einer der Boxen).
+         *
+         * KNOEPFE NICHT, und das ist die Entscheidung, nicht die Auslassung: ein Knopf ist kein
+         * Feld. Eine CI gibt Feldwerte fuer Felder; damit auch jeden Knopfrahmen umzufaerben,
+         * waere eine Wirkung, die niemand angefordert hat. `.admin-form__display` liest ihn
+         * ebenfalls nicht — es ist der Nicht-Feld-Zwilling eines Felds, und seine Aufgabe ist,
+         * anders auszusehen als eines.
+         */
+        --admin-control-rule: var(--admin-rule);
         --admin-muted: #6E6A6C;
 
         /*
@@ -120,6 +145,13 @@
         /* --- Flaechen. Neu in 016-001-0002. --- */
 
         --admin-surface: #ffffff;
+        /*
+         * DIE FELDFLAECHE IST DIE ZWEITE HAELFTE DERSELBEN TRENNUNG (017-001-0004) — siehe die
+         * Begruendung an `--admin-control-rule`, dieselbe Leserliste, dieselbe Vorgabe
+         * `var(--admin-surface)`. Eine CI, die Felder leicht grau hinterlegt und Karten weiss
+         * laesst, braucht beide Namen; mit einem waere nur eines von beidem zu haben.
+         */
+        --admin-control-surface: var(--admin-surface);
         --admin-surface-sunken: #FAF8F7;
         --admin-text-soft: #4A4648;
 
@@ -885,9 +917,9 @@
     .login__input {
         margin: 0 0 var(--admin-space-4);
         padding: var(--admin-space-2) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
         font: inherit;
         font-size: var(--admin-size-base);
         color: inherit;
@@ -1079,7 +1111,7 @@
         flex: 1 1 8rem;
         min-width: 0;
         padding: var(--admin-space-2);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
         font: inherit;
     }
@@ -1529,12 +1561,12 @@
         width: 100%;
         max-width: var(--admin-field-max);
         padding: var(--admin-space-2) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
         font: inherit;
         font-size: var(--admin-size-base);
         color: inherit;
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
         /*
          * A FLOOR, BECAUSE NOT EVERY CONTROL GETS ITS HEIGHT FROM TEXT (016-005-0002, gemessen).
          * A text, number or select control is 39.7 px tall here — padding, border and the line box
@@ -1894,9 +1926,9 @@
         gap: var(--admin-space-1);
         max-width: var(--admin-field-max);
         padding: var(--admin-space-2) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
     }
 
     /*
@@ -1986,9 +2018,9 @@
     .admin-form__rte-surface {
         min-height: 10rem;
         padding: var(--admin-space-2) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
         overflow-y: auto;
     }
 
@@ -2447,9 +2479,9 @@
     .admin-list__filter-field > input,
     .admin-list__filter-field > select {
         padding: var(--admin-space-2) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
         color: inherit;
         font: inherit;
         font-size: var(--admin-size-base);
@@ -2665,9 +2697,9 @@
     .admin-list__bulk-field > input,
     .admin-list__bulk-field > select {
         padding: var(--admin-space-2) var(--admin-space-3);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
         color: inherit;
         font: inherit;
         font-size: var(--admin-size-base);
@@ -3088,12 +3120,12 @@
     .admin-files__action-select {
         max-width: 11rem;
         padding: var(--admin-space-1) var(--admin-space-2);
-        border: 1px solid var(--admin-rule);
+        border: 1px solid var(--admin-control-rule);
         border-radius: var(--admin-radius-sm);
         font: inherit;
         font-size: var(--admin-size-base);
         color: inherit;
-        background: var(--admin-surface);
+        background: var(--admin-control-surface);
     }
 
     .admin-files__action-input:focus-visible,

@@ -71,7 +71,7 @@ holds, exactly as with stage 3's five guarantees.
 
 ### Promised — use these freely
 
-**The 61 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
+**The 63 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
 `TOKENS` in `src/Asset/TokenStyle.php`, which is also the whitelist of the
 [`tokens` option](../README.md#configuration-options). Read them with `var(--admin-…)`; set them through that
 option, never in markup.
