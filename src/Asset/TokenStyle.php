@@ -40,6 +40,7 @@ final class TokenStyle
         '--admin-background',
         '--admin-accent',
         '--admin-accent-contrast',
+        '--admin-accent-on-dark',
         '--admin-rule',
         '--admin-muted',
         '--admin-danger',

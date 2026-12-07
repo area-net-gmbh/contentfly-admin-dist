@@ -70,6 +70,22 @@
         --admin-background: #F5F3F1;
         --admin-accent: #E1001A;
         --admin-accent-contrast: #ffffff;
+
+        /*
+         * DER AKZENT AUF DER DUNKLEN LEISTE IST EINE EIGENE ROLLE (017-001-0002), und die
+         * Vorgabe ist `var(--admin-accent)` — ein Projekt, das nur den Akzent setzt, sieht
+         * genau das, was es vorher sah. Es gibt also keinen zweiten Wert, an den zu denken
+         * waere, solange keiner gebraucht wird.
+         *
+         * WARUM ES IHN TROTZDEM GIBT: WCAG 1.4.11 verlangt 3:1 fuer ein Bedienelement oder
+         * eine Zustandsmarkierung, und die Leiste ist fast schwarz. Ein dunkler, gesaettigter
+         * Markenton erreicht darauf leicht weniger — gemessen am Markenrot von AREA-NET sind
+         * `#c50a33` auf `#10284a` 2.43:1. Ohne eigene Rolle liesse sich das nur durch Aendern
+         * des Akzents auf JEDER Flaeche beheben, also auch dort, wo er richtig ist.
+         *
+         * GEMESSEN WIRD GEGEN `--admin-sidebar-background`, nicht gegen diesen Wert.
+         */
+        --admin-accent-on-dark: var(--admin-accent);
         --admin-rule: #E4E0DC;
         --admin-muted: #6E6A6C;
 
@@ -513,7 +529,13 @@
         bottom: 3px;
         height: 2px;
         border-radius: 1px;
-        background: var(--admin-accent);
+        /*
+         * DIE EINE STELLE, AN DER DER AKZENT AUF DER DUNKLEN LEISTE LIEGT (017-001-0002) —
+         * und damit die eine Stelle, an der WCAG 1.4.11 mit 3:1 greift. Deshalb der eigene
+         * Token; seine Vorgabe ist `var(--admin-accent)`, hier aendert sich also nichts,
+         * solange ein Projekt ihn nicht setzt.
+         */
+        background: var(--admin-accent-on-dark);
         transform: scaleX(0);
         transform-origin: left center;
         transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
