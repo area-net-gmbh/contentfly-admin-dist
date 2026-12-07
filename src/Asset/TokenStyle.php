@@ -75,6 +75,7 @@ final class TokenStyle
         '--admin-radius-lg',
         '--admin-radius-pill',
         '--admin-font',
+        '--admin-font-display',
         '--admin-font-mono',
         '--admin-size-xs',
         '--admin-size-sm',

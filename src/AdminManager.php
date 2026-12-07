@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Areanet\ContentflyAdmin;
 
+use Areanet\ContentflyAdmin\Asset\AssetUrl;
+use Areanet\ContentflyAdmin\Asset\FontFaces;
 use Areanet\ContentflyAdmin\Asset\TokenStyle;
 use Areanet\ContentflyAdmin\Auth\AdminAuthenticator;
 use Areanet\ContentflyAdmin\Auth\LoginScreen;
@@ -90,6 +92,7 @@ final class AdminManager
         'ui'             => [],
         'brand'          => [],
         'tokens'         => [],
+        'fonts'          => [],
     ];
 
     /**
@@ -178,6 +181,9 @@ final class AdminManager
      */
     private array $ui;
 
+    /** @var list<array{family: string, url: string, weight: string, style: string}> The project's web fonts. */
+    private array $fonts;
+
     /** @var array{logo: string, logoInverse: string, favicon: string} */
     private array $brand;
 
@@ -223,6 +229,7 @@ final class AdminManager
          * option (ADR 0044).
          */
         $this->tokens           = TokenStyle::validate($options['tokens']);
+        $this->fonts            = FontFaces::validate($options['fonts']);
 
         $this->registerServices();
         $this->registerPages();
@@ -1067,6 +1074,16 @@ final class AdminManager
     }
 
     /**
+     * The project's web fonts, as `Asset\FontFaces::validate()` returned them.
+     *
+     * @return list<array{family: string, url: string, weight: string, style: string}>
+     */
+    public function getFonts(): array
+    {
+        return $this->fonts;
+    }
+
+    /**
      * The project's logo, its version for dark surfaces and the favicon, each an empty string
      * where it is not set.
      *
@@ -1757,36 +1774,14 @@ final class AdminManager
     /**
      * One brand URL, checked where the project looks at it.
      *
-     * THE SCHEME IS THE WHOLE POINT OF THIS CHECK. Both values end up in an attribute — `src`
-     * of the logo, `href` of the favicon — and escaping does not save an `href`: Twig escapes
-     * the characters of `javascript:alert(1)` to exactly nothing, because there is nothing in it
-     * to escape. So only two shapes are allowed: a root-relative path (`/img/logo.svg`) or an
-     * absolute `http`/`https` URL. A protocol-relative `//host/…` is refused with them, because
-     * it reads like a path and behaves like a foreign host.
-     *
-     * THE CHARACTER SET IS NARROWED ON TOP OF THAT, in the stance `validateUploadAccept()` and
-     * `validateAssetPath()` take: a quote, an angle bracket or whitespace in a configured URL is
-     * a mistake worth a loud failure, even though Twig would escape it on the way out.
+     * THE RULE ITSELF LIVES IN `Asset\AssetUrl` SINCE 017-001-0003, because the option `fonts`
+     * needs exactly the same one and had a second copy of it for a while — a copy that a change
+     * here would silently have left behind. What stays here is the wording: a project reading
+     * the refusal has to be pointed at the key it typed.
      */
     private static function validateBrandUrl(string $key, string $value): string
     {
-        if (preg_match('#[\s"\'<>\\\\]#', $value) === 1) {
-            throw new \InvalidArgumentException(sprintf(
-                'The key "%s" of the option "brand" carries "%s", which contains whitespace or a quoting character — a URL has neither.',
-                $key,
-                $value
-            ));
-        }
-
-        if (preg_match('#^(?:https?://[^/]+/|/(?!/))#', $value) !== 1) {
-            throw new \InvalidArgumentException(sprintf(
-                'The key "%s" of the option "brand" carries "%s". Expected a path beginning with "/" or an absolute http(s) URL — nothing else may travel into an attribute.',
-                $key,
-                $value
-            ));
-        }
-
-        return $value;
+        return AssetUrl::check(sprintf('The key "%s" of the option "brand"', $key), $value);
     }
 
     /**

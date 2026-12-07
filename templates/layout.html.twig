@@ -75,6 +75,23 @@
     geschichtete, egal in welcher Reihenfolge. Hier steht er trotzdem, weil es der ehrliche Ort
     ist: was spaeter kommt, gewinnt, und genau so liest es sich.
 #}
+{#
+    DIE SCHRIFTEN DES PROJEKTS, aus der Option `fonts` (017-001-0003). Nicht gesetzt heisst:
+    `Asset\FontFaces::styleTag()` liefert einen leeren String und hier entsteht gar nichts —
+    kein leeres Element, kein Request.
+
+    ER STEHT VOR DEM TOKEN-BLOCK, weil die Reihenfolge dort ehrlich ist: erst wird die Schrift
+    deklariert, dann von `--admin-font` benutzt. Technisch ist sie gleichgueltig — eine
+    `@font-face`-Regel ist keine Deklaration, die eine Kaskade verlieren kann.
+
+    ES SIND ZWEI ELEMENTE UND NICHT EINES. Der Token-Block sagt, welche Werte gelten; dieser
+    sagt, woher eine Schrift kommt. Ein Name, der beides deckte, beschriebe keines von beiden.
+
+    RAW, UND DAS IST SICHER — dieselbe Lage wie bei `tokenStyle`: ein `<style>`-Element ist
+    Rohtext, und die Sicherheit kommt aus der Pruefung beim Anlegen des Managers, die in
+    `family` kein Anfuehrungszeichen und in `url` keine Klammer durchlaesst.
+#}
+    {{ fontFaces|raw }}
     {{ tokenStyle|raw }}
     {{ importmap|raw }}
 {#

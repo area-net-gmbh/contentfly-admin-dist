@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Areanet\ContentflyAdmin\Auth;
 
 use Areanet\ContentflyAdmin\AdminManager;
+use Areanet\ContentflyAdmin\Asset\FontFaces;
 use Areanet\ContentflyAdmin\Asset\TokenStyle;
 use Areanet\ContentflyAdmin\Asset\Importmap;
 use Areanet\ContentflyAdmin\View\TemplateRenderer;
@@ -138,6 +139,7 @@ final class LoginScreen
             'brand'      => $this->manager->getBrand(),
             'importmap'  => Importmap::scriptTag($this->manager),
             'tokenStyle' => TokenStyle::styleTag($this->manager->getTokens()),
+            'fontFaces' => FontFaces::styleTag($this->manager->getFonts()),
             'tokenField' => self::TOKEN_FIELD,
             'token'      => $token,
             'alias'      => $alias,

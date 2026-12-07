@@ -71,7 +71,7 @@ holds, exactly as with stage 3's five guarantees.
 
 ### Promised — use these freely
 
-**The 60 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
+**The 61 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
 `TOKENS` in `src/Asset/TokenStyle.php`, which is also the whitelist of the
 [`tokens` option](../README.md#configuration-options). Read them with `var(--admin-…)`; set them through that
 option, never in markup.
@@ -348,14 +348,15 @@ Six things that are easy to get wrong:
   you ship no widget at all.
 - **The template extends the admin layout** and fills one block:
   `{% extends "layout.html.twig" %}` then `{% block content %}…{% endblock %}`. `title`,
-  `stylesheet`, `importmap`, `tokenStyle`, `menu`, `logoutUrl`, `homeUrl`, `breadcrumb` and
-  `brand` are already set for you — `tokenStyle`, `homeUrl`, `breadcrumb` and `brand` since
+  `stylesheet`, `importmap`, `tokenStyle`, `fontFaces`, `menu`, `logoutUrl`, `homeUrl`,
+  `breadcrumb` and `brand` are already set for you — `tokenStyle`, `homeUrl`, `breadcrumb` and `brand` since
   story 016-002, which gave the admin its sidebar, its top bar and the `tokens` option. `brand`
   carries three keys, each an empty string where the project set none: `logo` (light surfaces —
   the sign-in mask and, on a light plate, the sidebar), `logoInverse` (the version the project
   drew for a dark surface; the sidebar then drops the plate, and the sign-in mask never reads it)
   and `favicon`.
-  `tokenStyle` is why your own page is recoloured along with the rest: the layout prints it, so
+  `tokenStyle` is why your own page is recoloured along with the rest, and `fontFaces` (story
+  017-001) is why it is set in the project's own typeface: the layout prints both, so
   extending the layout is all you do. `breadcrumb` arrives filled with your page's own label, so the path above
   the work surface names your page without you doing anything.
 - **A POST carries the form token.** You do not have to know the mechanism — render the hidden

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Areanet\ContentflyAdmin\Controller;
 
 use Areanet\ContentflyAdmin\AdminManager;
+use Areanet\ContentflyAdmin\Asset\FontFaces;
 use Areanet\ContentflyAdmin\Asset\TokenStyle;
 use Areanet\ContentflyAdmin\Asset\Importmap;
 use Areanet\ContentflyAdmin\View\MenuBuilder;
@@ -44,6 +45,7 @@ trait RendersRefusalPage
             'stylesheet' => $manager->assetUrl('admin.css'),
             'importmap'  => Importmap::scriptTag($manager),
             'tokenStyle' => TokenStyle::styleTag($manager->getTokens()),
+            'fontFaces' => FontFaces::styleTag($manager->getFonts()),
             'menu'       => $this->app[MenuBuilder::CONTAINER_KEY]->build(),
             'logoutUrl'  => $manager->getPrefix().'/logout',
             'brand'      => $manager->getBrand(),

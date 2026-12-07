@@ -170,6 +170,22 @@
          * auf jeder Zielplattform eine Schrift, die der Leser ohnehin gewohnt ist.
          */
         --admin-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        /*
+         * DIE SCHRIFT DER UEBERSCHRIFTEN (017-001-0003), Vorgabe gleich `--admin-font`. Ein
+         * Projekt, das nur die Textschrift setzt, sieht genau das, was es vorher sah — es gibt
+         * keinen zweiten Wert, an den zu denken waere, solange keiner gebraucht wird. Dieselbe
+         * Haltung wie bei `--admin-hover-dim` und `--admin-accent-on-dark`.
+         *
+         * WOFUER ES IHN BRAUCHT: Marken fuehren haeufig zwei Schriften — einen Schnitt fuer
+         * Ueberschriften und eine Leseschrift fuer alles andere. Mit einem Schrift-Token waere
+         * eine davon nicht erreichbar.
+         *
+         * GELESEN WIRD ER VON DREI STELLEN, und mehr sollen es nicht werden: `h1`,
+         * `.login__title` und `.admin-picker__title`. Eine Tabelle, ein Formular und ein
+         * Bedienelement bleiben in der Textschrift — ein Display-Schnitt ist fuer wenige
+         * grosse Worte gezeichnet, nicht fuer eine Spaltenueberschrift.
+         */
+        --admin-font-display: var(--admin-font);
         --admin-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
         --admin-size-xs: 0.75rem;
@@ -242,6 +258,10 @@
      */
     h1 {
         margin: 0 0 var(--admin-space-5);
+        /* DIE EINE UEBERSCHRIFT JEDER SEITE — und damit der erste Leser von
+           `--admin-font-display` (017-001-0003). Vorgabe ist `--admin-font`, hier aendert sich
+           also nichts, solange ein Projekt keine zweite Schrift mitbringt. */
+        font-family: var(--admin-font-display);
         font-size: var(--admin-size-xl);
         font-weight: var(--admin-weight-bold);
     }
@@ -821,6 +841,7 @@
     }
 
     .login__title {
+        font-family: var(--admin-font-display);
         margin: 0 0 var(--admin-space-5);
         font-size: var(--admin-size-lg);
     }
@@ -2261,6 +2282,7 @@
     }
 
     .admin-picker__title {
+        font-family: var(--admin-font-display);
         margin: 0;
         font-size: var(--admin-size-lg);
     }
