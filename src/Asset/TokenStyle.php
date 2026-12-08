@@ -60,6 +60,7 @@ final class TokenStyle
         '--admin-sidebar-active-text',
         '--admin-focus',
         '--admin-focus-inverse',
+        '--admin-link',
         '--admin-success',
         '--admin-success-surface',
         '--admin-success-text',
