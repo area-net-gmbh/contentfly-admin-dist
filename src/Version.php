@@ -14,5 +14,5 @@ namespace Areanet\ContentflyAdmin;
  */
 final class Version
 {
-    public const VERSION = '1.2.2';
+    public const VERSION = '1.3.0';
 }
