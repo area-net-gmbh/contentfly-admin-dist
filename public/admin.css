@@ -2493,6 +2493,20 @@
         font-family: var(--admin-font-display);
         margin: 0;
         font-size: var(--admin-size-lg);
+        /*
+         * DAS GEWICHT STEHT HIER, WEIL DIE UEBERSCHRIFT EIN `h2` IST (000-007-0003). Das
+         * Stylesheet fuehrt keine `h2`-Regel, also galt hier der Wert des Browsers — 700. Das
+         * war gleichgueltig, solange keine Webschrift mitkam: eine Systemschrift hat einen
+         * echten 700er-Schnitt. Seit das Paket den Display-Schnitt selbst ausliefert, und zwar
+         * nur als 600, hat sie keinen — gemessen rechnet der Browser den Fettdruck aus dem
+         * 600er, und synthetischer Fettdruck sieht neben `h1` und `.login__title` (beide 600)
+         * sichtbar anders aus.
+         *
+         * NICHT STATT DESSEN EINEN ZWEITEN SCHNITT AUSLIEFERN: das waeren 12 KB auf jedem
+         * Seitenaufruf fuer ein Gewicht, das keine Regel des Admin nennt. Die drei Leser des
+         * Display-Tokens verlangen jetzt alle dasselbe.
+         */
+        font-weight: var(--admin-weight-bold);
     }
 
 

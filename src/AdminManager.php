@@ -76,12 +76,17 @@ final class AdminManager
      * This array is also the whitelist — an unknown key is a typo, and a typo that is silently
      * ignored looks exactly like an option that does not work.
      *
-     * TWO ENTRIES READ AS „NOTHING" HERE AND ARE NOT: `brand` and `tokens`. An empty `brand`
-     * means the package's own mark — the files are in `BRAND_FILES`, resolved by `getBrand()`,
+     * THREE ENTRIES READ AS „NOTHING" HERE AND ARE NOT: `brand`, `fonts` and `tokens`. An empty
+     * `brand` means the package's own mark and an absent `fonts` its own two typefaces — the
+     * files are in `BRAND_FILES` and `FONT_FILES`, resolved by `getBrand()` and `getFonts()`,
      * because an address needs a prefix this array does not have yet. And the admin's colours
      * were never in this array at all; they are the token layer of `admin.css`, which `tokens`
-     * overrides. Reading „no brand, no colours" off these two empty arrays is the one wrong
-     * conclusion this table invites.
+     * overrides. Reading „no brand, no fonts, no colours" off these three empty arrays is the
+     * one wrong conclusion this table invites.
+     *
+     * `fonts` IS THE ONE WHERE THE EMPTY ARRAY HERE AND AN EMPTY ARRAY FROM THE PROJECT MEAN
+     * DIFFERENT THINGS, which is why the constructor notes whether the key was passed at all
+     * before merging this array over it.
      */
     private const DEFAULTS = [
         'prefix'    => '/admin',
@@ -142,6 +147,28 @@ final class AdminManager
         'logo'        => 'brand/logo-area-net-dunkel.svg',
         'logoInverse' => 'brand/logo-area-net-weiss.svg',
         'favicon'     => 'brand/favicon-area-net.svg',
+    ];
+
+    /**
+     * The package's own web fonts, in the shape `Asset\FontFaces` returns — `url` still a file
+     * name, resolved by `getFonts()`.
+     *
+     * TWO FAMILIES, BECAUSE THE TOKEN LAYER NAMES TWO (000-007-0003). `--admin-font` is Inter
+     * and `--admin-font-display` is Plus Jakarta Sans; without the files both would fall through
+     * to the system stack behind them, which is a different interface rather than a broken one —
+     * and precisely the state 1.3.0 shipped.
+     *
+     * ONLY THE WEIGHTS THE ADMIN USES. Inter comes as a variable font and covers 100–900 in one
+     * file, so there is nothing to choose. Plus Jakarta Sans ships as the single 600 cut, which
+     * is what `--admin-weight-bold` asks for at the three places that read the display font; a
+     * second cut would be bytes on every page load for a weight no rule names.
+     *
+     * BOTH ARE SIL OPEN FONT LICENSE, which is what makes shipping them possible at all — the
+     * licence texts sit beside the files in `public/brand/`.
+     */
+    private const FONT_FILES = [
+        ['family' => 'Inter', 'url' => 'brand/inter-v20-latin-variable.woff2', 'weight' => '100 900', 'style' => 'normal'],
+        ['family' => 'Plus Jakarta Sans', 'url' => 'brand/plus-jakarta-sans-v12-latin-600.woff2', 'weight' => '600', 'style' => 'normal'],
     ];
 
     /**
@@ -217,6 +244,9 @@ final class AdminManager
     /** @var list<array{family: string, url: string, weight: string, style: string}> The project's web fonts. */
     private array $fonts;
 
+    /** @var bool whether the project passed the `fonts` option — see the constructor */
+    private bool $fontsPassed;
+
     /** @var array<string,string> only the keys the project passed — see `validateBrand()` */
     private array $brand;
 
@@ -238,6 +268,18 @@ final class AdminManager
                 implode(', ', array_keys(self::DEFAULTS))
             ));
         }
+
+        /*
+         * WHETHER THE PROJECT MENTIONED `fonts` AT ALL — read here, because the merge on the
+         * next line makes that unanswerable: `DEFAULTS` carries `[]` and so does a project
+         * that passed `[]` on purpose.
+         *
+         * THE TWO MEAN DIFFERENT THINGS SINCE 000-007-0003. Not mentioned: the package's own
+         * two families. `'fonts' => []`: none at all, which is what a project needs to say when
+         * it takes `presets/contentfly.php` and wants the system stack back. `brand` needs no
+         * such flag — there an empty value per key already says it.
+         */
+        $this->fontsPassed = array_key_exists('fonts', $options);
 
         $options = array_merge(self::DEFAULTS, $options);
 
@@ -1107,13 +1149,32 @@ final class AdminManager
     }
 
     /**
-     * The project's web fonts, as `Asset\FontFaces::validate()` returned them.
+     * The web fonts to declare — the project's where it passed the option, the package's own two
+     * otherwise, and none at all where it passed an empty list.
+     *
+     * IT REPLACES, IT DOES NOT MERGE, and that is the one way this differs from `getBrand()`.
+     * A font list has no keys to fall back per entry, and merging would mean a project that
+     * names its own body typeface silently also declares `@font-face` for Inter — bytes it
+     * never asked for, and a family its tokens no longer name. So: mention the option and you
+     * own the whole list.
+     *
      *
      * @return list<array{family: string, url: string, weight: string, style: string}>
      */
     public function getFonts(): array
     {
-        return $this->fonts;
+        if ($this->fontsPassed) {
+            return $this->fonts;
+        }
+
+        $fonts = array();
+
+        foreach (self::FONT_FILES as $font) {
+            $font['url'] = $this->assetUrl($font['url']);
+            $fonts[]     = $font;
+        }
+
+        return $fonts;
     }
 
     /**

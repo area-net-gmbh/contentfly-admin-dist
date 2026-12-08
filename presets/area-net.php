@@ -170,9 +170,11 @@ return [
     '--admin-radius-lg' => '18px',
 
     /*
-     * SCHRIFT. Die Familien stehen hier, die Dateien liefert das Projekt ueber die Option
-     * `fonts` (siehe Kopf). Ohne diese Eintraege nennen die Token eine Schrift, die nur dort
-     * erscheint, wo sie ohnehin installiert ist — der CI-Fallback faengt das auf.
+     * SCHRIFT. Die Familien stehen hier, die Dateien liefert seit 1.4.0 das Paket selbst
+     * (000-007-0003) — ein Projekt braucht `fonts` nicht mehr zu setzen. Setzt es die Option
+     * doch, ersetzt sie die Liste vollstaendig; nennt niemand eine Datei, nennen diese Token
+     * eine Schrift, die nur dort erscheint, wo sie ohnehin installiert ist, und der Fallback
+     * dahinter faengt das auf.
      */
     '--admin-font'         => '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
     '--admin-font-display' => '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif',

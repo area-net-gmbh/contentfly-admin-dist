@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Areanet\ContentflyAdmin\Asset;
 
 /**
- * The project's own web fonts — the `fonts` option (017-001-0003).
+ * The web fonts to declare — the `fonts` option (017-001-0003), or the package's own two where
+ * a project passes none (000-007-0003; the list itself lives in `AdminManager::FONT_FILES`).
  *
  * WHY THIS EXISTS. `TokenStyle` lets a project redeclare `--admin-font`, but a font stack is a
  * list of names: it reaches a font only where that font is already installed on the machine
@@ -110,8 +111,11 @@ final class FontFaces
     /**
      * The `@font-face` rules, or an empty string.
      *
-     * UNSET MEANS NOTHING AT ALL — no empty element, no request. The layout prints what this
-     * returns and renders nothing when it is empty, the same shape `TokenStyle::styleTag()` has.
+     * AN EMPTY LIST MEANS NOTHING AT ALL — no empty element, no request. The layout prints what
+     * this returns and renders nothing when it is empty, the same shape `TokenStyle::styleTag()`
+     * has. Since 000-007-0003 that is no longer the same case as an *unset* option: `getFonts()`
+     * answers that one with the package's own two files, so what arrives here is already the
+     * decided list.
      *
      * IT IS UNLAYERED LIKE THE TOKEN BLOCK, and for `@font-face` that does not even matter: an
      * at-rule declaring a font is not a declaration that can lose a cascade. It sits in its own
