@@ -3,9 +3,20 @@
 declare(strict_types=1);
 
 /*
- * AREA-NET — ein mitgeliefertes Marken-Preset fuer die Option `tokens` (017-002-0003).
+ * AREA-NET — der Token-Satz des Erscheinungsbilds (017-002-0003).
  *
- * BENUTZUNG — eine Zeile in `custom/app.php`:
+ * SEIT 1.4.0 IST DIESER SATZ DIE VORGABE DES PAKETS (000-007-0001). Er steht Wert fuer Wert in
+ * `@layer tokens` von `public/admin.css`, mit derselben Begruendung an derselben Stelle. Diese
+ * Datei ist damit **wirkungslos, aber nicht kaputt**: sie gibt weiterhin genau diese 33 Werte
+ * zurueck, also bricht ein Projekt nicht, das die `require`-Zeile von vor 1.4.0 noch stehen hat
+ * — es setzt dann Werte, die ohnehin gelten. Das ist der Grund, warum die Datei bleibt.
+ *
+ * WER DEN NEUTRALEN SATZ WILL, nimmt `presets/contentfly.php` — das ist jetzt der Weg, der
+ * etwas tut.
+ *
+ * BENUTZUNG — eine Zeile in `custom/app.php`, die nur noch zweierlei nuetzt: als Grundlage fuer
+ * ein `array_merge` mit eigenen Abweichungen, und als ausdruecklicher Beleg im Projekt, dass
+ * dieses Branding gewollt ist und nicht zufaellig die Vorgabe war:
  *
  *     'tokens' => require __DIR__ . '/../vendor/areanet/contentfly-admin/presets/area-net.php',
  *
@@ -35,10 +46,9 @@ declare(strict_types=1);
  *         ['family' => 'Plus Jakarta Sans', 'url' => '/brand/plus-jakarta-sans-v12-latin-600.woff2', 'weight' => '600'],
  *     ],
  *
- * DIE PAKET-VORGABE BLEIBT CONTENTFLY-ROT UND -SCHWARZ. Dieses Preset aendert nichts an ihr; es
- * ist ein Angebot, das ein Projekt einbindet oder nicht. Jeder Wert hier geht durch
- * `Asset\TokenStyle::validate()` wie ein handgeschriebener Satz — ein Tippfehler im Namen wirft
- * beim Anlegen des Managers und nennt ihn.
+ * JEDER WERT HIER GEHT DURCH `Asset\TokenStyle::validate()` wie ein handgeschriebener Satz —
+ * ein Tippfehler im Namen wirft beim Anlegen des Managers und nennt ihn. Das gilt unveraendert,
+ * auch wenn die Werte dieselben sind wie die der Vorgabe.
  *
  * JEDER KONTRASTWERT UNTEN IST NACHGERECHNET (WCAG 2.1 relative Luminanz), nicht abgeschrieben.
  * Die Schwellen: 4.5:1 fuer Text (1.4.3), 3:1 fuer die Begrenzung eines Bedienelements (1.4.11).

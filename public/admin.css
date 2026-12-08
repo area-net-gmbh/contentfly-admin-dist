@@ -50,54 +50,77 @@
      * waere nach der ersten Umfaerbung eine Luege. Der Vertrag steht in
      * `an_project/docs/styleguide.md`.
      *
-     * DIE FARBWERTE STAMMEN AUS DEM LOGO, nicht aus dem Gefuehl: ausgelesen aus
-     * `an_project/docs/mockups/logo.png` traegt `#E1001A` rund 40 Prozent der sichtbaren
-     * Pixel (Vogel und „FLY"), `#1A171B` rund 25 Prozent („CONTENT"). Wer die Marke aendert,
-     * liest neu aus und ersetzt hier.
+     * DIE VORGABE IST DAS AREA-NET-ERSCHEINUNGSBILD (000-007-0001), nicht ein neutraler
+     * Satz: das Paket wird von AREA-NET ausgeliefert, also ist AREA-NET der Normalfall und
+     * nicht der Sonderfall. Eine Installation, die nichts konfiguriert, sieht fertig aus.
+     *
+     * DER WEG ZURUECK IST EINE ZEILE. Die vorherige Vorgabe — die aus dem Contentfly-Logo
+     * ausgelesenen Werte, `#E1001A` fuer Vogel und „FLY", `#1A171B` fuer „CONTENT" — steht
+     * vollstaendig in `presets/contentfly.php`. Ein Projekt, das sie will, schreibt
+     * `'tokens' => require .../presets/contentfly.php` und hat sie.
+     *
+     * JEDER KONTRASTWERT UNTEN IST NACHGERECHNET (WCAG 2.1 relative Luminanz), nicht
+     * abgeschrieben: 4.5:1 fuer Text (1.4.3), 3:1 fuer die Begrenzung eines Bedienelements
+     * (1.4.11).
      */
     :root {
         /* --- Die zehn Namen aus v1.0.0. Sie bleiben und behalten ihre Bedeutung. --- */
-        --admin-text: #1A171B;
+        /* DER FLIESSTEXT. 12.39:1 auf der Arbeitsflaeche, 13.20:1 auf einer weissen Karte. */
+        --admin-text: #303030;
         /*
          * DER SEITENHINTERGRUND IST DIE GRAUE ARBEITSFLAECHE (016-002-0001), gegen die sich
          * die dunkle Seitenleiste absetzt. Overlays nehmen deshalb `--admin-surface` und
-         * Bedienelemente `--admin-control-surface` (017-001-0004, Vorgabe derselbe Wert), nicht
-         * diesen — ein Eingabefeld ist eine Flaeche auf der Arbeitsflaeche, nicht die
-         * Arbeitsflaeche selbst.
+         * Bedienelemente `--admin-control-surface` (017-001-0004), nicht diesen — ein
+         * Eingabefeld ist eine Flaeche auf der Arbeitsflaeche, nicht die Arbeitsflaeche selbst.
+         * Dass die Vorgabe seit 000-007-0001 denselben *Wert* traegt, ist die Entscheidung der
+         * CI und nicht dieselbe Rolle: ein Projekt, das Felder weiss haben will, setzt nur den
+         * einen Token.
          *
          * DIE EIGENEN WEISSEN FLAECHEN VON LISTE UND FORMULAR BAUT 016-003. Bis dahin liegen
          * beide direkt auf dem Grau; das ist der abgestimmte Zwischenstand und kein Versehen.
          */
-        --admin-background: #F5F3F1;
-        --admin-accent: #E1001A;
+        --admin-background: #f6f8f9;
+        /*
+         * DAS CI-MARKENROT. Weisse Schrift darauf erreicht 6.06:1 und haelt 1.4.3 mit
+         * Abstand; auf der Arbeitsflaeche steht es bei 5.69:1.
+         */
+        --admin-accent: #c50a33;
         --admin-accent-contrast: #ffffff;
 
         /*
-         * DER AKZENT AUF DER DUNKLEN LEISTE IST EINE EIGENE ROLLE (017-001-0002), und die
-         * Vorgabe ist `var(--admin-accent)` — ein Projekt, das nur den Akzent setzt, sieht
-         * genau das, was es vorher sah. Es gibt also keinen zweiten Wert, an den zu denken
-         * waere, solange keiner gebraucht wird.
+         * DER AKZENT AUF DER DUNKLEN LEISTE IST EINE EIGENE ROLLE (017-001-0002), UND SEIT
+         * 000-007-0001 TRAEGT SIE EINEN EIGENEN WERT — das ist der Token, der am deutlichsten
+         * zeigt, warum es ihn gibt.
          *
-         * WARUM ES IHN TROTZDEM GIBT: WCAG 1.4.11 verlangt 3:1 fuer ein Bedienelement oder
-         * eine Zustandsmarkierung, und die Leiste ist fast schwarz. Ein dunkler, gesaettigter
-         * Markenton erreicht darauf leicht weniger — gemessen am Markenrot von AREA-NET sind
-         * `#c50a33` auf `#10284a` 2.43:1. Ohne eigene Rolle liesse sich das nur durch Aendern
-         * des Akzents auf JEDER Flaeche beheben, also auch dort, wo er richtig ist.
+         * WCAG 1.4.11 verlangt 3:1 fuer ein Bedienelement oder eine Zustandsmarkierung. Das
+         * Markenrot `#c50a33` kommt auf der dunkelblauen Leiste nur auf 2.43:1 — der Strich am
+         * aktiven Menueeintrag waere eine Begrenzung, die man nicht sieht. Die CI fuehrt fuer
+         * genau diesen Fall `#d44766`, und das sind 3.43:1.
          *
-         * GEMESSEN WIRD GEGEN `--admin-sidebar-background`, nicht gegen diesen Wert.
+         * GEMESSEN WIRD GEGEN `--admin-sidebar-background`, nicht gegen diesen Wert. Ein
+         * Projekt, das nur `--admin-accent` setzt, setzt diesen Token deshalb mit: sonst steht
+         * der AN-Ton auf einer fremden Leiste.
          */
-        --admin-accent-on-dark: var(--admin-accent);
-        --admin-rule: #E4E0DC;
+        --admin-accent-on-dark: #d44766;
         /*
-         * DER FELDRAHMEN IST EINE EIGENE ROLLE (017-001-0004), auch wenn er hier denselben Wert
-         * hat. `--admin-rule` traegt Trennlinien, Karten- und Tabellenrahmen; ein Eingabefeld
+         * TRENNLINIEN UND KARTENRAHMEN. 1.18:1 auf Weiss ist Absicht und keine Luecke: eine
+         * Kartenkante ist Dekoration, keine Begrenzung eines Bedienelements, und 1.4.11 gilt
+         * fuer sie nicht. Was eine Begrenzung ist, steht direkt darunter.
+         */
+        --admin-rule: #ececec;
+        /*
+         * DER FELDRAHMEN IST EINE EIGENE ROLLE (017-001-0004), und seit 000-007-0001 traegt er
+         * auch einen eigenen Wert. `--admin-rule` traegt Trennlinien, Karten- und Tabellenrahmen; ein Eingabefeld
          * teilte sich das mit ihnen und war damit nicht getrennt faerbbar. Eine CI, die am Feld
          * einen deutlich dunkleren Rahmen zeichnet als an der Karte, war mit einem Token nicht
          * umsetzbar — und ein Feld, das sich vom Papier abheben muss, hat andere Gruende fuer
          * seinen Rahmen als eine Trennlinie zwischen zwei Tabellenzeilen.
          *
-         * DIE VORGABE IST `var(--admin-rule)`, also exakt der Zustand von vorher: ein Projekt,
-         * das nur `--admin-rule` setzt, faerbt Felder weiter mit um und sieht keinen Unterschied.
+         * SEIT 000-007-0001 IST DIE VORGABE EIN EIGENER, DEUTLICH DUNKLERER WERT, und das ist
+         * der zweite Token, an dem die Trennung sichtbar wird: `#7c8696` erreicht 3.45:1 auf der
+         * Arbeitsflaeche und 3.68:1 auf einer weissen Karte und haelt damit 1.4.11. Mit einem
+         * geteilten Token waere das nicht zu haben gewesen — auf Kartenniveau waere jedes
+         * Eingabefeld eine Begrenzung bei 1.18:1.
          *
          * WER IHN LIEST, IST EINE ENGE LISTE: was einen Wert tragt. Eingabefeld, Textarea,
          * Select, der contenteditable-Bereich des Rich-Text-Felds, die Felder der Anmeldemaske,
@@ -111,18 +134,32 @@
          * ebenfalls nicht — es ist der Nicht-Feld-Zwilling eines Felds, und seine Aufgabe ist,
          * anders auszusehen als eines.
          */
-        --admin-control-rule: var(--admin-rule);
-        --admin-muted: #6E6A6C;
+        --admin-control-rule: #7c8696;
+        /*
+         * STEHT ABSICHTLICH NICHT AUF DEM CI-WERT. Die Palette fuehrt als „Gedaempft"
+         * `#6b7585`; der erreicht auf der Arbeitsflaeche nur 4.37:1 und verfehlt die 4.5:1 aus
+         * 1.4.3 (auf Weiss 4.66:1 — die Schwelle haengt also an der Flaeche, auf der der Text
+         * zufaellig steht, und das ist kein Zustand). Genommen wird derselbe Ton wie fuer den
+         * Blocktext, der auf beiden Flaechen traegt. Der Token faerbt im Admin auch
+         * abgeschaltete Schaltflaechen; die sind von 1.4.3 ausgenommen, aber er faerbt eben
+         * nicht nur sie.
+         */
+        --admin-muted: #555e6c;
 
         /*
          * DER KONFLIKT, DEN EIN ROTES MARKENZEICHEN ERZEUGT — und wie er aufgeloest ist.
          *
          * Ist der Akzent rot, kann Rot nicht zugleich das alleinige Fehlersignal sein: eine
          * rote Schaltflaeche „Speichern" und eine rote „Loeschen" waeren dasselbe Bild mit
-         * entgegengesetzter Folge. Drei Dinge trennen sie, und nur das erste steht hier:
-         * der Ton (dieses Rot ist dunkel und entsaettigt, das Markenrot hell und gesaettigt),
-         * die Flaeche (gefuellt bleibt der Hauptaktion vorbehalten) und ein zweites, nicht an
-         * Farbe haengendes Merkmal an jedem Fehlerzustand. Die beiden letzten baut 016-003.
+         * entgegengesetzter Folge. Drei Dinge trennen sie: der Ton, die Flaeche (gefuellt
+         * bleibt der Hauptaktion vorbehalten) und ein zweites, nicht an Farbe haengendes
+         * Merkmal an jedem Fehlerzustand.
+         *
+         * DER TON TRENNT SIE UNTER DIESER VORGABE NICHT MEHR, und das ist ein offener Befund
+         * (017-003-0001), kein Versehen: diese Werte sind die des Contentfly-Satzes geblieben,
+         * und `#8C1D18` steht zum Markenrot `#c50a33` bei nur 1.50:1. Solange der Befund offen
+         * ist, tragen allein Flaeche und Zweitmerkmal. Mit einem geratenen Ersatzwert wird er
+         * nicht zugedeckt.
          *
          * Das ist keine Vorsicht auf Verdacht: Rot-Gruen-Sehschwaeche betrifft rund acht
          * Prozent der Maenner, und ein Bearbeiter, der taeglich Datensaetze loescht, ist
@@ -136,39 +173,62 @@
          * EIN FAKTOR UND KEINE ZWEITE FARBE. Ein Projekt, das nur `--admin-accent` setzt,
          * bekommt damit automatisch einen passenden Hover-Zustand.
          *
+         * 0.86 IST EINE ANNAEHERUNG UND KEIN CI-WERT. Der gedrueckte Ton der CI `#aa1733` ist
+         * aus `#c50a33` per `brightness()` nicht zu erreichen; 0.86 landet bei rund `#a90823`
+         * — nah genug, und die Abweichung ist bewusst in Kauf genommen.
+         *
          * ACHTUNG BEIM AENDERN: `tools/harness-asset-pruefen.php` verlangt, dass JEDE
          * Verwendung dieses Tokens die Form `filter: brightness(var(--admin-hover-dim))` hat.
          * Ein zweiter Verwendungsweg bricht das Gate.
          */
-        --admin-hover-dim: 0.92;
+        --admin-hover-dim: 0.86;
 
         /* --- Flaechen. Neu in 016-001-0002. --- */
 
         --admin-surface: #ffffff;
         /*
          * DIE FELDFLAECHE IST DIE ZWEITE HAELFTE DERSELBEN TRENNUNG (017-001-0004) — siehe die
-         * Begruendung an `--admin-control-rule`, dieselbe Leserliste, dieselbe Vorgabe
-         * `var(--admin-surface)`. Eine CI, die Felder leicht grau hinterlegt und Karten weiss
-         * laesst, braucht beide Namen; mit einem waere nur eines von beidem zu haben.
+         * Begruendung an `--admin-control-rule` und dieselbe Leserliste — aber ein eigener
+         * Wert, nicht derselbe: der Rahmen steht auf `#7c8696`, die Flaeche auf `#f6f8f9`.
+         * Genau dieser Fall ist die Vorgabe seit 000-007-0001: die CI hinterlegt Felder im Ton
+         * der Arbeitsflaeche und laesst Karten weiss. Mit einem Token waere nur eines von
+         * beidem zu haben.
          */
-        --admin-control-surface: var(--admin-surface);
-        --admin-surface-sunken: #FAF8F7;
-        --admin-text-soft: #4A4648;
+        --admin-control-surface: #f6f8f9;
+        --admin-surface-sunken: #edf0f2;
+        /*
+         * DER BLOCKTEXT. 6.15:1 auf der Arbeitsflaeche, 6.55:1 auf einer weissen Karte — und
+         * damit derselbe Ton, den `--admin-muted` oben aus dem dort genannten Grund nimmt.
+         */
+        --admin-text-soft: #555e6c;
 
-        /* --- Die dunkle Seitenleiste (016-002). Traegt das Schriftschwarz des Logos. --- */
-        --admin-sidebar-background: #1A171B;
-        --admin-sidebar-text: #D6D2D4;
-        --admin-sidebar-muted: #8A8488;
-        --admin-sidebar-rule: #302C31;
-        --admin-sidebar-active-background: #2A262B;
+        /*
+         * --- Die dunkle Seitenleiste (016-002). Traegt das CI-Dunkelblau. ---
+         *
+         * Die Textwerte sind die der CI fuer dunkle Flaechen: 8.36:1 und 6.67:1 auf `#10284a`,
+         * der aktive Eintrag in Weiss auf `#0a182c` bei 17.80:1.
+         *
+         * `--admin-sidebar-rule` IST BEWUSST HALBTRANSPARENT. Eine feste Farbe muesste fuer die
+         * normale und die gedrueckte Flaeche zugleich stimmen; 12 % Weiss sitzt auf beiden
+         * gleich.
+         */
+        --admin-sidebar-background: #10284a;
+        --admin-sidebar-text: #b9c4d4;
+        --admin-sidebar-muted: #9fb0c6;
+        --admin-sidebar-rule: rgb(255 255 255 / 12%);
+        --admin-sidebar-active-background: #0a182c;
         --admin-sidebar-active-text: #ffffff;
 
         /*
          * DER FOKUSRAHMEN IST NICHT DER AKZENT. Ein rotes Markenrot als Fokusring saesse auf
-         * einer roten Schaltflaeche fast unsichtbar und auf der fast schwarzen Seitenleiste
-         * ebenso. Er ist deshalb eine eigene Rolle, hell fuer die Leiste.
+         * einer roten Schaltflaeche fast unsichtbar und auf der dunklen Seitenleiste ebenso. Er
+         * ist deshalb eine eigene Rolle, hell fuer die Leiste.
+         *
+         * Die Vorgabe ist das CI-Sekundaer: 13.84:1 auf der Arbeitsflaeche, 14.74:1 auf Weiss —
+         * weit ueber den 3:1, die 1.4.11 fuer einen Fokusindikator verlangt. Auf der dunklen
+         * Leiste waere es unsichtbar, dort gilt `--admin-focus-inverse` (14.74:1).
          */
-        --admin-focus: #1A171B;
+        --admin-focus: #10284a;
         --admin-focus-inverse: #ffffff;
 
         /*
@@ -184,26 +244,40 @@
          * zusammen und das Browserblau bleibt Blau — die beiden unmarkierten Reste waren damit
          * ausgerechnet die farbstaerksten Elemente der Ansicht.
          *
-         * `var(--admin-accent)` waere das Naheliegende und ist **verworfen**: die Paket-Vorgabe
-         * `#E1001A` auf `--admin-background` `#F5F3F1` ergibt **4.49976:1** und liegt damit unter
-         * der Textschwelle von 4.5:1. Ein Standardwert, der im eigenen Profil unter der Schwelle
-         * liegt, ist kein Standardwert. Also `--admin-text`: 16.05:1 auf dem Seitengrund, 17.76:1
-         * auf einer Flaeche — in jedem Profil tragfaehig, weil ein Projekt, das `--admin-text`
-         * unleserlich setzt, schon jeden Fliesstext unleserlich hat.
+         * `var(--admin-accent)` waere das Naheliegende und ist **verworfen** — seit
+         * 000-007-0001 aus dem zweiten der beiden Gruende, nicht mehr aus dem ersten:
+         *
+         * 1. **Der Kontrast trug nicht.** Das galt der vorherigen Vorgabe: `#E1001A` auf
+         *    `#F5F3F1` ergibt **4.49976:1** und liegt unter der Textschwelle von 4.5:1. Dieses
+         *    Argument ist mit dem Satz nach `presets/contentfly.php` gewandert; das Markenrot
+         *    `#c50a33` auf `#f6f8f9` traegt mit **5.69:1**. (017-000-0001 nannte hier 5.48:1 —
+         *    das war gegen `#F5F3F1` gemessen, die alte Flaeche.)
+         * 2. **Die Unterscheidung soll nicht an der Farbe haengen** — und dieser Grund gilt
+         *    weiter und ist der eigentliche. Ein Link ist am Unterstrich zu erkennen (siehe
+         *    `@layer base`), nicht an einem Rot, das unter einer Rot-Gruen-Simulation nach Oliv
+         *    faellt. Genau das war der Befund oben.
+         *
+         * Also `--admin-text`: 12.39:1 auf der Arbeitsflaeche, 13.20:1 auf einer weissen Karte
+         * — in jedem Profil tragfaehig, weil ein Projekt, das `--admin-text` unleserlich setzt,
+         * schon jeden Fliesstext unleserlich hat.
          *
          * WER ROTE LINKS WILL, setzt `--admin-link: var(--admin-accent)` — eine Zeile — und
-         * uebernimmt damit die Verantwortung fuer diesen Kontrast. Das AN-Profil tut das nicht:
-         * `#c50a33` waere mit 5.48:1 tragfaehig, aber die Unterscheidung Link/Fliesstext soll
-         * nicht an der Farbe haengen (siehe die Unterstreichung in `@layer base`).
+         * uebernimmt damit die Verantwortung fuer diesen Kontrast auf jeder Flaeche, auf der
+         * ein Link vorkommt.
          */
         --admin-link: var(--admin-text);
 
-        /* --- Rueckmeldungen jenseits des Fehlerfalls. --- */
-        --admin-success: #1A7F4B;
-        --admin-success-surface: #E8F5EE;
-        --admin-success-text: #11603A;
-        --admin-notice-surface: #FDF0EC;
-        --admin-notice-rule: #E43E16;
+        /*
+         * --- Rueckmeldungen jenseits des Fehlerfalls. ---
+         *
+         * Der Erfolgston der CI, 6.04:1 auf der zugehoerigen Flaeche. Der Hinweisrahmen
+         * `#596a81` erreicht 4.82:1 auf der Hinweisflaeche.
+         */
+        --admin-success: #0b6a4a;
+        --admin-success-surface: #edf7f2;
+        --admin-success-text: #0b6a4a;
+        --admin-notice-surface: #edf0f2;
+        --admin-notice-rule: #596a81;
 
         /*
          * ABSTAENDE ALS LEITER, nicht als freie Zahlen. Vier Pixel Grundschritt; wer einen
@@ -217,23 +291,33 @@
         --admin-space-6: 2rem;
         --admin-space-7: 3rem;
 
-        /* --- Radien. Nicht alles ist eine Pille. --- */
-        --admin-radius-sm: 6px;
-        --admin-radius-md: 10px;
-        --admin-radius-lg: 14px;
+        /*
+         * --- Radien. Nicht alles ist eine Pille. ---
+         *
+         * Die CI zeichnet am Feld 12 px und am Knopf 8 px. Beide lesen `--admin-radius-sm`,
+         * also traegt der kleinere Wert — ein eigener Radius-Token fuer Felder waere ein Token
+         * fuer einen Unterschied, den im Betrieb niemand nennt.
+         */
+        --admin-radius-sm: 8px;
+        --admin-radius-md: 12px;
+        --admin-radius-lg: 18px;
         --admin-radius-pill: 999px;
 
         /*
-         * SCHRIFT: SYSTEMSTACK. Das Paket laedt keine Webschrift — kein CDN, kein Build, kein
-         * Verzeichnis mit Schriftdateien, das mitverwaltet werden muesste. Der Stack trifft
-         * auf jeder Zielplattform eine Schrift, die der Leser ohnehin gewohnt ist.
+         * SCHRIFT: DIE FAMILIEN DER CI, MIT SYSTEMSTACK ALS FALLBACK. Hier stehen nur die
+         * Namen; die Dateien kommen aus der Option `fonts`. Fehlt sie, erscheint die Schrift
+         * nur dort, wo sie ohnehin installiert ist, und der Fallback faengt es auf — ein
+         * fehlender `@font-face` ist damit kein Defekt, sondern eine andere Schrift.
+         *
+         * DER SYSTEMSTACK IST NICHT VERSCHWUNDEN, er steht hinter der Familie. Das ist der
+         * Unterschied zu einer Webschrift ohne Fallback: ohne Datei bleibt die Oberflaeche
+         * lesbar.
          */
-        --admin-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --admin-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
         /*
-         * DIE SCHRIFT DER UEBERSCHRIFTEN (017-001-0003), Vorgabe gleich `--admin-font`. Ein
-         * Projekt, das nur die Textschrift setzt, sieht genau das, was es vorher sah — es gibt
-         * keinen zweiten Wert, an den zu denken waere, solange keiner gebraucht wird. Dieselbe
-         * Haltung wie bei `--admin-hover-dim` und `--admin-accent-on-dark`.
+         * DIE SCHRIFT DER UEBERSCHRIFTEN (017-001-0003). Bis 1.3.0 war die Vorgabe
+         * `var(--admin-font)` — ein Projekt, das nur die Textschrift setzte, sah genau das, was
+         * es vorher sah.
          *
          * WOFUER ES IHN BRAUCHT: Marken fuehren haeufig zwei Schriften — einen Schnitt fuer
          * Ueberschriften und eine Leseschrift fuer alles andere. Mit einem Schrift-Token waere
@@ -243,8 +327,14 @@
          * `.login__title` und `.admin-picker__title`. Eine Tabelle, ein Formular und ein
          * Bedienelement bleiben in der Textschrift — ein Display-Schnitt ist fuer wenige
          * grosse Worte gezeichnet, nicht fuer eine Spaltenueberschrift.
+         *
+         * SEIT 000-007-0001 IST DIE VORGABE EIN EIGENER WERT: die CI fuehrt zwei Schriften,
+         * und genau dafuer gibt es den Token. Die Groessenleiter und die Gewichte uebernimmt
+         * er nicht — die CI zeichnet 16/18 px Fliesstext und eine 60-px-h1, Werte fuer eine
+         * Marketing-Strecke. Eine Tabellenoberflaeche lebt von Dichte; die Leiter unten
+         * bleibt, und das ist eine Entscheidung, kein Vergessen.
          */
-        --admin-font-display: var(--admin-font);
+        --admin-font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         --admin-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
         --admin-size-xs: 0.75rem;
@@ -272,8 +362,11 @@
          * ueber `brand.logo` hinterlegt — ohne Obergrenze bestimmt deren natuerliche Hoehe, wie
          * viel vom Menue noch zu sehen ist. Ein Projekt mit einem hohen Zeichen setzt den Wert
          * neu, wie jeden anderen Token.
+         *
+         * 1.75 rem IST DIE HOEHE, bei der die AN-Wortmarke bei 273:39 lesbar bleibt und nicht
+         * hochskaliert wird.
          */
-        --admin-brand-logo-max-height: 2.5rem;
+        --admin-brand-logo-max-height: 1.75rem;
         /*
          * DIE EINE EBENE, DIE DAS PAKET BRAUCHT (016-002-0004). Die aufgeklappte Leiste legt
          * sich auf schmalen Geraeten ueber die Arbeitsflaeche; das Auswahl-Overlay der
@@ -289,7 +382,8 @@
          */
         --admin-list-max-height: 70dvh;
         --admin-field-max: 38rem;
-        --admin-sidebar-width: 15.5rem;
+        /* Die Leiste traegt die AN-Wortmarke und braucht dafuer etwas mehr Breite. */
+        --admin-sidebar-width: 17rem;
         --admin-topbar-height: 3.5rem;
     }
 }
@@ -384,8 +478,8 @@
     h1 {
         margin: 0 0 var(--admin-space-5);
         /* DIE EINE UEBERSCHRIFT JEDER SEITE — und damit der erste Leser von
-           `--admin-font-display` (017-001-0003). Vorgabe ist `--admin-font`, hier aendert sich
-           also nichts, solange ein Projekt keine zweite Schrift mitbringt. */
+           `--admin-font-display` (017-001-0003). Seit 000-007-0001 ist das eine andere Schrift
+           als der Fliesstext: die Vorgabe ist "Plus Jakarta Sans", nicht `--admin-font`. */
         font-family: var(--admin-font-display);
         font-size: var(--admin-size-xl);
         font-weight: var(--admin-weight-bold);
@@ -677,8 +771,9 @@
         /*
          * DIE EINE STELLE, AN DER DER AKZENT AUF DER DUNKLEN LEISTE LIEGT (017-001-0002) —
          * und damit die eine Stelle, an der WCAG 1.4.11 mit 3:1 greift. Deshalb der eigene
-         * Token; seine Vorgabe ist `var(--admin-accent)`, hier aendert sich also nichts,
-         * solange ein Projekt ihn nicht setzt.
+         * Token — und seit 000-007-0001 traegt er hier einen eigenen Wert: `#d44766` auf der
+         * Leiste sind 3.43:1, das Markenrot selbst waere 2.43:1 und damit eine Begrenzung, die
+         * man nicht sieht.
          */
         background: var(--admin-accent-on-dark);
         transform: scaleX(0);
