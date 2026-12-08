@@ -33,8 +33,11 @@ declare(strict_types=1);
  * hier also niemand, und eine Datei, die so tut, als kenne sie eine, wuerde eine falsche
  * schreiben.
  *
- * DIE DREI ZEILEN, DIE EIN PROJEKT SELBST SCHREIBT, aus genau demselben Grund: Logo, Favicon
- * und Schriftdateien sind Projekt-Assets. Das Paket liefert keine fremde Marke aus.
+ * DIE ASSETS BRAUCHT EIN AN-PROJEKT SEIT 1.4.0 NICHT MEHR ZU SCHREIBEN (000-007-0002 und
+ * 000-007-0003): das Paket liefert Logo, Favicon und die zwei Schriftdateien selbst aus und gibt
+ * `brand` und `fonts` darauf vor. Der Block unten ist damit nur noch das Muster fuer ein
+ * Projekt, das eigene Dateien an deren Stelle setzen will — etwa ein Logo mit Zusatz oder eine
+ * hoehere Favicon-Aufloesung:
  *
  *     'brand' => [
  *         'logo'        => '/brand/logo-area-net-dunkel.svg',   // dunkle Schrift, helle Flaeche

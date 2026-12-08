@@ -42,10 +42,13 @@
 #}
 <nav class="admin-nav" id="admin-hauptmenue" aria-label="Hauptmenü" data-admin-sidebar-target="menu">
 {#
-    DER KOPF DER LEISTE TRAEGT DAS LOGO DES PROJEKTS — die Option `brand.logo` (016-002-0003).
+    DER KOPF DER LEISTE TRAEGT DAS LOGO — die Option `brand.logo` (016-002-0003), und ohne sie
+    das Markenzeichen des Pakets (000-007-0002).
 
-    ER ENTSTEHT NUR MIT LOGO. Ohne die Option sieht die Leiste aus wie vorher: kein
-    Platzhalter, kein leerer Rahmen, keine Zeile, die Platz wegnimmt.
+    ER ENTSTEHT NUR MIT LOGO — aber „ohne Option" heisst seit 1.4.0 nicht mehr „ohne Logo":
+    `getBrand()` gibt dann die Datei des Pakets zurueck, der Kopf entsteht also. Leer gesetzt
+    (`'logo' => ''` und `'logoInverse' => ''`) faellt er weg, und dann wie bisher vollstaendig:
+    kein Platzhalter, kein leerer Rahmen, keine Zeile, die Platz wegnimmt.
 
     DAS LOGO STEHT AUF EINER HELLEN FLAECHE. Ein Markenzeichen ist meist fuer helle Flaechen
     gezeichnet und auf der fast schwarzen Leiste sonst unsichtbar; eine helle Fassung zu

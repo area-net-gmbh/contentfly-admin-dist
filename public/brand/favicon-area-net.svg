@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    AREA-NET Favicon — die drei roten Winkel des Logos, ohne Wortmarke (017-002-0001).
+
+    Quelle: dieselben drei Pfade wie in `logo-area-net-weiss.svg`, Zeichen fuer Zeichen
+    uebernommen. Keine Farbe geaendert: `#c61932` bleibt, wie es gezeichnet ist.
+
+    QUADRATISCHER viewBox, WEIL EIN FAVICON QUADRATISCH ANGEZEIGT WIRD. Das Zeichen selbst ist
+    66.06 x 36.68 Einheiten breit zu hoch; der 70er-Kasten zentriert es darin, statt es zu
+    verzerren. Die Verschiebung ist genau das: (70 - 66.0556)/2 - 1.82992 in x und
+    (70 - 36.6822)/2 - 1.15886 in y.
+
+    KEIN HINTERGRUND. Das Zeichen liegt frei, damit es in einem hellen und in einem dunklen
+    Browser-Tab gleich gut sitzt — Rot auf Weiss und Rot auf Dunkelgrau tragen beide.
+-->
+<svg viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg" fill="none">
+<g transform="translate(0.142 15.5)">
+<path d="M20.1886 1.15886L38.5547 19.5074L20.1886 37.8411L1.82992 19.4926L20.1886 1.15886Z" fill="#C61932"/>
+<path d="M50.0921 1.47829L67.8855 19.2474L49.8392 37.2691L45.2198 32.6634L58.6615 19.2474L45.4802 6.084L50.0921 1.47829Z" fill="#C61932"/>
+<path d="M35.4751 1.47829L53.2685 19.2474L35.2148 37.2691L30.6028 32.6634L44.0445 19.2474L30.8631 6.084L35.4751 1.47829Z" fill="#C61932"/>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    AREA-NET Wortmarke, dunkle Schrift — fuer HELLE Flaechen (017-002-0001).
+
+    Quelle: temp_fs/sites/area-net/logo-scroll.svg (ausserhalb dieses Repos), kopiert am
+    07.12.2026. UNVERAENDERT uebernommen: diese Fassung traegt kein preserveAspectRatio,
+    kein overflow und kein Inline-style, hat also keinen der drei Mangel der weissen
+    Fassung. Nur dieser Kommentar ist dazugekommen.
+
+    BEOBACHTUNG, NICHT KORRIGIERT: der viewBox ist "0 0 273 39.5", der letzte Pfad (das T
+    von NET) beginnt aber bei x=273.67 und wird damit um 0.67 Einheiten beschnitten —
+    0.25 % der Breite, mit dem Auge nicht zu sehen. Den viewBox anzutasten verbietet das
+    Arbeitspaket ausdruecklich.
+
+    SIE TRAEGT KEIN width/height, nur den viewBox. Ein img-Element leitet daraus das
+    Seitenverhaeltnis ab und nimmt als Groesse die Vorgabe 300 px Breite — zusammen mit
+    max-height des Admin ist das genau richtig und kein Mangel.
+-->
+<svg id="a" data-name="Ebene 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 273 39.5">
+  <polygon points="19.46 1.13 38.06 19.74 19.46 38.34 .86 19.72 19.46 1.13 19.46 1.13" fill="#c61932" stroke-width="0"/>
+  <polygon points="49.75 1.45 67.77 19.47 49.49 37.75 44.82 33.08 58.43 19.47 45.08 6.12 49.75 1.45 49.75 1.45" fill="#c61932" stroke-width="0"/>
+  <polygon points="34.94 1.45 52.96 19.47 34.68 37.75 30.01 33.08 43.62 19.47 30.27 6.12 34.94 1.45 34.94 1.45" fill="#c61932" stroke-width="0"/>
+  <path d="M225.36,32.74h-2.19l-14.91-22.19v22.19h-2.21V6.81h2.21l14.93,22.21V6.81h2.17v25.93Z" fill="#1d1d1b" stroke-width="0"/>
+  <path d="M273.67,8.66h-8.89v24.08h-2.19V8.66h-8.87v-1.85h19.95v1.85Z" fill="#1d1d1b" stroke-width="0"/>
+  <path d="M198.92,20.68h-16.2v-1.82h16.2v1.82Z" fill="#1d1d1b" stroke-width="0"/>
+  <path d="M91,6.64h-5.74l-7.53,26.18h5.72l1.2-4.15h10.64s1.19,4.15,1.19,4.15h5.74l-7.54-26.18h-3.68ZM86.24,23.16l3.17-11.01h1.13s3.17,11.01,3.17,11.01h-7.47Z" fill="#1d1d1b" stroke-width="0"/>
+  <path d="M172.36,32.82h5.74l-7.54-26.18h-9.42l-7.53,26.18h5.72l1.2-4.15h10.64s1.19,4.15,1.19,4.15ZM162.11,23.16l3.17-11.01h1.13s3.17,11.01,3.17,11.01h-7.47Z" fill="#1d1d1b" stroke-width="0"/>
+  <path d="M125.64,19.06c.73-1.19,1.1-2.69,1.1-4.5,0-2.5-.87-4.43-2.61-5.8-1.74-1.37-4.15-2.05-7.24-2.05h-10.24v26.03h6.27v-9.21h3.4l4.59,9.21h6.72v-.27l-5.43-10.51c1.56-.74,2.71-1.7,3.44-2.89ZM119.58,17.76c-.6.63-1.5.94-2.69.94h-3.97v-7.17h3.97c1.18,0,2.07.32,2.68.96s.91,1.52.91,2.64-.3,2-.9,2.62Z" fill="#1d1d1b" stroke-width="0"/>
+  <polygon points="132.33 32.84 150.34 32.84 150.34 27.99 138.63 27.99 138.63 21.82 147.31 21.82 147.3 16.97 139.66 16.96 138.63 16.96 138.63 11.56 150.38 11.56 150.38 6.7 132.33 6.7 132.33 32.84" fill="#1d1d1b" stroke-width="0"/>
+  <rect x="232.14" y="6.81" width="16.06" height="1.85" fill="#1d1d1b" stroke-width="0"/>
+  <rect x="232.14" y="18.45" width="12.17" height="1.85" fill="#1d1d1b" stroke-width="0"/>
+  <rect x="232.14" y="30.87" width="16.06" height="1.85" fill="#1d1d1b" stroke-width="0"/>
+</svg>

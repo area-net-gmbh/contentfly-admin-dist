@@ -51,10 +51,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ title }}{% endblock %}</title>
 {#
-    DAS FAVICON DES PROJEKTS, aus der Option `brand` (016-002-0003). Nicht gesetzt heisst: die
-    Zeile entsteht gar nicht — ein `href=""` liesse den Browser die Seite selbst als Icon
-    laden. `AdminManager::validateBrand()` hat den Wert beim Anlegen geprueft, Twig maskiert
-    ihn hier noch einmal.
+    DAS FAVICON, aus der Option `brand` (016-002-0003). Nicht gesetzt heisst seit 000-007-0002:
+    das des Pakets. Leer gesetzt (`'favicon' => ''`) heisst: die Zeile entsteht gar nicht — ein
+    `href=""` liesse den Browser die Seite selbst als Icon laden.
+    `AdminManager::validateBrand()` hat den Wert beim Anlegen geprueft, Twig maskiert ihn hier
+    noch einmal.
+
+    ACHTUNG, GEAENDERTES VERHALTEN: ein Projekt, das sich bisher auf sein eigenes
+    `/favicon.ico` im Dokumentenwurzel verlassen hat, bekommt ab 1.4.0 das Icon des Pakets —
+    diese Zeile entsteht jetzt immer. Der Weg zurueck ist `'favicon' => ''`.
 #}
 {% if brand.favicon %}
     <link rel="icon" href="{{ brand.favicon }}">

@@ -75,6 +75,13 @@ final class AdminManager
      *
      * This array is also the whitelist — an unknown key is a typo, and a typo that is silently
      * ignored looks exactly like an option that does not work.
+     *
+     * TWO ENTRIES READ AS „NOTHING" HERE AND ARE NOT: `brand` and `tokens`. An empty `brand`
+     * means the package's own mark — the files are in `BRAND_FILES`, resolved by `getBrand()`,
+     * because an address needs a prefix this array does not have yet. And the admin's colours
+     * were never in this array at all; they are the token layer of `admin.css`, which `tokens`
+     * overrides. Reading „no brand, no colours" off these two empty arrays is the one wrong
+     * conclusion this table invites.
      */
     private const DEFAULTS = [
         'prefix'    => '/admin',
@@ -102,14 +109,40 @@ final class AdminManager
      * redeclares; a second way to the same effect would be the second answer to one question
      * (ADR 0043).
      *
-     * `logoInverse` IS THE VERSION FOR THE DARK SIDEBAR (017-001-0001). The package puts
-     * `logo` on a light plate there, because a brand mark is usually drawn for light surfaces
-     * and inventing an inverted version would mean altering a foreign mark. That reasoning
-     * holds — it simply does not apply once the project brings the inverted version itself.
-     * Set, the sidebar takes it and drops the plate; unset, the sidebar looks exactly as it did.
-     * The sign-in mask never reads it: it has no dark surface to put a logo on.
+     * `logoInverse` IS THE VERSION FOR THE DARK SIDEBAR (017-001-0001). Where only `logo` is
+     * known, the package puts it on a light plate there, because a brand mark is usually drawn
+     * for light surfaces and inventing an inverted version would mean altering a foreign mark.
+     * Set, the sidebar takes the inverted version and drops the plate. The sign-in mask never
+     * reads it: it has no dark surface to put a logo on.
+     *
+     * THE PACKAGE'S OWN DEFAULT CARRIES BOTH (000-007-0002), so the plate is not what an
+     * unconfigured installation shows — the inverted mark is. The plate stays for the project
+     * that brings one file only, which is still the common case for a foreign brand.
      */
     private const BRAND_KEYS = ['logo', 'logoInverse', 'favicon'];
+
+    /**
+     * The package's own brand files, per key of `BRAND_KEYS`, relative to the asset directory.
+     *
+     * THE PACKAGE SHIPS A BRAND, AND THAT IS THE POINT (000-007-0002). It is delivered by
+     * AREA-NET, so an installation that configures nothing is meant to look finished rather
+     * than unbranded. Until 1.3.0 `brand` defaulted to three empty strings and every
+     * installation showed no mark at all — the mechanism was complete and the result was
+     * nothing.
+     *
+     * THE ADDRESSES ARE NOT HERE, ONLY THE FILE NAMES, and that is the same timing argument the
+     * presets carry: a URL needs `assetUrl()`, which needs the prefix, which the manager only
+     * has once it exists. `getBrand()` resolves them.
+     *
+     * THE PNG BESIDE THE SVG IS NOT LISTED. `favicon-area-net.png` ships as the fallback for
+     * Safari, but the layout prints exactly one `<link rel="icon">`; a project that wants the
+     * PNG points `brand.favicon` at it.
+     */
+    private const BRAND_FILES = [
+        'logo'        => 'brand/logo-area-net-dunkel.svg',
+        'logoInverse' => 'brand/logo-area-net-weiss.svg',
+        'favicon'     => 'brand/favicon-area-net.svg',
+    ];
 
     /**
      * The settings one entity may state in the `ui` option — stage 3 of the shaping cascade.
@@ -184,7 +217,7 @@ final class AdminManager
     /** @var list<array{family: string, url: string, weight: string, style: string}> The project's web fonts. */
     private array $fonts;
 
-    /** @var array{logo: string, logoInverse: string, favicon: string} */
+    /** @var array<string,string> only the keys the project passed — see `validateBrand()` */
     private array $brand;
 
     /** @var array<string,string> */
@@ -1084,14 +1117,32 @@ final class AdminManager
     }
 
     /**
-     * The project's logo, its version for dark surfaces and the favicon, each an empty string
-     * where it is not set.
+     * The logo, its version for dark surfaces and the favicon — the project's where it set one,
+     * the package's own otherwise, and an empty string where the project switched it off.
+     *
+     * THE FALLBACK IS PER KEY, NOT PER OPTION (000-007-0002), and that is the whole reason
+     * `validateBrand()` returns only the keys a project actually passed. A project that sets
+     * `favicon` alone keeps the package's two logos; with a per-option fallback it would have
+     * lost both by naming one.
+     *
+     * AN EMPTY STRING IS THE OFF SWITCH and must not come back as the default:
+     * `'logo' => ''` means „no logo here", which is a different statement from not mentioning
+     * `logo` at all. Both used to collapse into the same empty string, and with a default behind
+     * them there would have been no way to say the first one.
      *
      * @return array{logo: string, logoInverse: string, favicon: string}
      */
     public function getBrand(): array
     {
-        return $this->brand;
+        $brand = array();
+
+        foreach (self::BRAND_KEYS as $key) {
+            $brand[$key] = array_key_exists($key, $this->brand)
+                ? $this->brand[$key]
+                : $this->assetUrl(self::BRAND_FILES[$key]);
+        }
+
+        return $brand;
     }
 
     /**
@@ -1721,17 +1772,24 @@ final class AdminManager
     /**
      * The project's own logo and favicon — the `brand` option (story 016-002).
      *
-     * UNSET MEANS UNCHANGED. Every key defaults to an empty string, and the templates render
-     * neither element for an empty one: no placeholder, no empty frame, no gap in the layout. A
-     * project that passes nothing sees exactly what it saw before the option existed.
+     * UNSET MEANS THE PACKAGE'S OWN FILE since 000-007-0002, and an EMPTY STRING means none at
+     * all — the templates render neither element for an empty one: no placeholder, no empty
+     * frame, no gap in the layout. Until 1.3.0 both cases were the same empty string and a
+     * project that passed nothing saw no mark; now it sees the package's. The switch-off is
+     * `'logo' => ''`.
      *
      * `logoInverse` WITHOUT `logo` IS NOT AN ERROR. The two are read in different places — the
      * sidebar and the sign-in mask — so a project may well have a mark for only one of them.
      * Each place decides on its own value, and neither stands in for the other.
      *
+     * IT RETURNS ONLY THE KEYS THE PROJECT PASSED (000-007-0002) — not three keys with empty
+     * strings for the rest. That distinction is what lets `getBrand()` tell „not mentioned"
+     * (take the package's own file) from „set to empty" (show none), and it is the only reason
+     * this method does not normalise.
+     *
      * @param mixed $brand
      *
-     * @return array{logo: string, logoInverse: string, favicon: string}
+     * @return array<string,string> the passed keys only, an empty value meaning „none here"
      */
     private static function validateBrand($brand): array
     {
@@ -1748,7 +1806,7 @@ final class AdminManager
             ));
         }
 
-        $result = ['logo' => '', 'logoInverse' => '', 'favicon' => ''];
+        $result = array();
 
         foreach (self::BRAND_KEYS as $key) {
             if (!array_key_exists($key, $brand)) {
@@ -1763,9 +1821,7 @@ final class AdminManager
 
             $value = trim($value);
 
-            if ($value !== '') {
-                $result[$key] = self::validateBrandUrl($key, $value);
-            }
+            $result[$key] = $value === '' ? '' : self::validateBrandUrl($key, $value);
         }
 
         return $result;

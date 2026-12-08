@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    AREA-NET Wortmarke, weisse Schrift — fuer DUNKLE Flaechen (017-002-0001).
+
+    Quelle: Html/area-net.de/src/assets/images/logo-area-net.svg (ausserhalb dieses Repos),
+    kopiert am 07.12.2026. Geaendert wurde genau dreierlei, und nur Attribute am svg-Element:
+    preserveAspectRatio="none", overflow="visible" und style="display: block;" sind entfernt.
+    Mit preserveAspectRatio="none" verzerrt das Zeichen, sobald Breite UND Hoehe greifen —
+    genau das tut die Seitenleiste des Admin (max-width: 100% plus die Maximalhoehe aus dem
+    Token admin-brand-logo-max-height).
+
+    NICHT geaendert: der viewBox, jede Pfadangabe und jede Farbe. Das Logo fuehrt im Zeichen
+    #c61932, die CI-Palette #c50a33; verbindlich ist die Palette, aber eine fremde Marke wird
+    nicht umgefaerbt (Rahmen von Epic 017).
+
+    ACHTUNG BEIM BEARBEITEN: ein XML-Kommentar darf zwei aufeinanderfolgende Bindestriche
+    nicht enthalten. Die erste Fassung dieser Datei nannte den Token mit seinen beiden
+    fuehrenden Bindestrichen und war damit kein gueltiges XML — der Browser hat sie
+    stillschweigend gar nicht geladen und ein 0x0 grosses Bild auf 240x24.8 px gezerrt.
+-->
+<svg width="273" height="39" viewBox="0 0 273 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="area-net_medium 3">
+<path id="Vector" d="M20.1886 1.15886L38.5547 19.5074L20.1886 37.8411L1.82992 19.4926L20.1886 1.15886Z" fill="#C61932"/>
+<path id="Vector_2" d="M50.0921 1.47829L67.8855 19.2474L49.8392 37.2691L45.2198 32.6634L58.6615 19.2474L45.4802 6.084L50.0921 1.47829Z" fill="#C61932"/>
+<path id="Vector_3" d="M35.4751 1.47829L53.2685 19.2474L35.2148 37.2691L30.6028 32.6634L44.0445 19.2474L30.8631 6.084L35.4751 1.47829Z" fill="#C61932"/>
+<path id="Vector_4" d="M223.473 32.3291H221.309L206.587 10.4446V32.3291H204.408V6.76H206.587L221.323 28.6594V6.76H223.466V32.3291H223.473Z" fill="white"/>
+<path id="Vector_5" d="M271.17 8.58H262.392V32.3217H260.228V8.58H251.472V6.75257H271.17V8.58Z" fill="white"/>
+<path id="Vector_6" d="M197.363 20.436H181.37V18.6457H197.363V20.436Z" fill="white"/>
+<path id="Vector_7" d="M85.1507 6.59657L77.7195 32.4034H83.3729L84.5556 28.3103H95.059L96.2344 32.4034H101.903L94.4565 6.59657H85.1582H85.1507ZM86.1177 22.88L89.2494 12.0269H90.3652L93.4895 22.88H86.1177Z" fill="white"/>
+<path id="Vector_8" d="M171.142 32.4034H176.81L169.364 6.59657H160.066L152.635 32.4034H158.288L159.471 28.3103H169.974L171.149 32.4034H171.142ZM161.025 22.88L164.157 12.0269H165.273L168.397 22.88H161.025Z" fill="white"/>
+<path id="Vector_9" d="M125.022 18.8389C125.744 17.6651 126.108 16.1869 126.108 14.404C126.108 11.9377 125.245 10.0286 123.534 8.684C121.816 7.332 119.436 6.656 116.386 6.656H106.277V32.3143H112.473V23.2366H115.828L120.365 32.3143H127.001V32.0469L121.637 21.684C123.177 20.956 124.308 20.0051 125.037 18.8314L125.022 18.8389ZM119.041 17.5537C118.446 18.1703 117.561 18.4823 116.386 18.4823H112.466V11.4177H116.386C117.554 11.4177 118.431 11.7297 119.034 12.3611C119.636 12.9926 119.934 13.8617 119.934 14.9686C119.934 16.0754 119.636 16.9371 119.041 17.5537Z" fill="white"/>
+<path id="Vector_10" d="M131.628 32.4257H149.406V27.6417H137.846V21.5651L146.408 21.5577L146.401 16.7811L138.858 16.7737H137.846V11.4474H149.443V6.64857H131.628V32.4257Z" fill="white"/>
+<path id="Vector_11" d="M246.012 6.76H230.161V8.58743H246.012V6.76Z" fill="white"/>
+<path id="Vector_12" d="M242.174 18.2446H230.161V20.072H242.174V18.2446Z" fill="white"/>
+<path id="Vector_13" d="M246.012 30.4794H230.161V32.3069H246.012V30.4794Z" fill="white"/>
+</g>
+</svg>

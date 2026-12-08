@@ -631,9 +631,9 @@
     }
 
     /*
-     * DER KOPF DER LEISTE (016-002-0003). Er entsteht nur, wo ein Projekt `brand.logo` setzt —
-     * das Template rendert ihn sonst gar nicht, es gibt hier also keinen leeren Rahmen zu
-     * verstecken.
+     * DER KOPF DER LEISTE (016-002-0003). Er entsteht, wo ein Logo gilt — seit 000-007-0002 ist
+     * das auch ohne Option der Fall, weil das Paket sein eigenes mitbringt. Leer gesetzt rendert
+     * das Template ihn gar nicht, es gibt hier also keinen leeren Rahmen zu verstecken.
      */
     .admin-nav__brand {
         display: block;
