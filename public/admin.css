@@ -174,8 +174,10 @@
          * bekommt damit automatisch einen passenden Hover-Zustand.
          *
          * 0.86 IST EINE ANNAEHERUNG UND KEIN CI-WERT. Der gedrueckte Ton der CI `#aa1733` ist
-         * aus `#c50a33` per `brightness()` nicht zu erreichen; 0.86 landet bei rund `#a90823`
-         * — nah genug, und die Abweichung ist bewusst in Kauf genommen.
+         * aus `#c50a33` per `brightness()` nicht zu erreichen; 0.86 landet bei `#a9092c`
+         * — nah genug, und die Abweichung ist bewusst in Kauf genommen. (Hier stand bis zur
+         * Gegenpruefung von 000-007-0005 `#a90823`, ein Zahlendreher; gemessen und im Styleguide
+         * steht `#a9092c`.)
          *
          * ACHTUNG BEIM AENDERN: `tools/harness-asset-pruefen.php` verlangt, dass JEDE
          * Verwendung dieses Tokens die Form `filter: brightness(var(--admin-hover-dim))` hat.

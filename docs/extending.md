@@ -71,10 +71,16 @@ holds, exactly as with stage 3's five guarantees.
 
 ### Promised — use these freely
 
-**The 63 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
+**The 64 custom properties** declared in `@layer tokens` of `admin.css`. The authoritative list is
 `TOKENS` in `src/Asset/TokenStyle.php`, which is also the whitelist of the
 [`tokens` option](../README.md#configuration-options). Read them with `var(--admin-…)`; set them through that
 option, never in markup.
+
+**Read the tokens, never their values.** Since 1.4.0 the layer carries the AREA-NET values: the
+accent is `#c50a33`, not the `#E1001A` an older page of this guide may still show, and the
+heading font is a face the package ships rather than the system stack. A project may replace all
+of them — `presets/contentfly.php` restores the pre-1.4.0 set in one line. Markup that reads
+`var(--admin-accent)` survives both; markup that hardcodes a colour does not.
 
 **These 20 classes and one partial**, grouped by what you build with them:
 
@@ -351,13 +357,14 @@ Six things that are easy to get wrong:
   `stylesheet`, `importmap`, `tokenStyle`, `fontFaces`, `menu`, `logoutUrl`, `homeUrl`,
   `breadcrumb` and `brand` are already set for you — `tokenStyle`, `homeUrl`, `breadcrumb` and `brand` since
   story 016-002, which gave the admin its sidebar, its top bar and the `tokens` option. `brand`
-  carries three keys, each an empty string where the project set none: `logo` (light surfaces —
-  the sign-in mask and, on a light plate, the sidebar), `logoInverse` (the version the project
-  drew for a dark surface; the sidebar then drops the plate, and the sign-in mask never reads it)
-  and `favicon`.
-  `tokenStyle` is why your own page is recoloured along with the rest, and `fontFaces` (story
-  017-001) is why it is set in the project's own typeface: the layout prints both, so
-  extending the layout is all you do. `breadcrumb` arrives filled with your page's own label, so the path above
+  carries three keys: `logo` (light surfaces — the sign-in mask and, on a light plate, the
+  sidebar), `logoInverse` (the version drawn for a dark surface; the sidebar then drops the plate,
+  and the sign-in mask never reads it) and `favicon`. **Since 1.4.0 each key falls back to the
+  package's own mark**, not to an empty string — a key is empty only where the project set it to
+  `''` on purpose. `tokenStyle` is why your own page is recoloured along with the rest, and
+  `fontFaces` is why it is set in whatever typeface applies — the package's two faces by default,
+  the project's where it names its own. The layout prints both, so extending the layout is all
+  you do. `breadcrumb` arrives filled with your page's own label, so the path above
   the work surface names your page without you doing anything.
 - **A POST carries the form token.** You do not have to know the mechanism — render the hidden
   field as the template above does and you are done. Write `{{ csrfField }}` rather than the name
